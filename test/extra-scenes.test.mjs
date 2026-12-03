@@ -33,3 +33,19 @@ test("new kinds and optional brand integrate with the public renderer",()=>{
   assert.match(renderFrameSvg(plan,180),/Orbit &amp; Co/);
   assert.doesNotMatch(renderFrameSvg(plan,180),/BAREMINIMUM/);
 });
+test("product and education select real responsive profiles with optional themes",()=>{
+  for(const [kind,props] of [["product",product],["education",education]]){
+    const portrait=renderExtraScene({kind,props,localFrame:0,durationInFrames:30},720,1280,{theme:"dark"});
+    const landscape=renderExtraScene({kind,props,localFrame:0,durationInFrames:30},1280,720,{theme:"light"});
+    const square=renderExtraScene({kind,props,localFrame:0,durationInFrames:30},720,720,{theme:"light"});
+    assert.match(portrait,/viewBox="0 0 800 1000"/);
+    assert.match(landscape,/viewBox="0 0 1280 720"/);
+    assert.match(square,/viewBox="0 0 800 800"/);
+    assert.match(landscape,/#0e7490/);
+    assert.notEqual(landscape,portrait);
+  }
+});
+test("extra scene props validate Unicode scalars and reject malformed UTF-16",()=>{
+  validateExtraProps("product",{...product,name:"Água 💧"});
+  assert.throws(()=>validateExtraProps("product",{...product,name:"Bad\ud800"}),/invalid Unicode surrogate/);
+});

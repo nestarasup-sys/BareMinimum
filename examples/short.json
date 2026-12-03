@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "theme": "dark",
+  "width": 160,
+  "height": 160,
+  "fps": 24,
+  "scenes": [
+    {"id": "type", "kind": "typography", "durationInFrames": 2, "props": {"text": "OK"}},
+    {"id": "chart", "kind": "infographic", "durationInFrames": 2, "props": {"title": "Amostra", "values": [1, 2]}},
+    {"id": "logo", "kind": "logo", "durationInFrames": 2, "props": {"text": "BM"}},
+    {"id": "product", "kind": "product", "durationInFrames": 2, "props": {"name": "MINI", "headline": "Teste local", "features": ["Item A", "Item B"]}},
+    {"id": "lesson", "kind": "education", "durationInFrames": 2, "props": {"title": "Passos", "steps": [{"label": "Um", "detail": "Primeira etapa"}, {"label": "Dois", "detail": "Segunda etapa"}]}}
+  ]
+}

@@ -42,6 +42,36 @@ test("props reject invalid text, values, paths, unknown fields, and unimplemente
   assert.throws(() => prepareVideo(withProps("three-d", {})), /no renderer/);
 });
 
+test("optional light/dark themes are restricted and legacy manifests remain dark", () => {
+  const darkPlan = prepareVideo(showcase);
+  const lightPlan = prepareVideo({...showcase, theme: "light"});
+  assert.equal(darkPlan.theme, "dark");
+  assert.equal(lightPlan.theme, "light");
+  assert.match(renderFrameSvg(lightPlan, 30), /#f8fafc/);
+  assert.match(renderFrameSvg(lightPlan, 30), /#0f172a/);
+  assert.throws(() => prepareVideo({...showcase, theme: {background: "url(https://example.test)"}}), /Unsupported theme/);
+  assert.throws(() => prepareVideo({...showcase, theme: null}), /Unsupported theme/);
+});
+
+test("one-frame scenes and short legacy timings work at supported frame rates", () => {
+  for (const fps of [24, 30, 60]) for (const durationInFrames of [1, 2, 8]) {
+    for (const scene of [
+      {id: "type", kind: "typography", props: {text: "Água 💧"}},
+      {id: "chart", kind: "infographic", props: {title: "Ação", values: [0, 4, 8]}},
+      {id: "brand", kind: "logo", props: {text: "BM"}},
+    ]) {
+      const plan = prepareVideo({...showcase, fps, scenes: [{...scene, durationInFrames}]});
+      assert.doesNotMatch(renderFrameSvg(plan, 0), /NaN|Infinity/);
+      assert.ok(renderFrameSvg(plan, 0).length > 200);
+    }
+  }
+});
+
+test("unicode is valid XML while malformed surrogate code units are rejected", () => {
+  assert.doesNotMatch(renderFrameSvg(prepareVideo({...showcase, scenes: [{id: "unicode", kind: "typography", durationInFrames: 12, props: {text: "Ação 💧 東京"}}]}), 0), /\ufffd/);
+  assert.throws(() => prepareVideo({...showcase, scenes: [{id: "broken", kind: "typography", durationInFrames: 12, props: {text: "\ud800"}}]}), /invalid Unicode surrogate/);
+});
+
 test("CLI reports invalid manifests with a failing exit code", async () => {
   const directory = await mkdtemp(join(tmpdir(), "bareminimum-invalid-"));
   const manifest = join(directory, "invalid.json");

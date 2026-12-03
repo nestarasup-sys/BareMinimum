@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "theme": "light",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "scenes": [
+    {"id": "title", "kind": "typography", "durationInFrames": 12, "props": {"text": "Ideias em movimento"}},
+    {"id": "chart", "kind": "infographic", "durationInFrames": 12, "props": {"title": "Resultados da pesquisa", "values": [24, 58, 92]}},
+    {"id": "brand", "kind": "logo", "durationInFrames": 12, "props": {"text": "BM", "brandName": "BAREMINIMUM"}},
+    {"id": "product", "kind": "product", "durationInFrames": 12, "props": {"name": "ORBIT", "headline": "Organize seu dia com clareza", "features": ["Rotina flexível", "Foco sem distrações", "Progresso visível"]}},
+    {"id": "lesson", "kind": "education", "durationInFrames": 12, "props": {"title": "Ciclo da água", "steps": [{"label": "Evaporação", "detail": "O calor transforma água em vapor"}, {"label": "Condensação", "detail": "O vapor se reúne em nuvens"}, {"label": "Precipitação", "detail": "A água retorna à superfície"}]}}
+  ]
+}

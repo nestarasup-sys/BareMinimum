@@ -1,59 +1,51 @@
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
-import {mkdtemp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
+import {mkdtemp, readFile, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {resolve} from "node:path";
+import {join, resolve} from "node:path";
 import sharp from "sharp";
-import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
+import {prepareVideo} from "./scenes.mjs";
+import {sampleFrames} from "./qa.mjs";
+import {renderVideo} from "./pipeline.mjs";
 
-const root = process.cwd();
-const output = resolve("out/showcase.mp4");
-const repeat = resolve("out/showcase-repeat.mp4");
-const probe = resolve("out/showcase-probe.json");
-const extracted = await mkdtemp(resolve(tmpdir(), "bareminimum-smoke-"));
-await mkdir("out", {recursive: true});
+const manifestPath = resolve(process.argv[2] ?? "examples/showcase.json");
+if (process.argv.length > 3) throw new Error("Usage: node src/render/smoke.mjs [manifest.json]");
+const spec = JSON.parse(await readFile(manifestPath, "utf8"));
+const plan = prepareVideo(spec);
+const frames = sampleFrames(plan, 24);
+const directory = await mkdtemp(join(tmpdir(), "bareminimum-smoke-"));
+const firstPath = join(directory, "first render.mp4");
+const secondPath = join(directory, "second render.mp4");
+
 try {
-  await run("node", ["src/render/render.mjs", "examples/showcase.json", output]);
-  await run("node", ["src/render/render.mjs", "examples/showcase.json", repeat]);
-  await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames:format=duration", "-of", "json", output], {stdoutFile: probe});
-  const metadata = JSON.parse(await readFile(probe, "utf8"));
-  const stream = metadata.streams?.[0];
-  assert.equal(stream?.codec_name, "h264");
-  assert.equal(stream?.width, 1080);
-  assert.equal(stream?.height, 1920);
-  assert.equal(stream?.r_frame_rate, "30/1");
-  assert.equal(stream?.pix_fmt, "yuv420p");
-  assert.ok(Math.abs(Number(metadata.format.duration) - 7) <= 1 / 30, `Unexpected duration: ${metadata.format.duration}`);
-  assert.ok(Math.abs(Number(stream.nb_frames) - 210) <= 1, `Unexpected frame count: ${stream.nb_frames}`);
-
-  const frameNumbers = [0, 30, 59, 60, 105, 149, 150, 180, 209];
-  const selection = `select=${frameNumbers.map((frame) => `eq(n\\,${frame})`).join("+")}`;
-  for (const [label, file] of [["first", output], ["repeat", repeat]]) {
-    await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file, "-vf", selection, "-vsync", "0", "-y", resolve(extracted, `${label}-%02d.png`)]);
+  const first = await renderVideo(spec, firstPath);
+  const second = await renderVideo(spec, secondPath);
+  for (const file of [firstPath, secondPath]) {
+    const pattern = join(directory, `${file === firstPath ? "first" : "second"}-%03d.png`);
+    const selection = `select=${frames.map((frame) => `eq(n\\,${frame})`).join("+")}`;
+    await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file, "-vf", selection, "-vsync", "0", "-y", pattern]);
   }
-  for (let index = 1; index <= frameNumbers.length; index++) {
-    const first = await sharp(resolve(extracted, `first-${String(index).padStart(2, "0")}.png`)).raw().toBuffer();
-    const second = await sharp(resolve(extracted, `repeat-${String(index).padStart(2, "0")}.png`)).raw().toBuffer();
-    assert.equal(first.length, second.length);
-    assert.deepEqual(first, second, `Encoded frame ${frameNumbers[index - 1]} differs after a repeated render`);
+  for (let index = 1; index <= frames.length; index++) {
+    const firstPixels = await sharp(join(directory, `first-${String(index).padStart(3, "0")}.png`)).raw().toBuffer();
+    const secondPixels = await sharp(join(directory, `second-${String(index).padStart(3, "0")}.png`)).raw().toBuffer();
+    assert.equal(firstPixels.length, secondPixels.length);
+    assert.deepEqual(firstPixels, secondPixels, `Decoded frame ${frames[index - 1]} changed across repeated renders`);
   }
-  console.log("Smoke passed: H.264/yuv420p, 1080x1920, 30fps, 210 frames (~7s); nine extracted frames repeat exactly.");
+  console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
+  console.log(`Repeat: ${second.elapsedMs}ms; peak Node RSS ${second.peakRssBytes} bytes.`);
 } finally {
-  await rm(repeat, {force: true});
-  await rm(probe, {force: true});
-  await rm(extracted, {recursive: true, force: true});
+  await rm(directory, {recursive: true, force: true});
 }
 
-function run(command, args, {stdoutFile} = {}) {
+function run(command, args) {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn(command, args, {cwd: root, windowsHide: true, stdio: ["ignore", stdoutFile ? "pipe" : "inherit", "inherit"]});
-    const chunks = [];
-    if (stdoutFile) child.stdout.on("data", (chunk) => chunks.push(chunk));
+    let child;
+    try { child = spawn(command, args, {windowsHide: true, stdio: ["ignore", "ignore", "pipe"]}); }
+    catch (error) { reject(new Error(`Could not start ${command}: ${error.message}`)); return; }
+    let stderr = "";
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => { if (stderr.length < 16_000) stderr += chunk; });
     child.once("error", (error) => reject(new Error(`Could not start ${command}: ${error.message}`)));
-    child.once("exit", async (code, signal) => {
-      if (code !== 0) return reject(new Error(`${command} failed (${signal ?? `exit ${code}`})`));
-      if (stdoutFile) await writeFile(stdoutFile, Buffer.concat(chunks));
-      resolvePromise();
-    });
+    child.once("close", (code, signal) => code === 0 ? resolvePromise() : reject(new Error(`${command} failed (${signal ?? `exit ${code}`}): ${stderr.trim()}`)));
   });
 }

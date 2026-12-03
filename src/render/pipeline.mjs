@@ -1,0 +1,171 @@
+import {spawn} from "node:child_process";
+import {mkdir, rename, rm, stat} from "node:fs/promises";
+import {basename, dirname, extname, resolve} from "node:path";
+import {randomUUID} from "node:crypto";
+import sharp from "sharp";
+import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
+import {validateRenderBudget, RENDER_DEFAULTS} from "./budget.mjs";
+import {validateVideoMetadata} from "./qa.mjs";
+
+export async function renderVideo(spec, outputLocation, options = {}) {
+  const plan = prepareVideo(spec);
+  const budgets = validateRenderBudget(plan, {...RENDER_DEFAULTS, ...options});
+  const outputPath = resolve(outputLocation);
+  if (extname(outputPath).toLowerCase() !== ".mp4") throw new TypeError("Output file must use the .mp4 extension");
+  const outputDir = dirname(outputPath);
+  const ffmpegPath = options.ffmpegPath ?? "ffmpeg";
+  const ffprobePath = options.ffprobePath ?? "ffprobe";
+
+  await ensureTool(ffmpegPath, "FFmpeg", budgets.timeoutMs);
+  await ensureTool(ffprobePath, "ffprobe", budgets.timeoutMs);
+  await mkdir(outputDir, {recursive: true});
+  try {
+    if ((await stat(outputPath)).isDirectory()) throw new TypeError("Output path is a directory");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  const temporaryPath = resolve(outputDir, `.${basename(outputPath, ".mp4")}.${process.pid}.${randomUUID()}.partial.mp4`);
+  const startedAt = performance.now();
+  const controller = new AbortController();
+  const externalSignal = options.signal;
+  const abortFromExternal = () => controller.abort(externalSignal.reason ?? new Error("Render aborted"));
+  if (externalSignal?.aborted) abortFromExternal();
+  else externalSignal?.addEventListener("abort", abortFromExternal, {once: true});
+  let timeoutHit = false;
+  const timer = setTimeout(() => {
+    timeoutHit = true;
+    controller.abort(new Error(`Render timed out after ${budgets.timeoutMs} ms`));
+  }, budgets.timeoutMs);
+  let peakRssBytes = process.memoryUsage.rss();
+  let encodedMetadata;
+
+  try {
+    throwIfAborted(controller.signal);
+    const child = spawn(ffmpegPath, [
+      "-hide_banner", "-loglevel", "error", "-y",
+      "-f", "image2pipe", "-vcodec", "png", "-framerate", String(plan.fps), "-i", "pipe:0",
+      "-frames:v", String(plan.durationInFrames), "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+      "-f", "mp4", temporaryPath,
+    ], {stdio: ["pipe", "ignore", "pipe"], windowsHide: true});
+    const processState = monitorChild(child);
+    const abortChild = () => { if (!child.killed) child.kill(); };
+    controller.signal.addEventListener("abort", abortChild, {once: true});
+
+    try {
+      for (let start = 0; start < plan.durationInFrames; start += budgets.concurrency) {
+        throwIfAborted(controller.signal);
+        const end = Math.min(plan.durationInFrames, start + budgets.concurrency);
+        const batch = await Promise.all(Array.from({length: end - start}, async (_, offset) => {
+          const frame = start + offset;
+          const png = await sharp(Buffer.from(renderFrameSvg(plan, frame))).png({compressionLevel: 1, effort: 1}).toBuffer();
+          peakRssBytes = Math.max(peakRssBytes, process.memoryUsage.rss());
+          return {frame, png};
+        }));
+        for (const {png} of batch) {
+          throwIfAborted(controller.signal);
+          if (processState.stdinError) throw processState.stdinError;
+          let accepted;
+          try { accepted = child.stdin.write(png); }
+          catch (error) { throw new Error(`FFmpeg input failed: ${error.message}`); }
+          if (!accepted) {
+            const drained = await Promise.race([processState.nextDrain(), processState.closed.then(() => false)]);
+            if (!drained) throw new Error("FFmpeg closed before all frame data was written");
+          }
+        }
+      }
+      throwIfAborted(controller.signal);
+      child.stdin.end();
+      const result = await processState.closed;
+      if (timeoutHit) throw new Error(`Render timed out after ${budgets.timeoutMs} ms`);
+      throwIfAborted(controller.signal);
+      if (result.error) throw new Error(`Could not start FFmpeg: ${result.error.message}`);
+      if (result.code !== 0) throw new Error(`FFmpeg failed (${result.signal ?? `exit ${result.code}`}): ${result.stderr.trim()}`);
+      if (processState.stdinError) throw new Error(`FFmpeg input failed: ${processState.stdinError.message}`);
+    } finally {
+      controller.signal.removeEventListener("abort", abortChild);
+      if (!child.stdin.destroyed) child.stdin.destroy();
+      if (!child.killed && processState.code === null) child.kill();
+      await processState.closed;
+    }
+
+    const probeResult = await capture(ffprobePath, [
+      "-v", "error", "-select_streams", "v:0", "-show_entries",
+      "stream=codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,pix_fmt,nb_frames,duration:format=duration",
+      "-of", "json", temporaryPath,
+    ], {timeoutMs: budgets.timeoutMs, signal: controller.signal});
+    encodedMetadata = validateVideoMetadata(JSON.parse(probeResult.stdout), plan);
+    throwIfAborted(controller.signal);
+    const temporaryBytes = (await stat(temporaryPath)).size;
+    await rename(temporaryPath, outputPath);
+    return {
+      plan, metadata: encodedMetadata, outputPath, temporaryBytes,
+      elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes,
+      limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency},
+    };
+  } catch (error) {
+    if (timeoutHit) throw new Error(`Render timed out after ${budgets.timeoutMs} ms`, {cause: error});
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    externalSignal?.removeEventListener("abort", abortFromExternal);
+    await rm(temporaryPath, {force: true});
+  }
+}
+
+async function ensureTool(command, label, timeoutMs) {
+  const result = await capture(command, ["-version"], {timeoutMs});
+  if (result.code !== 0) throw new Error(`${label} preflight failed (${result.signal ?? `exit ${result.code}`})`);
+}
+
+function capture(command, args, {timeoutMs, signal} = {}) {
+  return new Promise((resolvePromise, reject) => {
+    if (signal?.aborted) return reject(signal.reason ?? new Error("Operation aborted"));
+    let child;
+    try { child = spawn(command, args, {stdio: ["ignore", "pipe", "pipe"], windowsHide: true}); }
+    catch (error) { reject(new Error(`Could not start ${command}: ${error.message}`)); return; }
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    const kill = () => { if (!child.killed) child.kill(); };
+    const timer = setTimeout(() => { timedOut = true; kill(); }, timeoutMs);
+    const onAbort = () => kill();
+    signal?.addEventListener("abort", onAbort, {once: true});
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { if (stdout.length < 1_000_000) stdout += chunk; });
+    child.stderr.on("data", (chunk) => { if (stderr.length < 16_000) stderr += chunk; });
+    child.once("error", (error) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      reject(new Error(`Could not start ${command}: ${error.message}`));
+    });
+    child.once("close", (code, signalName) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      if (timedOut) return reject(new Error(`${command} timed out after ${timeoutMs} ms`));
+      if (signal?.aborted) return reject(signal.reason ?? new Error("Operation aborted"));
+      resolvePromise({code, signal: signalName, stdout, stderr});
+    });
+  });
+}
+
+function monitorChild(child) {
+  const state = {code: null, stdinError: null, stderr: "", nextDrain: null};
+  state.closed = new Promise((resolvePromise) => {
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => { if (state.stderr.length < 16_000) state.stderr += chunk; });
+    child.stdin.on("error", (error) => { state.stdinError = error; });
+    child.once("error", (error) => resolvePromise({error, code: null, signal: null, stderr: state.stderr}));
+    child.once("close", (code, signalName) => {
+      state.code = code;
+      resolvePromise({code, signal: signalName, stderr: state.stderr});
+    });
+  });
+  state.nextDrain = () => new Promise((resolvePromise) => child.stdin.once("drain", () => resolvePromise(true)));
+  return state;
+}
+
+function throwIfAborted(signal) {
+  if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new Error("Render aborted");
+}

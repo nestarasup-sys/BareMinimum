@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "theme": "light",
   "width": 1080,
   "height": 1920,
   "fps": 30,

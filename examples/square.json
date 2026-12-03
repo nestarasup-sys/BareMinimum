@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "theme": "dark",
+  "width": 720,
+  "height": 720,
+  "fps": 30,
+  "scenes": [
+    {"id": "title", "kind": "typography", "durationInFrames": 12, "props": {"text": "Uma ideia clara"}},
+    {"id": "chart", "kind": "infographic", "durationInFrames": 12, "props": {"title": "Preferências de leitura", "values": [31, 54, 82]}},
+    {"id": "brand", "kind": "logo", "durationInFrames": 12, "props": {"text": "BM", "brandName": "BAREMINIMUM"}},
+    {"id": "product", "kind": "product", "durationInFrames": 12, "props": {"name": "ATLAS", "headline": "Planejamento simples", "features": ["Prioridades", "Notas rápidas", "Visão semanal"]}},
+    {"id": "lesson", "kind": "education", "durationInFrames": 12, "props": {"title": "Hábito de leitura", "steps": [{"label": "Escolher", "detail": "Defina um tema que desperta curiosidade"}, {"label": "Reservar", "detail": "Separe alguns minutos todos os dias"}, {"label": "Registrar", "detail": "Anote uma ideia que ficou com você"}]}}
+  ]
+}

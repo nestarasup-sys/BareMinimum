@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-03 — BM-002
+- Cinco cenas 2D, layouts retrato/paisagem/quadrado e tema opcional claro/escuro no manifesto v1.
+- Render limitado com Sharp/FFmpeg stdin, backpressure, orçamento, cancelamento e substituição atômica; QA genérica via ffprobe e smoke determinístico.
+- Adicionados fixtures e scripts para smoke curto, paisagem e quadrado, além de CI Linux com Node 24.
+- Relatório, benchmark e inspeção visual: `reports/BM-002.md`.
+
 ## 2026-12-03 — BM-000
 - Inicialização do repositório main, governança de ciclos, prompts, roadmap e BM-001.
 - Core de validação de manifesto/timeline, CLI de planejamento, fixture e testes Node.

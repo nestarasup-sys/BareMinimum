@@ -5,3 +5,20 @@ export function sampleFrames(plan, maxFrames = 24) {
   if (candidates.length <= maxFrames) return candidates;
   return Array.from({length:maxFrames},(_,i)=>candidates[Math.round(i*(candidates.length-1)/(maxFrames-1))]);
 }
+
+export function validateVideoMetadata(metadata, plan) {
+  const stream = metadata?.streams?.find(({codec_type}) => codec_type === "video") ?? metadata?.streams?.[0];
+  if (!stream) throw new Error("ffprobe found no video stream");
+  if (stream.codec_name !== "h264") throw new Error(`Expected H.264, got ${stream.codec_name ?? "unknown codec"}`);
+  if (stream.pix_fmt !== "yuv420p") throw new Error(`Expected yuv420p, got ${stream.pix_fmt ?? "unknown format"}`);
+  if (stream.width !== plan.width || stream.height !== plan.height) throw new Error(`Expected ${plan.width}x${plan.height}, got ${stream.width}x${stream.height}`);
+  const [rateNum, rateDen = "1"] = String(stream.avg_frame_rate && stream.avg_frame_rate !== "0/0" ? stream.avg_frame_rate : stream.r_frame_rate).split("/");
+  const actualFps = Number(rateNum) / Number(rateDen);
+  if (!Number.isFinite(actualFps) || Math.abs(actualFps - plan.fps) > 0.001) throw new Error(`Expected ${plan.fps} fps, got ${stream.r_frame_rate ?? "unknown rate"}`);
+  const frames = Number(stream.nb_frames ?? stream.nb_read_frames);
+  if (!Number.isFinite(frames) || Math.abs(frames - plan.durationInFrames) > 1) throw new Error(`Expected ${plan.durationInFrames} frames, got ${stream.nb_frames ?? stream.nb_read_frames ?? "unknown count"}`);
+  const duration = Number(metadata.format?.duration ?? stream.duration);
+  const expectedDuration = plan.durationInFrames / plan.fps;
+  if (!Number.isFinite(duration) || Math.abs(duration - expectedDuration) > 1 / plan.fps) throw new Error(`Expected ${expectedDuration.toFixed(3)}s, got ${metadata.format?.duration ?? stream.duration ?? "unknown duration"}s`);
+  return {codec: stream.codec_name, pixelFormat: stream.pix_fmt, width: stream.width, height: stream.height, fps: actualFps, frames, duration};
+}

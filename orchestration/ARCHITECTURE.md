@@ -7,4 +7,7 @@ Proposta inicial: React + TypeScript/Remotion para adapter 2D, SVG/CSS estático
 Futuro: src/render, src/scenes, src/motion, src/audio, src/qa, assets autorizados, templates e skills/bareminimum-video/SKILL.md, criados só quando úteis. Assets locais com origem/licença, seeds explícitas, perfis de exportação, QA de quadros e mídia. Sem código arbitrário vindo de briefs; sem acesso a rede por padrão no render. Não implementar API paga, autenticação ou editor antes de validar CLI.
 
 ## Atualização após BM-001
-O adapter vigente é SVG + Sharp + FFmpeg, conforme ADR-002; Remotion não é dependência. `extra-scenes.mjs` implementa product/education com coordenadas normalizadas e progresso por duração; `qa.mjs` seleciona amostras da timeline. BM-002 deve validar integração, melhorar layout/tempo das cenas e substituir staging de todos os PNG por pipeline limitado e publicação atômica. 3D real é próximo ciclo, sem simular que SVG seja um renderer 3D.
+O adapter vigente é SVG + Sharp + FFmpeg, conforme ADR-002; Remotion não é dependência. `extra-scenes.mjs` implementa product/education com perfis de layout e progresso por duração; `qa.mjs` seleciona amostras da timeline. BM-002 integrou e validou pipeline limitado e publicação atômica. 3D real é próximo ciclo, sem simular que SVG seja um renderer 3D.
+
+## Atualização após BM-002
+O adapter implementa cinco tipos 2D com layouts retrato, quadrado e paisagem, tema opcional `dark`/`light` no manifesto v1 e movimento derivado da duração. A renderização rasteriza lotes limitados com Sharp e transmite PNG ordenados ao FFmpeg por stdin; ffprobe verifica o arquivo temporário antes da troca atômica. Orçamentos, timeout e cancelamento são aplicados pela CLI. 3D real continua explicitamente fora do adapter.
