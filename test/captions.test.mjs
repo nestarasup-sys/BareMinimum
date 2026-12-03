@@ -20,3 +20,11 @@ test('captions reject invalid intervals, overlaps, markup controls and malformed
   for(const bad of [null,[],[{...captions[0],startFrame:-1}],[{...captions[0],endFrame:61}],[{...captions[0],endFrame:0}],[{...captions[0],text:'  '}],[{...captions[0],text:'a\u0000b'}],[{...captions[0],text:'\ud800'}],[{...captions[0],text:'x'.repeat(240)}],[captions[0],{...captions[1],startFrame:14}]]) assert.throws(()=>prepareCaptions(bad,plan));
   assert.deepEqual(prepareCaptions(undefined,plan),[]);
 });
+
+test('caption exports keep markup literal and prevent line-based cue injection',()=>{
+ const source=[{startFrame:0,endFrame:10,text:'<b>Olá & "mundo"</b>\n00:00:00,000 --> 99:99:99,999\n\npróxima linha'}];
+ const files=exportCaptions(prepareCaptions(source,plan),plan.fps);
+ assert.match(files.srt,/&lt;b&gt;Olá &amp; "mundo"&lt;\/b&gt; 00:00:00,000 --&gt; 99:99:99,999 próxima linha/);
+ assert.match(files.vtt,/&lt;b&gt;/);assert.doesNotMatch(files.srt,/<b>|^00:00:00,000 --> 99:99:99,999$/m);
+ assert.match(captionSvg(prepareCaptions(source,plan)[0],plan.width,plan.height).toString(),/&lt;b&gt;Olá/);
+});

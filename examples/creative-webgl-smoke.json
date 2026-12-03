@@ -1,0 +1,13 @@
+{
+  "version":1,"width":160,"height":160,"fps":24,
+  "scenes":[
+    {"id":"creative-card","kind":"composition","durationInFrames":24,"props":{"background":"#10121b","layers":[
+      {"id":"circle","type":"ellipse","radiusX":0.24,"radiusY":0.16,"gradient":{"stops":[{"offset":0,"color":"#63e5d3"},{"offset":1,"color":"#e6b866"}]},"glow":4,"reveal":{"shape":"circle"}},
+      {"id":"word","type":"text","fill":"#ffffff","text":"FORMA","size":0.13,"transform":{"y":0.58}},
+      {"id":"spark","type":"particles","seed":183,"count":12,"spread":0.65,"size":0.015,"fill":"#e6b866"}
+    ]}},
+    {"id":"product","kind":"three-d","durationInFrames":24,"props":{"shape":"prism","material":"cyan","title":"Forma","turns":0.25,"camera":"hero"}}
+  ],
+  "audio":{"cues":[{"effect":"chime","startFrame":0,"durationInFrames":12,"gain":0.2}]},
+  "captions":[{"startFrame":0,"endFrame":22,"text":"Composição declarativa."},{"startFrame":24,"endFrame":48,"text":"Produto 3D na mesma timeline."}]
+}

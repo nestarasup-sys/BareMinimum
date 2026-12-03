@@ -37,7 +37,18 @@
     "smoke:webgl-audio": "node src/render/smoke-webgl.mjs examples/webgl-audio-caption-smoke.json",
     "render:creative": "node src/render/render.mjs examples/creative.json out/creative.mp4",
     "preview:creative": "node src/render/preview.mjs examples/creative.json out/creative-preview.png",
-    "smoke:creative": "node src/render/smoke.mjs examples/creative.json"
+    "smoke:creative": "node src/render/smoke.mjs examples/creative-smoke.json",
+    "preview:creative-showcase": "node src/render/preview.mjs examples/creative-showcase.json out/creative-showcase-preview.png",
+    "render:creative-showcase": "node src/render/render.mjs examples/creative-showcase.json out/creative-showcase.mp4",
+    "smoke:creative-showcase": "node src/render/smoke.mjs examples/creative-showcase.json",
+    "render:creative-landscape": "node src/render/render.mjs examples/creative-showcase-landscape.json out/creative-showcase-landscape.mp4",
+    "render:creative-square": "node src/render/render.mjs examples/creative-showcase-square.json out/creative-showcase-square.mp4",
+    "smoke:creative-landscape": "node src/render/smoke.mjs examples/creative-showcase-landscape.json",
+    "smoke:creative-square": "node src/render/smoke.mjs examples/creative-showcase-square.json",
+    "smoke:creative-webgl": "node src/render/smoke-webgl.mjs examples/creative-webgl-smoke.json",
+    "preview:creative-landscape": "node src/render/preview.mjs examples/creative-showcase-landscape.json out/creative-showcase-landscape-preview.png",
+    "preview:creative-square": "node src/render/preview.mjs examples/creative-showcase-square.json out/creative-showcase-square-preview.png",
+    "contacts:creative": "node scripts/create-creative-contact-sheets.mjs"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

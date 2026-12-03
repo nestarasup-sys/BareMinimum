@@ -1,0 +1,18 @@
+{
+  "version":1,"width":320,"height":240,"fps":24,
+  "scenes":[
+    {"id":"intro","kind":"composition","durationInFrames":36,"props":{"background":"#10121b","layers":[
+      {"id":"dust","type":"particles","seed":41,"count":12,"spread":0.8,"size":0.012,"fill":"#63e5d3"},
+      {"id":"mark","type":"polygon","points":[[-0.2,0.2],[0,-0.25],[0.2,0.2]],"gradient":{"stops":[{"offset":0,"color":"#63e5d3"},{"offset":1,"color":"#e6b866"}]},"reveal":{"shape":"circle"},"tracks":{"rotation":[{"frame":0,"value":-15,"ease":"ease-out"},{"frame":24,"value":0}]}}
+    ]}},
+    {"id":"middle","kind":"composition","durationInFrames":36,"transitionIn":{"type":"crossfade","durationInFrames":8},"props":{"background":"#0c1724","layers":[
+      {"id":"card","type":"rect","fill":"#1d374a","width":0.7,"height":0.5,"radius":0.04,"stroke":{"color":"#63e5d3","width":0.01},"glow":3,"reveal":{"shape":"wipe"}},
+      {"id":"label","type":"text","fill":"#ffffff","text":"LITERAL TEXT","size":0.08,"transform":{"y":0.5}}
+    ]}},
+    {"id":"outro","kind":"composition","durationInFrames":36,"transitionIn":{"type":"wipe","durationInFrames":8},"props":{"background":"#17191f","layers":[
+      {"id":"bar","type":"rect","fill":"#e4ae63","width":0.28,"height":0.45,"radius":0.02,"transform":{"y":0.5},"tracks":{"scale":[{"frame":0,"value":0.2},{"frame":25,"value":1,"ease":"back-out"}]}}
+    ]}}
+  ],
+  "audio":{"cues":[{"effect":"chime","startFrame":0,"durationInFrames":16,"gain":0.25},{"effect":"pulse","startFrame":36,"durationInFrames":12,"gain":0.2}]},
+  "captions":[{"startFrame":0,"endFrame":30,"text":"Uma forma se revela."},{"startFrame":39,"endFrame":72,"text":"Legenda literal: <b>sem markup</b> e ação."},{"startFrame":78,"endFrame":108,"text":"Imagem, som e tempo."}]
+}

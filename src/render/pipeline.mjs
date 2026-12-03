@@ -1,5 +1,5 @@
 import {spawn} from "node:child_process";
-import {mkdir, rename, rm, stat, writeFile} from "node:fs/promises";
+import {mkdir, rm, stat, writeFile} from "node:fs/promises";
 import {mixAudioWav} from "../audio/media.mjs";
 import {validateAudioMetadata} from "../audio/cues.mjs";
 import {captionAtFrame, captionSvg, exportCaptions} from "../audio/captions.mjs";
@@ -9,6 +9,7 @@ import sharp from "sharp";
 import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
 import {validateRenderBudget, RENDER_DEFAULTS} from "./budget.mjs";
 import {validateVideoMetadata} from "./qa.mjs";
+import {publishRenderFiles} from "./publication.mjs";
 
 export async function renderVideo(spec, outputLocation, options = {}) {
   const plan = prepareVideo(spec);
@@ -157,28 +158,8 @@ export async function renderVideo(spec, outputLocation, options = {}) {
       temporaryBytes += preparedAudio.length + (await stat(muxedPath)).size;
       finalPath = muxedPath;
     }
-    if (captionFiles) {
-      await writeFile(captionSrtTemp, captionFiles.srt, {flag:"wx"});
-      await writeFile(captionVttTemp, captionFiles.vtt, {flag:"wx"});
-    }
     throwIfAborted(controller.signal);
-    let backedUpSrt = false, backedUpVtt = false, publishedSrt = false, publishedVtt = false;
-    try {
-      try { await rename(captionSrtPath, captionSrtBackup); backedUpSrt = true; } catch (error) { if (error.code !== "ENOENT") throw error; }
-      try { await rename(captionVttPath, captionVttBackup); backedUpVtt = true; } catch (error) { if (error.code !== "ENOENT") throw error; }
-      if (captionFiles) {
-        await rename(captionSrtTemp, captionSrtPath); publishedSrt = true;
-        await rename(captionVttTemp, captionVttPath); publishedVtt = true;
-      }
-      await rename(finalPath, outputPath);
-      await Promise.all([rm(captionSrtBackup,{force:true}).catch(()=>{}),rm(captionVttBackup,{force:true}).catch(()=>{})]);
-    } catch (error) {
-      if (publishedSrt) await rm(captionSrtPath,{force:true});
-      if (publishedVtt) await rm(captionVttPath,{force:true});
-      if (backedUpSrt) await rename(captionSrtBackup,captionSrtPath).catch(()=>{});
-      if (backedUpVtt) await rename(captionVttBackup,captionVttPath).catch(()=>{});
-      throw error;
-    }
+    await publishRenderFiles({finalPath,outputPath,captionFiles,captionSrtPath,captionVttPath,captionSrtTemp,captionVttTemp,captionSrtBackup,captionVttBackup});
     return {
       plan, metadata: encodedMetadata, ...(audioMetadata ? {audio: audioMetadata} : {}), ...(captionFiles ? {captions:{srt:captionSrtPath,vtt:captionVttPath}} : {}), outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
       elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes, timings,

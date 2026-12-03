@@ -66,19 +66,35 @@ export function sceneForFrame(plan, frame) {
 export function renderFrameSvg(plan, frame) {
   const scene = sceneForFrame(plan, frame);
   if (!scene) throw new RangeError(`Frame is outside the video: ${frame}`);
+  if(scene.transitionIn&&frame<scene.startFrame+scene.transitionIn.durationInFrames){
+    const previous=plan.timeline[plan.timeline.findIndex(item=>item.id===scene.id)-1];
+    const outgoing={...previous,localFrame:previous.durationInFrames-1};
+    const progress=Math.max(0,Math.min(1,(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames));
+    const oldContent=renderSceneContent(plan,outgoing),newContent=renderSceneContent(plan,scene);
+    const wipe=scene.transitionIn.type==="wipe"?`<clipPath id="transition-wipe"><rect x="0" y="0" width="${round(plan.width*progress)}" height="${plan.height}"/></clipPath>`:"";
+    const layer=scene.transitionIn.type==="crossfade"?`<g>${oldContent}</g><g opacity="${round(progress)}">${newContent}</g>`:`<g>${oldContent}</g><g clip-path="url(#transition-wipe)">${newContent}</g>`;
+    return wrapFrame(plan,scene,`${wipe?`<defs>${wipe}</defs>`:""}${layer}`);
+  }
+  return wrapFrame(plan,scene,renderSceneContent(plan,scene));
+}
+
+function wrapFrame(plan,scene,content){
+  const {width,height}=plan,palette=paletteFor(plan.theme);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${palette.backgroundStart}"/><stop offset="1" stop-color="${palette.backgroundEnd}"/></linearGradient><linearGradient id="accent"><stop stop-color="${palette.accent}"/><stop offset="1" stop-color="${palette.accentAlt}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#bg)"/>${content}</svg>`;
+}
+
+function renderSceneContent(plan,scene){
   const {width, height} = plan;
-  const palette = paletteFor(plan.theme);
   const themedScene = {...scene, theme: plan.theme};
-  const common = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${palette.backgroundStart}"/><stop offset="1" stop-color="${palette.backgroundEnd}"/></linearGradient><linearGradient id="accent"><stop stop-color="${palette.accent}"/><stop offset="1" stop-color="${palette.accentAlt}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#bg)"/>`;
   let content;
   if (scene.kind === "typography") content = typography(themedScene, width, height);
   else if (scene.kind === "logo") content = logo(themedScene, width, height);
   else if (scene.kind === "infographic") content = infographic(themedScene, width, height);
   else if (scene.kind === "three-d") content = renderThreeD(scene, width, height, plan.theme);
-  else if (scene.kind === "composition") content = renderComposition(scene,width,height);
+  else if (scene.kind === "composition") content = renderComposition(scene,width,height,`scene-${scene.id}`);
   else if (Object.hasOwn(EXTRA_PROPS, scene.kind)) content = renderExtraScene(scene, width, height, {theme: plan.theme});
   else throw new Error(`Scene kind has no renderer: ${scene.kind}`);
-  return `${common}${content}</svg>`;
+  return content;
 }
 
 export const fitFontSize = (text, width, maximum, heightCap) => Math.min(fitTextSize(text, width, maximum), heightCap);

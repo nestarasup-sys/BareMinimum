@@ -53,7 +53,7 @@ try {
   }
   console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
   if(audioSummary) console.log(`Audio QA passed${audioSummary}.`);
-  console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes.`);
+  console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes; temporary artifacts ${first.temporaryBytes}/${second.temporaryBytes} bytes; limits ${JSON.stringify(first.limits)}.`);
 } finally {
   await rm(directory, {recursive: true, force: true});
 }

@@ -40,8 +40,9 @@ export function exportCaptions(captions, fps) {
     const hours = Math.floor(ms / 3_600_000), minutes = Math.floor(ms / 60_000) % 60, seconds = Math.floor(ms / 1000) % 60, millis = ms % 1000;
     return `${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")},${String(millis).padStart(3,"0")}`;
   };
-  const srt = captions.map((c,i) => `${i+1}\n${timestamp(c.startFrame)} --> ${timestamp(c.endFrame)}\n${c.text}\n`).join("\n");
-  const vtt = `WEBVTT\n\n${captions.map(c => `${timestamp(c.startFrame).replace(",", ".")} --> ${timestamp(c.endFrame).replace(",", ".")}\n${c.text}\n`).join("\n")}`;
+  const safeText = value => value.replace(/[\t\r\n\u2028\u2029]+/gu," ").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const srt = captions.map((c,i) => `${i+1}\n${timestamp(c.startFrame)} --> ${timestamp(c.endFrame)}\n${safeText(c.text)}\n`).join("\n");
+  const vtt = `WEBVTT\n\n${captions.map(c => `${timestamp(c.startFrame).replace(",", ".")} --> ${timestamp(c.endFrame).replace(",", ".")}\n${safeText(c.text)}\n`).join("\n")}`;
   return {srt, vtt};
 }
 

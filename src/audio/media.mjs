@@ -72,12 +72,12 @@ async function decodeTrack(track, index, root, plan, tools) {
   if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new TypeError(`Track ${index} resolves outside authorized asset root`);
   const info = await stat(file);
   if (!info.isFile() || info.size < 1 || info.size > MAX_ASSET_BYTES) throw new RangeError(`Track ${index} must be a regular file no larger than 30 MiB`);
-  const probe = await capture(tools.ffprobePath, ["-v","error","-select_streams","a:0","-show_entries","stream=codec_type,duration,sample_rate,channels:format=duration,size","-of","json",file], tools);
+  const probe = await capture(tools.ffprobePath, ["-v","error","-protocol_whitelist","file,pipe","-select_streams","a:0","-show_entries","stream=codec_type,duration,sample_rate,channels:format=duration,size","-of","json",file], tools);
   if (probe.code !== 0) throw new Error(`Audio asset ${index} ffprobe failed: ${probe.stderr.trim()}`);
   const metadata = JSON.parse(probe.stdout), stream = metadata.streams?.[0], duration = Number(stream?.duration ?? metadata.format?.duration);
   if (stream?.codec_type !== "audio" || !Number.isFinite(duration) || duration <= trim || duration > 120) throw new RangeError(`Audio asset ${index} must contain audio lasting 0-120 s and exceed its trim point`);
   const limit = Math.min(requestedFrames / plan.fps, duration - trim);
-  const decoded = await capture(tools.ffmpegPath, ["-hide_banner","-loglevel","error","-nostdin","-i",file,"-ss",String(trim),"-t",String(limit),"-vn","-ac","1","-ar",String(SAMPLE_RATE),"-f","s16le","pipe:1"], {...tools, maxStdout: MAX_DECODE_BYTES});
+  const decoded = await capture(tools.ffmpegPath, ["-hide_banner","-loglevel","error","-nostdin","-protocol_whitelist","file,pipe","-i",file,"-ss",String(trim),"-t",String(limit),"-vn","-ac","1","-ar",String(SAMPLE_RATE),"-f","s16le","pipe:1"], {...tools, maxStdout: MAX_DECODE_BYTES});
   if (decoded.code !== 0) throw new Error(`Audio asset ${index} decode failed: ${decoded.stderr.trim()}`);
   const usable = Math.min(decoded.stdoutBuffer.length & ~1, Math.floor(limit * SAMPLE_RATE) * 2, MAX_DECODE_BYTES);
   const samples = new Float32Array(usable / 2);

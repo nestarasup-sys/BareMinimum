@@ -30,7 +30,7 @@ try{
   assert.deepEqual(a,b,`WebGL frame ${frames[index-1]} changed across repeated renders`);
  }
  console.log(`WebGL smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} decoded samples identical.`);
- console.log(`Backend ${first.backend}; render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes,second.peakRssBytes)} bytes.`);
+ console.log(`Backend ${first.backend}; render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes,second.peakRssBytes)} bytes; temporary artifacts ${first.temporaryBytes}/${second.temporaryBytes} bytes; limits ${JSON.stringify(first.limits)}.`);
  if(first.audio)console.log(`AAC ${first.audio.sampleRate} Hz mono ${first.audio.duration.toFixed(3)}s${spec.captions!==undefined?"; caption SRT/VTT present":""}.`);
 }finally{await rm(directory,{recursive:true,force:true})}
 

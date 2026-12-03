@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-03 — BM-005
+- Ampliada a composição declarativa com ellipse/polygon/gradient/stroke/groups, easing cubic-bezier e helpers SDK confiáveis; limites globais de layers, keyframes e partículas.
+- Adicionados reveal wipe/circle, partículas determinísticas com seed, glow limitado, crossfade/wipe entre cenas e rejeição explícita de transição no WebGL; áudio e captions mantêm offsets globais.
+- Corrigida exportação SRT/VTT para markup literal e sem injeção por quebras de linha; teste de rollback dos sidecars e whitelist FFmpeg `file,pipe`.
+- Showcases originais de 20 s retrato e variantes 9 s paisagem/quadrado com SFX/captions; metadados e contatos inspecionados no relatório BM-005.
+
 ## 2026-12-03 — BM-004
 - Integradas cues PCM e até oito faixas locais limitadas/contidas por assetRoot, FFprobe/decode com orçamento, trim/fades, ducking, pico 0,85 e mux AAC sem recodificar o vídeo.
 - Adicionadas captions globais com overlay CPU/WebGL e SRT/VTT; CI smoke testa frames, AAC decodificado, RMS/pico, repetibilidade e sidecars sem voz/modelo.

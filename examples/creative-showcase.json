@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {
+      "id": "brand-motion",
+      "kind": "composition",
+      "durationInFrames": 200,
+      "props": {
+        "background": "#10121b",
+        "layers": [
+          {"id":"ambient","type":"particles","seed":5721,"count":54,"spread":1,"size":0.006,"fill":"#57d8cc","transform":{"opacity":0.72}},
+          {"id":"halo","type":"ellipse","radiusX":0.31,"radiusY":0.18,"gradient":{"angle":30,"stops":[{"offset":0,"color":"#285767"},{"offset":1,"color":"#10121b"}]},"glow":10,"tracks":{"scale":[{"frame":0,"value":0.8,"ease":"ease-out"},{"frame":54,"value":1.1},{"frame":199,"value":1.02}]},"transform":{"y":0.38}},
+          {"id":"symbol","type":"polygon","points":[[-0.19,0.16],[0,-0.22],[0.19,0.16],[0,0.08]],"gradient":{"angle":45,"stops":[{"offset":0,"color":"#63e5d3"},{"offset":1,"color":"#e6b866"}]},"reveal":{"shape":"circle"},"tracks":{"rotation":[{"frame":0,"value":-18,"ease":"cubic-bezier","bezier":[0.2,0.8,0.25,1]},{"frame":48,"value":0}]},"transform":{"y":0.36}},
+          {"id":"wordmark","type":"text","fill":"#f1eee5","text":"MARGEM","size":0.11,"tracks":{"y":[{"frame":0,"value":0.64,"ease":"ease-out"},{"frame":48,"value":0.55}],"opacity":[{"frame":0,"value":0},{"frame":22,"value":1}]}},
+          {"id":"descriptor","type":"text","fill":"#98a9b4","text":"TEMPO COM INTENÇÃO","size":0.044,"transform":{"y":0.62},"tracks":{"opacity":[{"frame":28,"value":0},{"frame":55,"value":1}]}}
+        ]
+      }
+    },
+    {
+      "id": "saas-mockup",
+      "kind": "composition",
+      "durationInFrames": 200,
+      "transitionIn": {"type":"crossfade","durationInFrames":18},
+      "props": {
+        "background": "#0c1724",
+        "layers": [
+          {"id":"glow","type":"ellipse","radiusX":0.42,"radiusY":0.22,"fill":"#123849","glow":8,"transform":{"y":0.45}},
+          {"id":"app-shell","type":"rect","fill":"#14283a","width":0.78,"height":0.54,"radius":0.04,"stroke":{"color":"#365368","width":0.004},"transform":{"y":0.48,"scale":0.94},"tracks":{"scale":[{"frame":0,"value":0.94,"ease":"back-out"},{"frame":28,"value":1}]},"reveal":{"shape":"wipe","start":0.02,"end":0.42}},
+          {"id":"topbar","type":"rect","fill":"#1d374a","width":0.72,"height":0.07,"radius":0.018,"transform":{"y":0.25}},
+          {"id":"app-mark","type":"ellipse","fill":"#64dfce","radiusX":0.018,"radiusY":0.01,"transform":{"x":0.19,"y":0.25}},
+          {"id":"app-name","type":"text","fill":"#dce9ed","text":"MARGEM / PAINEL","size":0.031,"transform":{"x":0.37,"y":0.25}},
+          {"id":"card-one","type":"rect","fill":"#203b4b","width":0.31,"height":0.19,"radius":0.018,"transform":{"x":0.32,"y":0.4}},
+          {"id":"card-two","type":"rect","fill":"#203b4b","width":0.31,"height":0.19,"radius":0.018,"transform":{"x":0.68,"y":0.4}},
+          {"id":"card-label-one","type":"text","fill":"#a7bac1","text":"FOCO HOJE","size":0.028,"transform":{"x":0.32,"y":0.35}},
+          {"id":"card-label-two","type":"text","fill":"#a7bac1","text":"PAUSAS","size":0.028,"transform":{"x":0.68,"y":0.35}},
+          {"id":"metric","type":"text","fill":"#f4eee0","text":"2h 40","size":0.072,"transform":{"x":0.32,"y":0.41},"tracks":{"opacity":[{"frame":18,"value":0},{"frame":38,"value":1}]}},
+          {"id":"metric-small","type":"text","fill":"#f4eee0","text":"04","size":0.072,"transform":{"x":0.68,"y":0.41},"tracks":{"opacity":[{"frame":26,"value":0},{"frame":46,"value":1}]}},
+          {"id":"chart-track","type":"rect","fill":"#345162","width":0.64,"height":0.012,"radius":0.006,"transform":{"x":0.5,"y":0.53}},
+          {"id":"chart-progress","type":"rect","fill":"#63dfcf","width":0.46,"height":0.012,"radius":0.006,"transform":{"x":0.41,"y":0.53},"tracks":{"scale":[{"frame":24,"value":0.1},{"frame":62,"value":1,"ease":"ease-out"}]},"glow":4},
+          {"id":"button","type":"rect","fill":"#e7af65","width":0.25,"height":0.055,"radius":0.018,"transform":{"x":0.5,"y":0.65}},
+          {"id":"button-copy","type":"text","fill":"#14212b","text":"COMEÇAR CICLO","size":0.026,"transform":{"x":0.5,"y":0.65}},
+          {"id":"screen-dust","type":"particles","seed":884,"count":24,"spread":0.55,"size":0.003,"fill":"#b5e5e5","transform":{"opacity":0.4}}
+        ]
+      }
+    },
+    {
+      "id": "focus-data",
+      "kind": "composition",
+      "durationInFrames": 200,
+      "transitionIn": {"type":"wipe","durationInFrames":18},
+      "props": {
+        "background": "#17191f",
+        "layers": [
+          {"id":"grid-glow","type":"ellipse","radiusX":0.42,"radiusY":0.3,"fill":"#262a39","transform":{"y":0.49}},
+          {"id":"chart-title","type":"text","fill":"#f0ecdf","text":"FOCO EM CICLOS","size":0.075,"transform":{"y":0.27},"tracks":{"y":[{"frame":0,"value":0.31,"ease":"ease-out"},{"frame":40,"value":0.27}]}},
+          {"id":"chart-subtitle","type":"text","fill":"#aeb8bc","text":"minutos de atenção · demo sintética","size":0.033,"transform":{"y":0.33}},
+          {"id":"bar-a","type":"rect","fill":"#56d7c9","width":0.14,"height":0.26,"radius":0.025,"transform":{"x":0.29,"y":0.51,"scale":0.02},"tracks":{"scale":[{"frame":8,"value":0.05},{"frame":46,"value":1,"ease":"cubic-bezier","bezier":[0.16,1,0.3,1]}]}},
+          {"id":"bar-b","type":"rect","fill":"#e4ae63","width":0.14,"height":0.37,"radius":0.025,"transform":{"x":0.5,"y":0.455,"scale":0.02},"tracks":{"scale":[{"frame":16,"value":0.05},{"frame":54,"value":1,"ease":"ease-out"}]}},
+          {"id":"bar-c","type":"rect","fill":"#a38be8","width":0.14,"height":0.2,"radius":0.025,"transform":{"x":0.71,"y":0.54,"scale":0.02},"tracks":{"scale":[{"frame":24,"value":0.05},{"frame":62,"value":1,"ease":"ease-out"}]}},
+          {"id":"axis","type":"line","fill":"#77848c","length":0.56,"strokeWidth":0.003,"transform":{"x":0.5,"y":0.68}},
+          {"id":"label-a","type":"text","fill":"#d6e6e2","text":"25","size":0.036,"transform":{"x":0.29,"y":0.35}},
+          {"id":"label-b","type":"text","fill":"#f1d8ab","text":"40","size":0.036,"transform":{"x":0.5,"y":0.29}},
+          {"id":"label-c","type":"text","fill":"#d7c9ff","text":"20","size":0.036,"transform":{"x":0.71,"y":0.39}},
+          {"id":"tick-a","type":"text","fill":"#aeb8bc","text":"INÍCIO","size":0.027,"transform":{"x":0.29,"y":0.72}},
+          {"id":"tick-b","type":"text","fill":"#aeb8bc","text":"MEIO","size":0.027,"transform":{"x":0.5,"y":0.72}},
+          {"id":"tick-c","type":"text","fill":"#aeb8bc","text":"FIM","size":0.027,"transform":{"x":0.71,"y":0.72}},
+          {"id":"data-note","type":"text","fill":"#89969e","text":"valores ilustrativos, não pesquisa real","size":0.026,"transform":{"y":0.82}},
+          {"id":"data-particles","type":"particles","seed":9053,"count":36,"spread":0.72,"size":0.004,"fill":"#e4ae63"}
+        ]
+      }
+    }
+  ],
+  "audio": {"cues":[
+    {"effect":"chime","startFrame":0,"durationInFrames":24,"gain":0.28},
+    {"effect":"pulse","startFrame":200,"durationInFrames":18,"gain":0.2},
+    {"effect":"sweep","startFrame":400,"durationInFrames":28,"gain":0.2}
+  ]},
+  "captions":[
+    {"startFrame":12,"endFrame":96,"text":"MARGEM — tempo com intenção."},
+    {"startFrame":210,"endFrame":294,"text":"Um painel simples transforma intenção em ritmo."},
+    {"startFrame":410,"endFrame":494,"text":"Demonstração sintética: compare três ciclos de foco."}
+  ]
+}

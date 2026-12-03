@@ -34,6 +34,7 @@ export async function findChromeExecutable() {
 
 export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_000}) {
   if (signal?.aborted) throw signal.reason ?? new Error("Render aborted before WebGL startup");
+  if(plan.timeline.some(scene=>scene.transitionIn))throw new TypeError("WebGL backend does not support scene transitions; use the CPU frame backend for this manifest");
   const chrome = await findChromeExecutable();
   const moduleSource = await readFile(THREE_MODULE, "utf8");
   const coreSource = await readFile(THREE_CORE_MODULE, "utf8");

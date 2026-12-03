@@ -46,7 +46,7 @@ O smoke valida H.264, `yuv420p`, dimensões, fps, contagem e duração e compara
 - Fontes usam Arial/sans-serif do ambiente. As métricas podem variar ligeiramente se a fonte substituta do sistema for diferente.
 - Flags opcionais: `--concurrency=1..4`, `--max-pixels`, `--max-frames`, `--max-duration-seconds` e `--timeout-ms`. Limites rígidos: 16.777.216 pixels, 3.600 frames, 120 s, concorrência 4, timeout 600.000 ms e 512 MiB estimados para buffers em voo.
 - O render envia frames PNG em ordem ao FFmpeg por stdin, com backpressure e buffers limitados. Codifica em parcial na pasta do destino; FFprobe valida antes da substituição atômica. Falha, interrupção ou timeout preservam o MP4 anterior e removem parciais.
-- `.github/workflows/ci.yml` executa `npm ci`, `npm test` e `npm run smoke:short` em Node 24 e instala FFmpeg. Ações estão pinadas por SHA; permissões são `contents: read`.
+- `.github/workflows/ci.yml` executa `npm ci`, `npm test`, `smoke:short`, `smoke:audio` e `smoke:creative` em Node 24 e instala FFmpeg. Ações estão pinadas por SHA; permissões são `contents: read`.
 - Nenhum dado de usuário, serviço pago, autenticação ou licença do próprio repositório é pressuposto.
 
 ## Resolução de problemas
@@ -64,6 +64,18 @@ O smoke valida H.264, `yuv420p`, dimensões, fps, contagem e duração e compara
 - [Execução](orchestration/prompts/02-execution.md)
 
 Branch única: main. Repositório público: não incluir segredos nem assets sem autorização.
+
+## Composição livre e demos (BM-005)
+
+`composition` é uma cena declarativa no manifesto v1. Cada cena aceita 1–96 camadas no total, até 2.048 keyframes e 300 partículas. Primitives: `rect`, `circle`, `ellipse`, `line`, `polygon`, `text`, `particles` e `group` (profundidade máxima 3). Cor é `#RRGGBB`; gradientes têm 2–8 stops hexadecimais; stroke e glow são limitados. `reveal` oferece `wipe` e `circle`. Nenhuma propriedade aceita CSS, SVG, URL ou script arbitrário.
+
+Tracks numéricas de `x`, `y`, `scale`, `rotation` e `opacity` usam keyframes locais (frame inteiro, ordem crescente, 1–64 por propriedade, até 2.048 no manifesto). Easings: linear, ease-in/out/in-out, hold, sine-in-out, back-out e cubic-bezier com controles limitados. `src/creative/sdk.mjs` oferece builders e helpers `stagger`/`sequence` para código-fonte de projeto confiável; esses helpers não são carregados nem executados do JSON. Aleatoriedade em partículas requer `seed` inteiro explícito e o desenho é função direta do frame.
+
+Transições opt-in são declaradas na cena de entrada como `"transitionIn":{"type":"crossfade|wipe","durationInFrames":18}`. A duração precisa ser >=2 frames e menor que a cena. O frame final da cena anterior fica congelado; a cena de entrada anima durante a janela. A duração total e offsets globais de áudio/captions não mudam. CPU/preview representam a composição real da transição. WebGL rejeita manifests com transições explicitamente; composição e cenas 3D sem transição continuam no mesmo pipeline WebGL.
+
+`examples/creative-showcase.json` é um showcase vertical original de 600 frames/20 s com branding, mockup SaaS e visualização didática sintética; variantes curtas horizontal e quadrada validam 9 s. Os comandos `render:creative-showcase`, `render:creative-landscape` e `render:creative-square` produzem MP4s em `out/`; `preview:creative-showcase` monta contato com legendas e transições. `smoke:creative` usa fixture curta com áudio/captions, efeitos, transições e comparação decodificada. `smoke:creative-webgl` é local opcional e requer Chrome. Contatos leves verificados são anexados ao relatório BM-005.
+
+SRT/VTT exportam tags como texto escapado (`&lt;...&gt;`) e normalizam tabulações/quebras de linha para espaços, prevenindo markup e injeção de cue; overlay também escapa XML. A substituição tenta rollback de sidecars e MP4 em erros normais de I/O. Isso não é uma transação crash-atomic entre vários arquivos; uma interrupção abrupta do processo/SO pode ocorrer entre renames.
 
 ## Showcase ampliado (BM-002)
 `npm run preview:extended` e `npm run render:extended` usam `examples/extended.json` (480 frames, 16 s). Preview aceita caminho de saída como segundo argumento. Amostragem início/meio/fim por cena, limitada a 24 quadros; quando o limite é atingido nem todas as fronteiras são mostradas.
@@ -121,6 +133,6 @@ Os dois manifestos demonstrativos usam texto original, três cenas, cues, ambien
 
 O `npm run smoke:audio` roda em CI sem voz/modelo: sintetiza cues, decodifica AAC duas vezes, verifica sinal não silencioso, RMS, pico máximo 0,95 full scale, diferença entre renders até 0,01 full scale RMS/2048 unidades PCM, e presença de SRT/VTT. `npm run smoke:webgl-audio` é local quando Chrome está disponível. `npm run render:audio-vertical` usa 720×1280/30 fps/12 s; `npm run render:audio-landscape` usa 960×540/24 fps/12 s. O planejamento puro ainda não valida propriedades de mídia opcionais; `prepareVideo` e `renderVideo` validam o contrato completo.
 
-## Composição criativa experimental (BM-005)
+## Composição integrada (BM-005)
 
-`npm run render:creative`, `npm run preview:creative` e `npm run smoke:creative` usam examples/creative.json (2 cenas, 180 frames/6 s). O novo kind `composition` é aditivo ao manifesto v1. Props: background (#RRGGBB) e layers (1–48, ordem de desenho). Cada camada tem id único, type (rect/circle/text/line), fill (#RRGGBB), transform opcional (x/y normalizados, scale, rotation em graus, opacity), tracks opcionais com 1–32 keyframes por propriedade. Keyframe = {frame,value,ease?}; frames locais inteiros estritamente crescentes, dentro da cena. Easing do keyframe inicial vale para segmento até o próximo: linear, ease-in, ease-out, ease-in-out, hold; antes/depois mantém primeiro/último valor. Track tem precedência sobre transform. Rect width/height frações da largura/altura e radius fração do menor lado; circle radius, line length/strokeWidth, text size usam menor lado. Text até 100 code points, texto puro e escapado. Sem SVG/CSS/JS arbitrário. Limites exatos no validador. Camadas podem sair do quadro intencionalmente; não há garantia de layout automático. Render de demonstração isolado aprovado; integração completa e smoke no clone ainda são gates BM-005. Sem transição entre cenas nesta implementação; cortes simples preservados.
+`examples/creative.json` mantém a fixture integrada original (180 frames/6 s); o smoke passou a usar `examples/creative-smoke.json` para cobrir em 108 frames efeitos, transições, captions e AAC sem exigir Chrome. O showcase final e o catálogo declarativo, limites de segurança, semântica CPU/WebGL e comandos estão descritos na seção “Composição livre e demos” acima e em `orchestration/reports/BM-005.md`.

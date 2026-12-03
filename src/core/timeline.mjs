@@ -19,11 +19,19 @@ export function planVideo(spec) {
     if (!kinds.includes(kind)) throw new RangeError("unsupported scene kind: "+kind);
     if (!Number.isInteger(durationInFrames)||durationInFrames<1||durationInFrames>fps*600) throw new RangeError("invalid duration: "+id);
     if (!props||typeof props!=="object"||Array.isArray(props)) throw new TypeError("props must be an object: "+id);
+    let transitionIn;
+    if (Object.hasOwn(scene,"transitionIn")) {
+      if (index===0) throw new RangeError("The first scene cannot have an incoming transition");
+      transitionIn=scene.transitionIn;
+      if (!transitionIn||typeof transitionIn!=="object"||Array.isArray(transitionIn)||Object.keys(transitionIn).some(k=>!['type','durationInFrames'].includes(k))||!['type','durationInFrames'].every(k=>Object.hasOwn(transitionIn,k))) throw new TypeError(`Invalid transitionIn for ${id}`);
+      if (!['crossfade','wipe'].includes(transitionIn.type)) throw new TypeError(`Unsupported transition type for ${id}`);
+      if (!Number.isSafeInteger(transitionIn.durationInFrames)||transitionIn.durationInFrames<2||transitionIn.durationInFrames>=durationInFrames) throw new RangeError(`Transition duration for ${id} must be 2 frames or more and shorter than its scene`);
+    }
     seen.add(id);
     const startFrame=cursor;
     cursor+=durationInFrames;
     if (cursor>fps*3600) throw new RangeError("total duration exceeds one hour");
-    return {id,kind,startFrame,endFrameExclusive:cursor,durationInFrames,props};
+    return {id,kind,startFrame,endFrameExclusive:cursor,durationInFrames,props,...(transitionIn?{transitionIn}:{})};
   });
   return {version,width,height,fps,durationInFrames:cursor,timeline};
 }

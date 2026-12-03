@@ -5,6 +5,8 @@ export function sampleFrames(plan, maxFrames = 24) {
     const duration = endFrameExclusive - startFrame;
     const frames = [startFrame,Math.floor((startFrame+endFrameExclusive-1)/2),endFrameExclusive-1];
     if (kind === "three-d" && duration > 1) frames.push(startFrame+Math.round((duration-1)*0.25),startFrame+Math.round((duration-1)*0.75));
+    const scene=plan.timeline.find(candidate=>candidate.startFrame===startFrame);
+    if(scene?.transitionIn){const count=scene.transitionIn.durationInFrames;frames.push(startFrame,startFrame+Math.floor((count-1)/2),startFrame+count-1);}
     return frames;
   }))].sort((a,b)=>a-b);
   if (candidates.length <= maxFrames) return candidates;

@@ -31,3 +31,4 @@ jobs:
       - run: npm test
       - run: npm run smoke:short
       - run: npm run smoke:audio
+      - run: npm run smoke:creative

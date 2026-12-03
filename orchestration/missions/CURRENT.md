@@ -1,7 +1,7 @@
 # Missão atual
 
 ID: BM-005
-Status: READY
+Status: IN_PROGRESS
 Executor: Codex
 Arquivo: [BM-005.md](BM-005.md)
 Relatório esperado: ../reports/BM-005.md
