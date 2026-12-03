@@ -52,3 +52,8 @@
 - BM-004 aceita, CI confirmado.
 - Novo kind composition, layers rect/circle/text/line, transform e tracks x/y/scale/rotation/opacity, 5 easings, cor hex estrita, limites e SVG determinístico.
 - Três testes unitários locais aprovados. Demo de duas cenas 720x1280/30 fps/180 frames/6 s H.264 renderizada com Sharp/FFmpeg, seis frames inspecionados. Integração e transições/efeitos pendentes.
+
+## 2026-12-03 — BM-006 / intervenção do orquestrador
+- BM-005 aceita, CI 47227599764 confirmado.
+- Skill local bareminimum-video com workflow, referências e casos de avaliação; compiler de brief com storyboard, arredondamento cumulativo, SFX/captions/transições e validação reutilizada; CLI de produção, fixture NOVA e testes.
+- 29 verificações do compiler puro executadas no ambiente JS; integração Node/CLI, descoberta da Skill e render do fixture ainda pendentes. Sem dependências novas.

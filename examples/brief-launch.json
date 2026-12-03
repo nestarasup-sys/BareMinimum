@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "NOVA / lançamento conceitual",
+  "audience": "Pessoas interessadas em design e tecnologia",
+  "objective": "Apresentar um produto fictício com uma narrativa visual clara",
+  "direction": "Editorial escuro, violeta, menta, formas geométricas; três atos, sem alegações reais",
+  "format": "portrait",
+  "fps": 30,
+  "beats": [
+    {
+      "id": "opening",
+      "kind": "composition",
+      "durationMs": 2500,
+      "intent": "Abrir com uma assinatura tipográfica e revelar geometria",
+      "props": {
+        "background": "#11131f",
+        "layers": [
+          {
+            "id": "orb",
+            "type": "circle",
+            "fill": "#7867e8",
+            "radius": 0.28,
+            "transform": {
+              "y": 0.4
+            },
+            "tracks": {
+              "scale": [
+                {
+                  "frame": 0,
+                  "value": 0.2,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 35,
+                  "value": 1
+                },
+                {
+                  "frame": 74,
+                  "value": 0.9
+                }
+              ]
+            }
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "fill": "#f1fff1",
+            "text": "NOVA",
+            "size": 0.18,
+            "transform": {
+              "y": 0.4
+            },
+            "reveal": {
+              "shape": "wipe"
+            }
+          },
+          {
+            "id": "tag",
+            "type": "text",
+            "fill": "#91f5cf",
+            "text": "IDEIAS EM MOVIMENTO",
+            "size": 0.04,
+            "transform": {
+              "y": 0.7
+            }
+          }
+        ]
+      },
+      "caption": "Uma ideia ganha forma.",
+      "sfx": [
+        {
+          "effect": "sweep",
+          "offsetMs": 0,
+          "durationMs": 600,
+          "gain": 0.22
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "kind": "product",
+      "durationMs": 3500,
+      "intent": "Mostrar o produto conceitual e três benefícios ilustrativos",
+      "props": {
+        "name": "NOVA",
+        "headline": "Design em movimento",
+        "features": [
+          "Forma simples",
+          "Controle intuitivo",
+          "Identidade própria"
+        ]
+      },
+      "transition": {
+        "type": "crossfade",
+        "durationMs": 300
+      },
+      "caption": "Design pensado para o movimento.",
+      "sfx": [
+        {
+          "effect": "chime",
+          "offsetMs": 0,
+          "durationMs": 400,
+          "gain": 0.25
+        }
+      ]
+    },
+    {
+      "id": "signature",
+      "kind": "logo",
+      "durationMs": 2400,
+      "intent": "Encerrar com a marca e uma assinatura visual",
+      "props": {
+        "text": "N",
+        "brandName": "NOVA"
+      },
+      "transition": {
+        "type": "wipe",
+        "durationMs": 300
+      },
+      "caption": "NOVA — conceito fictício.",
+      "sfx": [
+        {
+          "effect": "pulse",
+          "offsetMs": 0,
+          "durationMs": 500,
+          "gain": 0.2
+        }
+      ]
+    }
+  ]
+}

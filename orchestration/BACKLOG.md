@@ -34,3 +34,7 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-022 | P1 | Fechado | Limites agregados de 96 layers, 2.048 keys e 300 partículas; preview real, smoke com efeitos/transições e benchmark em BM-005 |
 | B-023 | P2 | Aberto | TTS multiplataforma com licença clara e qualidade auditiva; BM-006+ |
 | B-024 | P1 | Aberto | Transições de cena no backend WebGL; combinação atual é rejeitada claramente; suportar após implementar composição entre frames CPU/WebGL em BM-006+ |
+
+| B-025 | P0 | Parcial | Skill local e compiler/CLI implementados; integração, descoberta real, avaliações e render ponta a ponta BM-006 |
+| B-026 | P1 | Aberto | CLI valida contrato, mas não assets/executáveis; adicionar diagnóstico/preflight sem render, QA report e testes de falha BM-006 |
+| B-027 | P1 | Aberto | Compatibilidade de transições WebGL e liberdade criativa adicional, sem alterar offsets; tratar conforme prioridade BM-006/BM-007 |
