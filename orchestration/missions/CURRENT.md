@@ -1,7 +1,7 @@
 # Missão atual
 
 ID: BM-001
-Status: READY
+Status: REVIEW
 Executor: Codex
 Arquivo: [BM-001.md](BM-001.md)
 Relatório esperado: ../reports/BM-001.md

@@ -3,8 +3,10 @@
 ## ADR-001 — Core independente de renderer (aceita, 2026-12-03)
 Manifesto JSON v1, timeline pura em JavaScript ESM e Node >=22. Evita acoplamento e permite validar sem browser. TypeScript no adapter conforme missão; preservar contrato do core e testes. Alternativas: acoplar tudo ao Remotion (mais rápido, menor portabilidade) ou Python exclusivo (menos integração React). Revisar após primeiro renderer.
 
-## ADR-002 — Remotion candidato principal (proposta condicionada)
-React/Remotion facilita composição, preview e animação por frame. Verificar compatibilidade de versões, instalação e licença; alternativa Canvas/SVG + FFmpeg se bloqueado. Nenhum gasto autorizado. Registrar escolha efetiva no ciclo BM-001, com evidência. Three.js depois.
+## ADR-002 — Adapter SVG local no BM-001 (aceita, 2026-12-03)
+Remotion foi avaliado conforme a documentação oficial de [render](https://www.remotion.dev/docs/render), [compatibilidade](https://www.remotion.dev/docs) e [licença](https://www.remotion.dev/docs/license/pricing). A documentação consultada informa Node mínimo 16 e render por CLI/API. Google Chrome 158.0.8127.91 está instalado, embora não esteja no PATH; Remotion também pode baixar seu Headless Shell. A licença Remotion é proprietária/source-available: licença gratuita depende do porte e tipo do titular; empresas não elegíveis pagam por uso, com automação a partir de US$ 100/mês. Como a elegibilidade do titular deste repositório público não está documentada e nenhum custo foi autorizado, não foi adotado.
+
+Adapter implementado: SVG determinístico, rasterização local com Sharp 0.35.6 (Apache-2.0) e encode com FFmpeg local. Esta escolha evita fornecedor e serviço online; FFmpeg permanece pré-requisito do sistema, não dependência npm. Node 24.22.3 excede o mínimo do Sharp (20.9); FFmpeg/ffprobe 8.1.2 e libx264 validados nesta máquina. Revisitar Remotion quando a elegibilidade/licença estiver definida ou quando preview interativo for necessário. Three.js fica fora deste ciclo.
 
 ## ADR-003 — Branch única (aceita)
 main, ciclos serializados, publicação fast-forward e revisão pós-entrega. Risco de regressão direta mitigado por checks, um commit por missão, reversão via novo commit e inspeção do SHA remoto. Nunca reescrever histórico.

@@ -8,6 +8,12 @@
   },
   "scripts": {
     "test": "node --test",
-    "plan:demo": "node src/cli.mjs examples/showcase.json"
+    "plan:demo": "node src/cli.mjs examples/showcase.json",
+    "preview:demo": "node src/render/preview.mjs examples/showcase.json",
+    "render:demo": "node src/render/render.mjs examples/showcase.json",
+    "smoke:demo": "node src/render/smoke.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
   }
 }

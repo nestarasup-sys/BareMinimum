@@ -1,3 +1,3 @@
-# Estado atual — BM-000
+# Estado atual — BM-001
 
-Data: 2026-12-03. Branch main. Fundação iniciada pelo orquestrador. Core v1 e CLI de planejamento implementados. Smoke de 13 verificações da lógica executado no ambiente JavaScript do orquestrador; suíte Node adicionada, mas npm test ainda não executado no clone. Sem renderer integrado. Missão BM-001 READY, responsável Codex. Último relatório: reports/BM-000.md. Próximo passo: integração local e execução da missão. Orquestrador revisará o diff antes de marcar DONE.
+Data: 2026-12-03. Branch main. Base local inicial: 21da4b1a22f3ff6a277daf637d262b16bdbf129b. Adapter local SVG + Sharp + FFmpeg implementado e validado em Windows 11/Node 24.22.3; três cenas no showcase. `npm test` (7 testes), `npm run plan:demo`, preview, render, smoke com ffprobe e comparação de nove frames passaram. MP4 validado: H.264, yuv420p, 1080x1920, 30 fps, 210 frames, 7 s. Missão BM-001 enviada para REVIEW; relatório em reports/BM-001.md. Remotion não adotado por elegibilidade de licença não estabelecida; ADR-002 registra decisão. Nenhum artefato de mídia foi versionado.
