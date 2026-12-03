@@ -1,0 +1,13 @@
+{
+  "name": "bareminimum",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "plan:demo": "node src/cli.mjs examples/showcase.json"
+  }
+}

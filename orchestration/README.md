@@ -1,0 +1,5 @@
+# Centro de orquestração
+
+Ordem de leitura por ciclo: AGENTS.md (raiz), este índice, STATUS.md, PROJECT.md, ARCHITECTURE.md, RULES.md, DECISIONS.md (decisões pertinentes), missions/CURRENT.md, missão apontada, relatório anterior indicado em STATUS e BACKLOG.md apenas nos itens relacionados. ROADMAP.md é direção, não autorização para ampliar escopo. CHANGELOG.md registra entregas. prompts/ mantém os dois prompts estáveis.
+
+Estados: READY → IN_PROGRESS → REVIEW → DONE (somente orquestrador aprova); BLOCKED pode surgir durante execução e retornar a IN_PROGRESS após resolução. Codex registra progresso localmente e publica apenas missão validada em REVIEW. Bloqueio fica local até resolução ou handoff autorizado; não marcar conclusão. Uma missão ativa. Orquestrador revisa diff e evidências antes de arquivar missão concluída e apontar próxima; não apagar histórico. Relatórios em reports/<ID>.md. Missões em missions/<ID>.md. Cada novo ciclo usa SHA base real, não hash inventado. Sem execução simultânea.

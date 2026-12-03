@@ -1,0 +1,14 @@
+# Roadmap (ordem proposta, não promessa de entrega)
+
+| Ciclo | Entrega | Gate |
+|---|---|---|
+| BM-000 | Orquestração, contrato e timeline | smoke lógico |
+| BM-001 | Renderer local, tipografia, logo, infográfico, demo | MP4 real + QA |
+| BM-002 | Produto, educação, diagramas e biblioteca 2D | exemplos renderizados |
+| BM-003 | 3D real, iluminação, câmera e produto 3D | render em máquina de referência, fallback explícito |
+| BM-004 | Áudio, narração opcional, SFX, legendas | sincronismo e direitos |
+| BM-005 | Templates, estilos, transições, partículas, UI mockups, formatos | catálogo e regressões |
+| BM-006 | Brief → manifesto, Skill, storyboard e CLI de produção | fluxo ponta a ponta sem código arbitrário |
+| BM-007 | Preview/editor, lote, cache, exportação e QA | estabilidade, limites e custos |
+
+Depois: mapas, visualizações complexas, matemática, vídeo composto com mídia externa, integração opcional com provedores. Repriorizar após cada review. Todos os seis tipos pedidos devem ter exemplo renderizado e teste antes de declarar catálogo completo.

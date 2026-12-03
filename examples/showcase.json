@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "opening",
+      "kind": "typography",
+      "durationInFrames": 60,
+      "props": {
+        "text": "BareMinimum"
+      }
+    },
+    {
+      "id": "data",
+      "kind": "infographic",
+      "durationInFrames": 90,
+      "props": {
+        "title": "Dados em movimento",
+        "values": [
+          25,
+          48,
+          75
+        ]
+      }
+    },
+    {
+      "id": "brand",
+      "kind": "logo",
+      "durationInFrames": 60,
+      "props": {
+        "text": "BM"
+      }
+    }
+  ]
+}

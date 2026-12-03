@@ -1,7 +1,18 @@
 # BareMinimum
 
-Motor de criação de vídeos programáticos, orientado por briefs estruturados, componentes reutilizáveis e renderização determinística.
+Motor de produção audiovisual programática. Em fundação; não há renderer integrado ainda.
 
-Branch compartilhada: `main`. A orquestração vive em `orchestration/`; instruções de agentes em `AGENTS.md`.
+## Começar
+Requisitos atuais: Git, Node.js >=22 (24 LTS recomendado) e npm. Sem dependências externas no ciclo 000.
 
-O projeto está em fundação: não confundir capacidades planejadas com funcionalidades entregues.
+    npm test
+    npm run plan:demo
+
+O planejador lê um manifesto JSON e produz uma timeline em frames. Não gera MP4 ainda.
+
+- [Orquestração](orchestration/README.md)
+- [Missão atual](orchestration/missions/CURRENT.md)
+- [Integração](orchestration/prompts/01-integration.md)
+- [Execução](orchestration/prompts/02-execution.md)
+
+Branch única: main. Repositório público: não incluir segredos nem assets sem autorização.

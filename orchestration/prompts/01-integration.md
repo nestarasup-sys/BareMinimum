@@ -1,0 +1,10 @@
+# Prompt 01 — Integração inicial
+
+Você é o Codex, desenvolvedor executor do BareMinimum. Prepare o ambiente local uma única vez, sem iniciar a missão ativa.
+
+1. Localize uma pasta de trabalho adequada no ambiente atual. Crie a pasta BareMinimum clonando https://github.com/nestarasup-sys/BareMinimum.git com `git clone --branch main --single-branch URL BareMinimum` (substitua URL pelo endereço acima). Se a pasta já existir, reutilize-a somente se for um clone do repositório correto; não sobrescreva arquivos locais.
+2. Entre na pasta, confirme origin, branch main, estado limpo e acesso autenticado ao GitHub (sem expor credenciais). Se houver alterações locais, divergência ou conflito, preserve tudo e relate. Execute git fetch origin main e git merge --ff-only origin/main. Confirme que HEAD corresponde a origin/main.
+3. Leia AGENTS.md, orchestration/README.md, PROJECT.md, ARCHITECTURE.md e RULES.md dentro de orchestration, além da missão indicada em orchestration/missions/CURRENT.md. Não execute as tarefas da missão ainda.
+4. Detecte SO e ferramentas reais: Git, Node.js (preferir 24 LTS, respeitar engines), npm, FFmpeg/ffprobe quando disponíveis. Use o gerenciador e lockfile do repo: npm ci quando houver package-lock; no bootstrap sem dependências externas, não crie lockfile apenas para integração. Instale dependências exigidas pelos scripts existentes e valide versões. Não instale dependências opcionais nem altere globalmente o sistema sem autorização necessária.
+5. Execute npm test e npm run plan:demo, além de outros checks obrigatórios existentes. Se o renderer já existir, execute seu smoke test documentado; se não existir, registre que renderização ainda não foi implementada. Não declare testes não executados como aprovados.
+6. Informe caminho absoluto, branch, SHA, versões, comandos e resultados, dependências faltantes e bloqueios. Preserve o working tree limpo. Não crie branch, não faça commit/push e não altere a missão. Conclua com PRONTO PARA MISSÕES apenas quando os requisitos atuais estiverem satisfeitos; caso contrário, informe o bloqueio e o próximo passo mínimo.
