@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {mkdtemp, readFile, rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join, resolve} from "node:path";
+import sharp from "sharp";
+import {prepareVideo} from "./scenes.mjs";
+import {sampleFrames} from "./qa.mjs";
+import {renderVideo} from "./pipeline.mjs";
+import {createWebGLFrameRenderer} from "./3d/webgl.mjs";
+
+const manifestPath=resolve(process.argv[2]??"examples/three-d-webgl.json");
+if(process.argv.length>3)throw new Error("Usage: node src/render/smoke-webgl.mjs [manifest.json]");
+const spec=JSON.parse(await readFile(manifestPath,"utf8"));
+const frames=sampleFrames(prepareVideo(spec),24);
+const directory=await mkdtemp(join(tmpdir(),"bareminimum-webgl-smoke-"));
+const files=[join(directory,"first.mp4"),join(directory,"second.mp4")];
+try{
+ const first=await renderVideo(spec,files[0],{createFrameRenderer:createWebGLFrameRenderer});
+ const second=await renderVideo(spec,files[1],{createFrameRenderer:createWebGLFrameRenderer});
+ for(let runIndex=0;runIndex<files.length;runIndex++){
+  const pattern=join(directory,`${runIndex+1}-%03d.png`);
+  const filter=`select=${frames.map(frame=>`eq(n\\,${frame})`).join("+")}`;
+  await run("ffmpeg",["-hide_banner","-loglevel","error","-i",files[runIndex],"-vf",filter,"-vsync","0","-y",pattern]);
+ }
+ for(let index=1;index<=frames.length;index++){
+  const a=await sharp(join(directory,`1-${String(index).padStart(3,"0")}.png`)).raw().toBuffer();
+  const b=await sharp(join(directory,`2-${String(index).padStart(3,"0")}.png`)).raw().toBuffer();
+  assert.deepEqual(a,b,`WebGL frame ${frames[index-1]} changed across repeated renders`);
+ }
+ console.log(`WebGL smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} decoded samples identical.`);
+ console.log(`Backend ${first.backend}; render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes,second.peakRssBytes)} bytes.`);
+}finally{await rm(directory,{recursive:true,force:true})}
+
+function run(command,args){return new Promise((resolvePromise,reject)=>{
+ let child;try{child=spawn(command,args,{windowsHide:true,stdio:["ignore","ignore","pipe"]})}catch(error){reject(new Error(`Could not start ${command}: ${error.message}`));return}
+ let stderr="";child.stderr.setEncoding("utf8");child.stderr.on("data",chunk=>{if(stderr.length<16000)stderr+=chunk});
+ child.once("error",error=>reject(new Error(`Could not start ${command}: ${error.message}`)));
+ child.once("close",(code,signal)=>code===0?resolvePromise():reject(new Error(`${command} failed (${signal??`exit ${code}`}): ${stderr.trim()}`)));
+})}

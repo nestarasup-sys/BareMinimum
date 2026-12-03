@@ -17,9 +17,10 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 |---|---|---|---|
 | B-009 | P0 | Fechado | Pipeline limitado e ordenado por stdin com backpressure, cancelamento, timeout e publicação atômica validados em BM-002 |
 | B-010 | P1 | Fechado | QA ffprobe genérica e smoke em manifesto curto com amostragem determinística validados em BM-002 |
-| B-011 | P1 | Parcial | Cinco kinds 2D, brandName, validação, layouts responsivos e tempos relativos entregues; 3D procedural em BM-003; backend avançado pendente |
+| B-011 | P1 | Parcial | Cinco kinds 2D e 3D CPU/WebGL, brandName, validação e layouts responsivos entregues; assets adicionais, áudio e novos presets permanecem no roadmap |
 | B-012 | P1 | Parcial | CI run 47091527853 confirmado verde. Orçamentos e benchmark local documentados em BM-002 |
 
-| B-013 | P0 | Parcial | Malhas convexas CPU implementadas e render isolado; integração, backend avançado e produto 3D na BM-003 |
-| B-014 | P1 | Aberto | Revisar preflight/ffprobe: verificar code de captura e cancelamento antes/durante preflight; testes de falha; BM-003 |
-| B-015 | P1 | Aberto | Qualidade criativa: materiais avançados, câmeras, luzes, composição livre e SDK; roadmap |
+| B-013 | P0 | Fechado | 3D CPU no pipeline integrado e Three.js/WebGL2 opcional com produto multiparte, câmera, materiais e sombra; relatório BM-003 |
+| B-014 | P1 | Fechado | Preflight valida código de saída; abort antes/durante encerra o processo. Testes regressivos de falha/cancelamento em BM-003 |
+| B-015 | P1 | Parcial | Produto com presets de câmera/material, luzes e shadow map; continuar refinando composição e cenas no roadmap |
+| B-016 | P2 | Aberto | Backend WebGL usa SwiftShader CPU; avaliar aceleração por GPU física apenas se benchmarks justificarem e sem quebrar modo headless portátil |

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "theme": "dark",
+  "scenes": [
+    {"id":"idea","kind":"typography","durationInFrames":15,"props":{"text":"Ideias em movimento"}},
+    {"id":"data","kind":"infographic","durationInFrames":15,"props":{"title":"Resultados","values":[24,58,92]}},
+    {"id":"brand","kind":"logo","durationInFrames":15,"props":{"text":"BM","brandName":"BAREMINIMUM"}},
+    {"id":"device","kind":"product","durationInFrames":15,"props":{"name":"Orbit","headline":"Foco com clareza","features":["Rotina flexível","Notas rápidas"]}},
+    {"id":"lesson","kind":"education","durationInFrames":15,"props":{"title":"Ciclo da água","steps":[{"label":"Evaporação","detail":"O sol aquece a água"},{"label":"Condensação","detail":"O vapor forma nuvens"}]}},
+    {"id":"mesh","kind":"three-d","durationInFrames":15,"props":{"title":"FORMA / 01","shape":"octahedron","material":"violet","turns":0.5,"camera":"hero"}}
+  ]
+}

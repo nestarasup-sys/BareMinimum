@@ -1,7 +1,12 @@
 // Choose representative frames from the actual timeline, not a fixture.
 export function sampleFrames(plan, maxFrames = 24) {
   if (!Number.isInteger(maxFrames) || maxFrames < 2 || maxFrames > 300) throw new RangeError("maxFrames must be an integer in [2,300]");
-  const candidates = [...new Set(plan.timeline.flatMap(({startFrame,endFrameExclusive}) => [startFrame,Math.floor((startFrame+endFrameExclusive-1)/2),endFrameExclusive-1]))].sort((a,b)=>a-b);
+  const candidates = [...new Set(plan.timeline.flatMap(({startFrame,endFrameExclusive,kind}) => {
+    const duration = endFrameExclusive - startFrame;
+    const frames = [startFrame,Math.floor((startFrame+endFrameExclusive-1)/2),endFrameExclusive-1];
+    if (kind === "three-d" && duration > 1) frames.push(startFrame+Math.round((duration-1)*0.25),startFrame+Math.round((duration-1)*0.75));
+    return frames;
+  }))].sort((a,b)=>a-b);
   if (candidates.length <= maxFrames) return candidates;
   return Array.from({length:maxFrames},(_,i)=>candidates[Math.round(i*(candidates.length-1)/(maxFrames-1))]);
 }

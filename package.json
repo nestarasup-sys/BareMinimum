@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "test": "node --test",
@@ -20,11 +20,20 @@
     "render:landscape": "node src/render/render.mjs examples/landscape.json out/landscape.mp4",
     "preview:square": "node src/render/preview.mjs examples/square.json out/square-preview.png",
     "render:square": "node src/render/render.mjs examples/square.json out/square.mp4",
+    "render:3d-webgl": "node src/render/render.mjs examples/three-d.json out/three-d-webgl.mp4 --backend=webgl",
+    "render:3d-webgl-demo": "node src/render/render.mjs examples/three-d-webgl.json out/three-d-webgl.mp4 --backend=webgl",
+    "preview:3d-webgl-demo": "node src/render/preview.mjs examples/three-d-webgl.json out/three-d-webgl-preview.png",
+    "render:mixed": "node src/render/render.mjs examples/mixed.json out/mixed.mp4",
+    "render:mixed-webgl": "node src/render/render.mjs examples/mixed.json out/mixed-webgl.mp4 --backend=webgl",
+    "smoke:mixed": "node src/render/smoke.mjs examples/mixed.json",
     "preview:3d": "node src/render/preview.mjs examples/three-d.json out/three-d-preview.png",
     "render:3d": "node src/render/render.mjs examples/three-d.json out/three-d.mp4",
-    "smoke:3d": "node src/render/smoke.mjs examples/three-d.json"
+    "smoke:3d": "node src/render/smoke.mjs examples/three-d.json",
+    "smoke:3d-webgl": "node src/render/smoke-webgl.mjs"
   },
   "dependencies": {
-    "sharp": "0.35.6"
+    "puppeteer-core": "26.0.0",
+    "sharp": "0.35.6",
+    "three": "0.187.0"
   }
 }

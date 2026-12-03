@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-03 — BM-003
+- Integradas as malhas 3D CPU ao pipeline comum; câmera hero/orbit, temas e amostragem de 1/4 e 3/4 de volta.
+- Incluído backend Three.js/WebGL2 opcional em Chrome headless SwiftShader, produto multiparte com luzes, materiais e sombras; timeline 2D e FFmpeg compartilhados.
+- Corrigidos preflight ffprobe e cancelamento antes/durante probe; smoke curto cobre os seis kinds e backend WebGL determinístico local.
+- Dois exemplos mistos, benchmark equivalente, inspeção visual e relatório em `reports/BM-003.md`.
+
 ## 2026-12-03 — BM-002
 - Cinco cenas 2D, layouts retrato/paisagem/quadrado e tema opcional claro/escuro no manifesto v1.
 - Render limitado com Sharp/FFmpeg stdin, backpressure, orçamento, cancelamento e substituição atômica; QA genérica via ffprobe e smoke determinístico.

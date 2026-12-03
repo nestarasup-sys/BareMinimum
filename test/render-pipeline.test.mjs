@@ -3,7 +3,7 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import test from "node:test";
-import {renderVideo} from "../src/render/pipeline.mjs";
+import {preflightTool, renderVideo} from "../src/render/pipeline.mjs";
 
 const short = JSON.parse(await readFile(new URL("../examples/short.json", import.meta.url), "utf8"));
 
@@ -14,7 +14,7 @@ test("render uses a spaced destination and atomically replaces an existing MP4",
     await writeFile(output, "old output");
     const result = await renderVideo(short, output, {concurrency: 2});
     const bytes = await readFile(output);
-    assert.equal(result.metadata.frames, 10);
+    assert.equal(result.metadata.frames, short.scenes.reduce((total, scene) => total + scene.durationInFrames, 0));
     assert.notEqual(bytes.toString("utf8"), "old output");
     assert.equal((await readdir(directory)).length, 1);
   } finally {
@@ -78,5 +78,45 @@ test("missing FFmpeg fails preflight before creating the output directory", asyn
     await assert.rejects(readFile(output));
   } finally {
     await rm(directory, {recursive: true, force: true});
+  }
+});
+
+test("a failed ffprobe preflight is reported and preserves existing output", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bareminimum-no-ffprobe-"));
+  const output = join(directory, "existing-video.mp4");
+  const previous = Buffer.from("keep output on probe failure");
+  const failingCommand = process.platform === "win32" ? join(process.env.SystemRoot, "System32", "where.exe") : "/usr/bin/false";
+  try {
+    await writeFile(output, previous);
+    await assert.rejects(renderVideo(short, output, {ffprobePath: failingCommand}), /ffprobe preflight failed \(exit \d+\)/);
+    assert.deepEqual(await readFile(output), previous);
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});
+
+test("an abort before preflight starts without creating output", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bareminimum-preflight-abort-"));
+  const output = join(directory, "existing-video.mp4");
+  const previous = Buffer.from("keep output on preflight abort");
+  const controller = new AbortController();
+  controller.abort(new Error("preflight cancelled"));
+  try {
+    await writeFile(output, previous);
+    await assert.rejects(renderVideo(short, output, {signal: controller.signal}), /preflight cancelled/);
+    assert.deepEqual(await readFile(output), previous);
+    assert.deepEqual(await readdir(directory), ["existing-video.mp4"]);
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});
+
+test("an abort during tool preflight terminates the child process", async () => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("preflight cancelled while probing")), 25);
+  try {
+    await assert.rejects(preflightTool(process.execPath, "FFmpeg", 5_000, controller.signal, ["-e", "setTimeout(()=>{},5000)"]), /preflight cancelled while probing/);
+  } finally {
+    clearTimeout(timer);
   }
 });

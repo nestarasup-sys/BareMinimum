@@ -16,8 +16,11 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   const ffmpegPath = options.ffmpegPath ?? "ffmpeg";
   const ffprobePath = options.ffprobePath ?? "ffprobe";
 
-  await ensureTool(ffmpegPath, "FFmpeg", budgets.timeoutMs);
-  await ensureTool(ffprobePath, "ffprobe", budgets.timeoutMs);
+  throwIfAborted(options.signal);
+  await preflightTool(ffmpegPath, "FFmpeg", budgets.timeoutMs, options.signal);
+  throwIfAborted(options.signal);
+  await preflightTool(ffprobePath, "ffprobe", budgets.timeoutMs, options.signal);
+  throwIfAborted(options.signal);
   await mkdir(outputDir, {recursive: true});
   try {
     if ((await stat(outputPath)).isDirectory()) throw new TypeError("Output path is a directory");
@@ -25,6 +28,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     if (error.code !== "ENOENT") throw error;
   }
 
+  const frameRenderer = options.createFrameRenderer ? await options.createFrameRenderer({plan, signal: options.signal, timeoutMs: budgets.timeoutMs}) : null;
   const temporaryPath = resolve(outputDir, `.${basename(outputPath, ".mp4")}.${process.pid}.${randomUUID()}.partial.mp4`);
   const startedAt = performance.now();
   const controller = new AbortController();
@@ -58,7 +62,9 @@ export async function renderVideo(spec, outputLocation, options = {}) {
         const end = Math.min(plan.durationInFrames, start + budgets.concurrency);
         const batch = await Promise.all(Array.from({length: end - start}, async (_, offset) => {
           const frame = start + offset;
-          const png = await sharp(Buffer.from(renderFrameSvg(plan, frame))).png({compressionLevel: 1, effort: 1}).toBuffer();
+          const png = frameRenderer
+            ? await frameRenderer(frame)
+            : await sharp(Buffer.from(renderFrameSvg(plan, frame))).png({compressionLevel: 1, effort: 1}).toBuffer();
           peakRssBytes = Math.max(peakRssBytes, process.memoryUsage.rss());
           return {frame, png};
         }));
@@ -99,7 +105,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     const temporaryBytes = (await stat(temporaryPath)).size;
     await rename(temporaryPath, outputPath);
     return {
-      plan, metadata: encodedMetadata, outputPath, temporaryBytes,
+      plan, metadata: encodedMetadata, outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
       elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes,
       limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency},
     };
@@ -110,11 +116,12 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     clearTimeout(timer);
     externalSignal?.removeEventListener("abort", abortFromExternal);
     await rm(temporaryPath, {force: true});
+    try { await frameRenderer?.close?.(); } catch {}
   }
 }
 
-async function ensureTool(command, label, timeoutMs) {
-  const result = await capture(command, ["-version"], {timeoutMs});
+export async function preflightTool(command, label, timeoutMs, signal, args = ["-version"]) {
+  const result = await capture(command, args, {timeoutMs, signal});
   if (result.code !== 0) throw new Error(`${label} preflight failed (${result.signal ?? `exit ${result.code}`})`);
 }
 
@@ -167,5 +174,5 @@ function monitorChild(child) {
 }
 
 function throwIfAborted(signal) {
-  if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new Error("Render aborted");
+  if (signal?.aborted) throw signal.reason instanceof Error ? signal.reason : new Error("Render aborted");
 }

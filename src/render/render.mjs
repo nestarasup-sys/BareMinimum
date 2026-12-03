@@ -11,9 +11,15 @@ process.on("SIGTERM", stop);
 try {
   const {manifestPath, outputPath, options} = parseRenderArgs(process.argv.slice(2));
   const spec = JSON.parse(await readFile(resolve(manifestPath), "utf8"));
-  const result = await renderVideo(spec, outputPath, {...options, signal: controller.signal});
+  const renderOptions = {...options, signal: controller.signal};
+  if (options.backend === "webgl") {
+    const {createWebGLFrameRenderer} = await import("./3d/webgl.mjs");
+    renderOptions.createFrameRenderer = createWebGLFrameRenderer;
+  }
+  const result = await renderVideo(spec, outputPath, renderOptions);
   console.log(`Rendered ${result.metadata.width}x${result.metadata.height} ${result.metadata.fps}fps, ${result.metadata.frames} frames to ${result.outputPath}`);
   console.log(`Elapsed ${result.elapsedMs}ms; peak Node RSS ${result.peakRssBytes} bytes; temporary MP4 ${result.temporaryBytes} bytes; concurrency ${result.limits.concurrency}`);
+  console.log(`Frame backend ${result.backend}`);
 } catch (error) {
   console.error(`Render failed: ${error.message}`);
   process.exitCode = 1;

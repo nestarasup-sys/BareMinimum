@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {
+      "id": "perfume-hero",
+      "kind": "three-d",
+      "durationInFrames": 45,
+      "props": {
+        "title": "ORBIT / EAU",
+        "shape": "octahedron",
+        "material": "cyan",
+        "turns": 0.5,
+        "camera": "hero"
+      }
+    },
+    {
+      "id": "perfume-orbit",
+      "kind": "three-d",
+      "durationInFrames": 45,
+      "props": {
+        "title": "ORBIT / AUDIO",
+        "shape": "cube",
+        "material": "gold",
+        "turns": 0.5,
+        "camera": "orbit"
+      }
+    }
+  ]
+}

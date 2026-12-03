@@ -32,7 +32,7 @@ try {
     assert.deepEqual(firstPixels, secondPixels, `Decoded frame ${frames[index - 1]} changed across repeated renders`);
   }
   console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
-  console.log(`Repeat: ${second.elapsedMs}ms; peak Node RSS ${second.peakRssBytes} bytes.`);
+  console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes.`);
 } finally {
   await rm(directory, {recursive: true, force: true});
 }
