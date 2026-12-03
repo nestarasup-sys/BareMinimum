@@ -7,7 +7,7 @@
 | BM-002 | Produto, educação, diagramas e biblioteca 2D | exemplos renderizados |
 | BM-003 | 3D real, iluminação, câmera e produto 3D | render em máquina de referência, fallback explícito |
 | BM-004 | Áudio, narração opcional, SFX, legendas | sincronismo e direitos |
-| BM-005 | Templates, estilos, transições, partículas, UI mockups, formatos | catálogo e regressões |
+| BM-005 | Composição livre, SDK de primitives, máscaras, transições, partículas, UI mockups e estilos | catálogo e regressões |
 | BM-006 | Brief → manifesto, Skill, storyboard e CLI de produção | fluxo ponta a ponta sem código arbitrário |
 | BM-007 | Preview/editor, lote, cache, exportação e QA | estabilidade, limites e custos |
 

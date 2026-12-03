@@ -41,3 +41,8 @@
 - BM-003 aceita, CI confirmado; WebGL avançado preservado.
 - Novo sintetizador PCM de 3 SFX, timeline em amostras, mix e QA AAC, fixture sound-motion, integração mux atômico e testes.
 - Quatro testes unitários isolados verdes; mux real de 180 frames/6 s com áudio AAC 48 kHz mono/6 s e vídeo copiado. Pipeline completo pendente de execução no clone. Deadline interno passa a incluir inicialização do backend; probe inicial verifica exit code.
+
+## 2026-12-03 — BM-005 / intervenção do orquestrador
+- BM-004 aceita, CI confirmado.
+- Novo kind composition, layers rect/circle/text/line, transform e tracks x/y/scale/rotation/opacity, 5 easings, cor hex estrita, limites e SVG determinístico.
+- Três testes unitários locais aprovados. Demo de duas cenas 720x1280/30 fps/180 frames/6 s H.264 renderizada com Sharp/FFmpeg, seis frames inspecionados. Integração e transições/efeitos pendentes.

@@ -1,4 +1,5 @@
 import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
+import {validateComposition,renderComposition} from "../creative/composition.mjs";
 import {prepareAudio} from "../audio/cues.mjs";
 import {prepareCaptions} from "../audio/captions.mjs";
 import {validateThreeDProps,renderThreeD} from "./3d/three-d.mjs";
@@ -20,6 +21,10 @@ export function prepareVideo(spec) {
   const theme = Object.hasOwn(spec, "theme") ? spec.theme : "dark";
   paletteFor(theme);
   for (const scene of plan.timeline) {
+    if (scene.kind === "composition") {
+      validateComposition(scene.props,scene.durationInFrames);
+      continue;
+    }
     if (scene.kind === "three-d") {
       validateThreeDProps(scene.props);
       continue;
@@ -70,6 +75,7 @@ export function renderFrameSvg(plan, frame) {
   else if (scene.kind === "logo") content = logo(themedScene, width, height);
   else if (scene.kind === "infographic") content = infographic(themedScene, width, height);
   else if (scene.kind === "three-d") content = renderThreeD(scene, width, height, plan.theme);
+  else if (scene.kind === "composition") content = renderComposition(scene,width,height);
   else if (Object.hasOwn(EXTRA_PROPS, scene.kind)) content = renderExtraScene(scene, width, height, {theme: plan.theme});
   else throw new Error(`Scene kind has no renderer: ${scene.kind}`);
   return `${common}${content}</svg>`;

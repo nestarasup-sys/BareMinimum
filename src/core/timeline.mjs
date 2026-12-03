@@ -1,5 +1,5 @@
 // Frame intervals are half-open: [startFrame, endFrameExclusive).
-const kinds = Object.freeze(["typography","logo","infographic","education","product","three-d"]);
+const kinds = Object.freeze(["typography","logo","infographic","education","product","three-d","composition"]);
 export const SCENE_KINDS = kinds;
 export function planVideo(spec) {
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw new TypeError("spec must be an object");

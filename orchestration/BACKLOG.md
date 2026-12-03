@@ -28,3 +28,8 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-017 | P0 | Fechado | Áudio opcional com SFX, faixas locais contidas e limitadas, ducking/fades, AAC e captions SRT/VTT overlay validados em BM-004; evidência no relatório |
 | B-018 | P1 | Fechado | Deadline cobre startup WebGL, preparo, encode e mux; regressões confirmam timeout/abort/cleanup e preservação; smoke WebGL áudio e memória agregada Node/Chrome/FFmpeg medidos. Linux root `--no-sandbox` documentado com recomendação não-root/isolamento |
 | B-019 | P1 | Aberto | SDK criativo livre e Skill; antecipar catálogo de primitives em BM-005 |
+
+| B-020 | P0 | Parcial | Composição, 4 primitivas e 5 propriedades animáveis implementadas; integração, mais primitives/mascaras/partículas e transições BM-005 |
+| B-021 | P1 | Aberto | Legendas SRT/VTT: revisar texto literal com tags/linha em branco e sidecars/rollback; evitar markup interpretado pelo player e perda de mídia; regressões BM-005 |
+| B-022 | P1 | Aberto | Orçamento combinado de layers/keyframes/partículas e efeitos, preview e smoke; BM-005 |
+| B-023 | P2 | Aberto | TTS multiplataforma com licença clara e qualidade auditiva; BM-006+ |
