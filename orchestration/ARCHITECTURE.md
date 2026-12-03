@@ -11,3 +11,6 @@ O adapter vigente é SVG + Sharp + FFmpeg, conforme ADR-002; Remotion não é de
 
 ## Atualização após BM-002
 O adapter implementa cinco tipos 2D com layouts retrato, quadrado e paisagem, tema opcional `dark`/`light` no manifesto v1 e movimento derivado da duração. A renderização rasteriza lotes limitados com Sharp e transmite PNG ordenados ao FFmpeg por stdin; ffprobe verifica o arquivo temporário antes da troca atômica. Orçamentos, timeout e cancelamento são aplicados pela CLI. 3D real continua explicitamente fora do adapter.
+
+## BM-003 — 3D procedural e backend avançado
+src/render/3d/mesh.mjs: malhas convexas centradas na origem, coordenadas XYZ, rotação yaw/pitch, câmera em +Z olhando -Z, projeção perspectiva, normais externas e iluminação Lambert simplificada, culling e ordenação de faces. three-d.mjs é adapter SVG determinístico para o mesmo pipeline, sem novo pacote. Sem z-buffer/interseções, materiais PBR, importação ou sombras físicas. Não apresentar sombra elíptica como ray tracing. Backend avançado opcional deverá compartilhar timeline/QA e interface de frames, não exigir instalação para render 2D. Avaliar Three.js/WebGL2 ou Blender em CLI, licença e custo de CPU/GPU; não executar scripts ou paths fornecidos por briefs.

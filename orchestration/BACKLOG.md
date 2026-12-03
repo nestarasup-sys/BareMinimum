@@ -17,5 +17,9 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 |---|---|---|---|
 | B-009 | P0 | Fechado | Pipeline limitado e ordenado por stdin com backpressure, cancelamento, timeout e publicação atômica validados em BM-002 |
 | B-010 | P1 | Fechado | QA ffprobe genérica e smoke em manifesto curto com amostragem determinística validados em BM-002 |
-| B-011 | P1 | Parcial | Cinco kinds 2D, brandName, validação, layouts responsivos e tempos relativos entregues; 3D permanece roadmap |
-| B-012 | P1 | Parcial | CI configurada; conclusão depende de run remoto verde. Orçamentos e benchmark local documentados em BM-002 |
+| B-011 | P1 | Parcial | Cinco kinds 2D, brandName, validação, layouts responsivos e tempos relativos entregues; 3D procedural em BM-003; backend avançado pendente |
+| B-012 | P1 | Parcial | CI run 47091527853 confirmado verde. Orçamentos e benchmark local documentados em BM-002 |
+
+| B-013 | P0 | Parcial | Malhas convexas CPU implementadas e render isolado; integração, backend avançado e produto 3D na BM-003 |
+| B-014 | P1 | Aberto | Revisar preflight/ffprobe: verificar code de captura e cancelamento antes/durante preflight; testes de falha; BM-003 |
+| B-015 | P1 | Aberto | Qualidade criativa: materiais avançados, câmeras, luzes, composição livre e SDK; roadmap |

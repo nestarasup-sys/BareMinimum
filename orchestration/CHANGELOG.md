@@ -20,3 +20,8 @@
 - Revisão da entrega BM-001, aprovação baseada em código e evidência do Codex (sem MP4 original no Git).
 - Implementados product/education, logo brandName opcional, amostragem QA genérica, preview parametrizado e manifesto de cinco cenas.
 - Teste local isolado: três testes Node aprovados, Sharp/FFmpeg render de duas cenas 720x1280, 30 fps, 180 frames/6 s; inspeção visual de seis frames. Integração completa e performance são gate BM-002.
+
+## 2026-12-03 — BM-003 / intervenção do orquestrador
+- BM-002 aceita; CI remoto confirmado. Mantido pipeline limitado.
+- Novo kind three-d: malhas convexas, perspectiva, normais, iluminação difusa, três shapes e três cores, integrado ao dispatcher; fixture e comandos 3D, testes unitários e integração.
+- Render isolado 720×1280/30 fps/180 frames/6 s e 2 testes Node aprovados; integração completa, backend avançado e produto 3D serão gate BM-003.

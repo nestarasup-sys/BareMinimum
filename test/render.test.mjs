@@ -39,7 +39,7 @@ test("props reject invalid text, values, paths, unknown fields, and unimplemente
   assert.throws(() => prepareVideo(withProps("typography", {text: "Hello", src: "https://example.test"})), /expected only/);
   assert.throws(() => prepareVideo(withProps("infographic", {title: "Data", values: [0, 0]})), /positive value/);
   assert.throws(() => prepareVideo(withProps("infographic", {title: "Data", values: [1, Infinity]})), /finite numbers/);
-  assert.throws(() => prepareVideo(withProps("three-d", {})), /no renderer/);
+  assert.throws(() => prepareVideo(withProps("three-d", {})), /three-d requires/);
 });
 
 test("optional light/dark themes are restricted and legacy manifests remain dark", () => {

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "form-1",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 01",
+        "shape": "cube",
+        "material": "cyan",
+        "turns": 1
+      }
+    },
+    {
+      "id": "form-2",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 02",
+        "shape": "octahedron",
+        "material": "gold",
+        "turns": 1
+      }
+    },
+    {
+      "id": "form-3",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 03",
+        "shape": "prism",
+        "material": "violet",
+        "turns": 1
+      }
+    }
+  ]
+}

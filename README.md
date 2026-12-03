@@ -40,7 +40,7 @@ O smoke valida H.264, `yuv420p`, dimensões, fps, contagem e duração e compara
 - Implementados: tipografia cinética, infográfico de barras proporcionais, revelação de monograma tipográfico, mockup 2D de produto e etapas educativas em cartões.
 - Layouts específicos aproveitam espaço em retrato, quadrado e paisagem. O posicionamento permanece responsivo, com margens seguras e easing por frames inteiros.
 - `theme` é um campo opcional do manifesto v1: `"dark"` (padrão) ou `"light"`. Paletas são predefinidas e validadas; CSS, URLs e cores arbitrárias não são aceitos. Manifestos anteriores continuam válidos.
-- `three-d` ainda não tem renderer e falha explicitamente. O mockup de produto é 2D, não 3D.
+- `three-d` tem backend experimental de malhas convexas projetadas em SVG: cubo, octaedro e prisma, perspectiva, rotação, descarte de faces ocultas e iluminação difusa. O mockup de produto anterior permanece 2D. O backend 3D avançado e a validação integrada estão na BM-003.
 - Props aceitas são estritas por cena; HTML, caracteres XML inválidos, substitutos Unicode malformados e sequências de path traversal são rejeitados. Não há carregamento de HTML, scripts ou assets externos.
 - Fontes usam Arial/sans-serif do ambiente. As métricas podem variar ligeiramente se a fonte substituta do sistema for diferente.
 - Flags opcionais: `--concurrency=1..4`, `--max-pixels`, `--max-frames`, `--max-duration-seconds` e `--timeout-ms`. Limites rígidos: 16.777.216 pixels, 3.600 frames, 120 s, concorrência 4, timeout 600.000 ms e 512 MiB estimados para buffers em voo.
@@ -68,3 +68,13 @@ Branch única: main. Repositório público: não incluir segredos nem assets sem
 `npm run preview:extended` e `npm run render:extended` usam `examples/extended.json` (480 frames, 16 s). Preview aceita caminho de saída como segundo argumento. Amostragem início/meio/fim por cena, limitada a 24 quadros; quando o limite é atingido nem todas as fronteiras são mostradas.
 
 Props: `product` = name (36), headline (60), features (2–4 textos de até 32 caracteres); `education` = title (48), steps (2–4 objetos label até 28/detail até 48). `logo` aceita brandName opcional; sem ele mostra o texto do monograma. Todos usam texto puro. O produto é um dispositivo vetorial genérico, não uma foto/modelo. Preview amostra início/meio/fim de cada cena, até 24 frames; se houver mais candidatos, seleciona uniformemente e algumas fronteiras podem ficar fora.
+
+## 3D procedural experimental (BM-003)
+
+```sh
+npm run preview:3d
+npm run render:3d
+npm run smoke:3d
+```
+
+Manifesto examples/three-d.json: 720×1280, 30 fps, 180 frames, 6 s. Props estritas: title (até 48 code points), shape (cube/octahedron/prism), material (cyan/gold/violet), turns (0.25–3). Não usa GPU nem novos pacotes. Os módulos de geometria e render foram testados isoladamente e usados para render real; execução integrada no clone é gate BM-003. A geometria é tridimensional, mas o rasterizador é SVG e o modelo de iluminação é difuso; sombra decorativa, sem sombras físicas, reflexos, texturas, z-buffer, interseções ou importação de modelos. Não confundir com Blender/Cycles.

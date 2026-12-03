@@ -1,4 +1,5 @@
 import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
+import {validateThreeDProps,renderThreeD} from "./3d/three-d.mjs";
 import {EXTRA_PROPS, validateExtraProps, renderExtraScene} from "./extra-scenes.mjs";
 import {clamp01, easeOutCubic, enterExitOpacity, relativeFrames} from "./motion.mjs";
 import {paletteFor} from "./palette.mjs";
@@ -15,6 +16,10 @@ export function prepareVideo(spec) {
   const theme = Object.hasOwn(spec, "theme") ? spec.theme : "dark";
   paletteFor(theme);
   for (const scene of plan.timeline) {
+    if (scene.kind === "three-d") {
+      validateThreeDProps(scene.props);
+      continue;
+    }
     if (Object.hasOwn(EXTRA_PROPS, scene.kind)) {
       validateExtraProps(scene.kind, scene.props);
       continue;
@@ -60,6 +65,7 @@ export function renderFrameSvg(plan, frame) {
   if (scene.kind === "typography") content = typography(themedScene, width, height);
   else if (scene.kind === "logo") content = logo(themedScene, width, height);
   else if (scene.kind === "infographic") content = infographic(themedScene, width, height);
+  else if (scene.kind === "three-d") content = renderThreeD(scene, width, height, plan.theme);
   else if (Object.hasOwn(EXTRA_PROPS, scene.kind)) content = renderExtraScene(scene, width, height, {theme: plan.theme});
   else throw new Error(`Scene kind has no renderer: ${scene.kind}`);
   return `${common}${content}</svg>`;

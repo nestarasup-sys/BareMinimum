@@ -1,2 +1,2 @@
-# Estado atual — BM-002
-Data: 2026-12-03. Branch main. BM-001 DONE, entrega 89bb5d0f76443924dda8e58e965426a823bed73d. BM-002 REVIEW, SHA base 6abf588e45531f77245ac436d31008b0e174172d; implementação, checks, renders, inspeção visual e benchmark registrados em `reports/BM-002.md`. Aguardar revisão do orquestrador; 3D real segue fora deste ciclo. CI configurada; o resultado remoto deve ser anexado após execução do push.
+# Estado atual — BM-003
+Data: 2026-12-03. Branch main. BM-002 DONE, entrega c18da36251b23af1a65517998709e60eeff08d03; CI run 47091527853 success confirmado. Orquestrador implementou backend procedural CPU three-d, demo e testes. Render isolado 720×1280/30fps/180 frames/6 s H.264/yuv420p; 2 testes Node aprovados; integração do clone ainda não executada. BM-003 READY: validar, implementar backend avançado opcional e produto 3D, testar e documentar. Último relatório reports/BM-003-orchestrator.md. Sem áudio nesta missão.

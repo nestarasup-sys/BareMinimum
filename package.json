@@ -19,7 +19,10 @@
     "preview:landscape": "node src/render/preview.mjs examples/landscape.json out/landscape-preview.png",
     "render:landscape": "node src/render/render.mjs examples/landscape.json out/landscape.mp4",
     "preview:square": "node src/render/preview.mjs examples/square.json out/square-preview.png",
-    "render:square": "node src/render/render.mjs examples/square.json out/square.mp4"
+    "render:square": "node src/render/render.mjs examples/square.json out/square.mp4",
+    "preview:3d": "node src/render/preview.mjs examples/three-d.json out/three-d-preview.png",
+    "render:3d": "node src/render/render.mjs examples/three-d.json out/three-d.mp4",
+    "smoke:3d": "node src/render/smoke.mjs examples/three-d.json"
   },
   "dependencies": {
     "sharp": "0.35.6"

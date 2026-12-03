@@ -16,3 +16,6 @@ BM-001 entrega funcional sem serviço externo; manter Sharp/FFmpeg e contrato v1
 
 ## ADR-005 — Tema opcional de paleta fechada (aceita, 2026-12-03)
 O manifesto v1 mantém compatibilidade: `theme` é opcional, aceita somente `dark` ou `light` e usa `dark` quando omitido. Paletas são internas ao renderer; não são aceitos CSS, URLs nem cores arbitrárias. Isso fornece identidade compartilhada sem transformar dados do manifesto em código ou recursos externos.
+
+## ADR-006 — 3D procedural CPU primeiro, avançado opcional (aceita)
+Implementação mínima própria de malhas convexas projetadas, usando Sharp/FFmpeg já existentes. Não requer GPU, browser ou instalação adicional. Acesso a Blender não disponível no ambiente do orquestrador; Three.js e Blender devem ser avaliados no host executor. Referências: https://threejs.org/docs/pages/WebGLRenderer.html (WebGL2); https://docs.blender.org/manual/en/latest/advanced/command_line/render.html (headless); https://www.blender.org/support/faq/ (GPL e scripts com bpy). Não publicar scripts derivados ou assumir licenciamento de integração sem verificar condições. Preferir backend que suporte materiais, profundidade, iluminação e produto 3D, com fallback explícito e benchmark. Não reimplementar um renderer geral do zero.
