@@ -30,7 +30,11 @@
     "render:3d": "node src/render/render.mjs examples/three-d.json out/three-d.mp4",
     "smoke:3d": "node src/render/smoke.mjs examples/three-d.json",
     "smoke:3d-webgl": "node src/render/smoke-webgl.mjs",
-    "render:audio": "node src/render/render.mjs examples/sound-motion.json out/sound-motion.mp4"
+    "render:audio": "node src/render/render.mjs examples/sound-motion.json out/sound-motion.mp4",
+    "render:audio-vertical": "node src/render/render.mjs examples/showcase-audio-vertical.json out/bm004-audio-vertical.mp4 --asset-root=out/bm004-assets",
+    "render:audio-landscape": "node src/render/render.mjs examples/showcase-audio-landscape.json out/bm004-audio-landscape.mp4 --asset-root=out/bm004-assets",
+    "smoke:audio": "node src/render/smoke.mjs examples/audio-caption-smoke.json",
+    "smoke:webgl-audio": "node src/render/smoke-webgl.mjs examples/webgl-audio-caption-smoke.json"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

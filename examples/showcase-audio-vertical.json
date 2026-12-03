@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {"id":"trace","kind":"typography","durationInFrames":120,"props":{"text":"Uma ideia em movimento"}},
+    {"id":"product","kind":"product","durationInFrames":120,"props":{"name":"Forma","headline":"Design que respira","features":["Intenção","Ritmo"]}},
+    {"id":"learning","kind":"education","durationInFrames":120,"props":{"title":"Da ideia ao impacto","steps":[{"label":"Criar","detail":"Defina a intenção"},{"label":"Mover","detail":"Mostre a transformação"},{"label":"Conectar","detail":"Una som e imagem"}]}}
+  ],
+  "audio": {
+    "cues": [
+      {"effect":"chime","startFrame":0,"durationInFrames":20,"gain":0.35},
+      {"effect":"pulse","startFrame":120,"durationInFrames":12,"gain":0.45},
+      {"effect":"chime","startFrame":240,"durationInFrames":20,"gain":0.35}
+    ],
+    "tracks": [
+      {"path":"ambience.wav","role":"music","startFrame":0,"durationInFrames":360,"gain":0.45,"fadeInFrames":15,"fadeOutFrames":30},
+      {"path":"voice-01.wav","role":"narration","startFrame":0,"durationInFrames":103,"gain":1,"fadeInFrames":2,"fadeOutFrames":3},
+      {"path":"voice-02.wav","role":"narration","startFrame":105,"durationInFrames":125,"gain":1,"fadeInFrames":2,"fadeOutFrames":3},
+      {"path":"voice-03.wav","role":"narration","startFrame":232,"durationInFrames":107,"gain":1,"fadeInFrames":2,"fadeOutFrames":3}
+    ]
+  },
+  "captions": [
+    {"startFrame":0,"endFrame":103,"text":"Uma ideia começa com um traço."},
+    {"startFrame":105,"endFrame":230,"text":"O movimento revela novas possibilidades."},
+    {"startFrame":232,"endFrame":339,"text":"E a imagem encontra ritmo e voz."}
+  ]
+}

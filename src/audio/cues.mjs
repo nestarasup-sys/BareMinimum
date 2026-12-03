@@ -4,10 +4,14 @@ const EFFECTS = Object.freeze(['pulse','chime','sweep']);
 const MAX_CUES = 64;
 export function prepareAudio(audio, plan) {
   if (audio === undefined) return undefined;
-  if (!audio || typeof audio !== 'object' || Array.isArray(audio) || Object.keys(audio).length !== 1 || !Array.isArray(audio.cues) || audio.cues.length < 1 || audio.cues.length > MAX_CUES) throw new TypeError('audio requires 1-64 cues');
+  if (!audio || typeof audio !== 'object' || Array.isArray(audio) || Object.keys(audio).some(key => !['cues','tracks'].includes(key)) || !Object.keys(audio).length) throw new TypeError('audio accepts only cues and tracks');
+  if (audio.cues === undefined && audio.tracks === undefined) throw new TypeError('audio requires cues or tracks');
+  if (audio.cues !== undefined && (!Array.isArray(audio.cues) || audio.cues.length > MAX_CUES || (audio.cues.length < 1 && !Array.isArray(audio.tracks)))) throw new TypeError('audio cues must contain 1-64 entries when provided');
+  if (audio.tracks !== undefined && (!Array.isArray(audio.tracks) || audio.tracks.length > 8 || (audio.tracks.length < 1 && (!audio.cues || audio.cues.length < 1)))) throw new TypeError('audio tracks must contain 1-8 entries when provided');
+  const cuesInput = audio.cues ?? [];
   if (!Number.isInteger(plan.fps) || SAMPLE_RATE % plan.fps !== 0 || !Number.isSafeInteger(plan.durationInFrames) || plan.durationInFrames < 1 || plan.durationInFrames / plan.fps > 120) throw new RangeError('Invalid audio timeline (max 120 s)');
   const samplesPerFrame = SAMPLE_RATE / plan.fps;
-  const cues = audio.cues.map((cue,i) => {
+  const cues = cuesInput.map((cue,i) => {
     const keys = ['effect','startFrame','durationInFrames','gain'];
     if (!cue || typeof cue !== 'object' || Array.isArray(cue) || Object.keys(cue).length !== keys.length || keys.some(k=>!Object.hasOwn(cue,k))) throw new TypeError(`Invalid audio cue ${i}`);
     const {effect,startFrame,durationInFrames,gain} = cue;

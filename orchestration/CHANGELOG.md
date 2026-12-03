@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-03 — BM-004
+- Integradas cues PCM e até oito faixas locais limitadas/contidas por assetRoot, FFprobe/decode com orçamento, trim/fades, ducking, pico 0,85 e mux AAC sem recodificar o vídeo.
+- Adicionadas captions globais com overlay CPU/WebGL e SRT/VTT; CI smoke testa frames, AAC decodificado, RMS/pico, repetibilidade e sidecars sem voz/modelo.
+- Adicionados showcases sintéticos verticais e horizontais com três cenas, SFX, ambiente local, narração TTS pt-BR local e legendas; voz e vídeos TTS permanecem fora do Git. Evidências em `reports/BM-004.md`.
+
 ## 2026-12-03 — BM-003
 - Integradas as malhas 3D CPU ao pipeline comum; câmera hero/orbit, temas e amostragem de 1/4 e 3/4 de volta.
 - Incluído backend Three.js/WebGL2 opcional em Chrome headless SwiftShader, produto multiparte com luzes, materiais e sombras; timeline 2D e FFmpeg compartilhados.

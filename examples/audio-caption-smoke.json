@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "width": 160,
+  "height": 160,
+  "fps": 24,
+  "scenes": [
+    {"id":"a","kind":"typography","durationInFrames":24,"props":{"text":"Som"}},
+    {"id":"b","kind":"education","durationInFrames":24,"props":{"title":"Ritmo","steps":[{"label":"Ver","detail":"Imagem"},{"label":"Ouvir","detail":"Áudio"}]}}
+  ],
+  "audio":{"cues":[{"effect":"chime","startFrame":0,"durationInFrames":12,"gain":0.5},{"effect":"pulse","startFrame":24,"durationInFrames":12,"gain":0.4}]},
+  "captions":[{"startFrame":0,"endFrame":24,"text":"Som e imagem."},{"startFrame":24,"endFrame":48,"text":"Uma timeline."}]
+}

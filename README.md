@@ -88,5 +88,35 @@ Backend avançado: `npm run render:3d-webgl-demo` renderiza `examples/three-d-we
 
 Three.js 0.187.0 (MIT) usa WebGL 2; `puppeteer-core` 26.0.0 controla um Chrome/Chromium já instalado. O renderer seleciona SwiftShader para execução headless previsível, então a GPU discreta do host não é usada pelo backend atual. A iluminação usa hemisférica e três direcionais, com material standard de metalness/roughness e sombra de mapa de profundidade; não há ray tracing, transmissão física, importação nem texturas externas. `npm run smoke:3d-webgl` renderiza duas vezes e compara amostras decodificadas no mesmo ambiente. O CI não instala Chrome nem executa o backend WebGL; valida o backend CPU com o smoke curto.
 
-## Áudio procedural experimental (BM-004)
-`npm run render:audio` usa examples/sound-motion.json (180 frames/6 s), com campo opcional `audio: {cues: [...]}`. Cada cue tem exatamente effect (pulse/chime/sweep), startFrame global inteiro, durationInFrames inteiro (1 frame até 2 s), gain de 0 a 1. Até 64 cues; duração total até 120 s, respeitando orçamento de render. O sintetizador gera WAV PCM mono 48 kHz em memória limitada; overlap com escala de pico 0,85. FFmpeg multiplica o áudio AAC 128 kb/s com o vídeo sem recodificar H.264; verifica ambas as faixas antes da troca do destino. Sem audio, comportamento anterior. O arquivo WAV e os dois MP4 temporários são removidos; o valor temporaryBytes agora inclui soma dos temporários no modo áudio. Não aceita arquivos, URLs, scripts nem narração nesta versão. Cues e mux foram testados isoladamente em Linux; integração do clone e narração/legendas são gates BM-004. O CLI de planejamento puro ainda não valida os campos opcionais de mídia; usar prepareVideo/render para validação completa.
+Em Linux, se executado como root, Puppeteer acrescenta `--no-sandbox` para o Chrome iniciar. Prefira executar como usuário sem privilégios em ambiente isolado; não use essa configuração com manifests/assets não confiáveis. O servidor temporário permanece em `127.0.0.1`.
+
+## Áudio e legendas sincronizadas (BM-004)
+
+O áudio continua opcional e os manifestos anteriores sem `audio` ou `captions` renderizam como vídeo silencioso. Há três SFX determinísticos (`pulse`, `chime`, `sweep`) em `audio.cues`: cada cue exige `effect`, `startFrame`, `durationInFrames` e `gain` (0–1); até 64 cues, cada um com até 2 s. As posições são frames globais da timeline. O PCM de mix é mono 48 kHz; o pico é limitado a 0,85 antes de AAC a 128 kb/s. O vídeo H.264 é copiado durante o mux. O pipeline valida codec, canais, sample rate, início e duração de ambas as faixas com ffprobe antes de publicar.
+
+Faixas gravadas locais ficam em `audio.tracks`; cada item usa `path` relativo à pasta autorizada, `role` (`narration`, `music` ou `ambience`), `startFrame` e `gain`. `durationInFrames`, `trimStartSeconds`, `fadeInFrames` e `fadeOutFrames` são opcionais. O mix alinha os inícios a frames, trunca faixas no limite indicado e completa com silêncio até o fim da timeline. Música/ambiente reduz suavemente para 0,32 do ganho configurado enquanto há narração. Ganho global limita o pico final a 0,85.
+
+Faixas locais exigem uma raiz explicitamente autorizada pelo chamador: `--asset-root=PASTA` na CLI ou `assetRoot` na API `renderVideo`. Sem ela, o render solicitado falha. Caminhos absolutos, `..`, URLs, protocolos e extensões não autorizadas são rejeitados; o caminho real precisa permanecer dentro da raiz mesmo quando há symlink. Limites atuais: 8 faixas, 30 MiB por arquivo, até 120 s por arquivo e formatos WAV, MP3, M4A, AAC, OGG, Opus e FLAC. FFprobe valida e FFmpeg decodifica para PCM dentro do timeout/orçamento antes de iniciar o encode. Os subprocessos recebem argumentos sem shell. Arquivos WAV/MP4 parciais são removidos em sucesso, erro, timeout e abort; um destino existente é preservado em falha.
+
+`captions` é uma lista opcional de `{startFrame, endFrame, text}` em intervalos globais meio-abertos `[startFrame,endFrame)`. O texto é Unicode puro, até 240 code points e duas linhas seguras; intervalos sobrepostos são rejeitados. O pipeline queima uma caixa contrastante sobre os quadros já renderizados, incluindo WebGL, e exporta arquivos `.srt` e `.vtt` ao lado do MP4. Timestamps são arredondados ao milissegundo mais próximo a partir do frame. SRT/VTT são sidecars editáveis; a cópia queimada faz parte do vídeo e não pode ser desligada separadamente.
+
+```sh
+npm run render:audio          # SFX sintéticos, sem arquivos locais
+npm run smoke:audio           # repetibilidade de vídeo/áudio, PCM decodificado e SRT/VTT
+npm run smoke:webgl-audio     # smoke local de WebGL + AAC + overlay e sidecars
+node scripts/generate-demo-ambience.mjs out/bm004-assets/ambience.wav
+```
+
+Para o showcase local, é possível sintetizar cada frase com uma voz `pt-BR` instalada no Windows, escolhida explicitamente e sem download:
+
+```powershell
+./scripts/synthesize-windows-voice.ps1 -Text 'Uma ideia começa com um traço.' -VoiceName 'Microsoft Maria Desktop' -OutputPath out/bm004-assets/voice-01.wav
+./scripts/synthesize-windows-voice.ps1 -Text 'O movimento revela novas possibilidades.' -VoiceName 'Microsoft Maria Desktop' -OutputPath out/bm004-assets/voice-02.wav
+./scripts/synthesize-windows-voice.ps1 -Text 'E a imagem encontra ritmo e voz.' -VoiceName 'Microsoft Maria Desktop' -OutputPath out/bm004-assets/voice-03.wav
+npm run render:audio-vertical
+npm run render:audio-landscape
+```
+
+Os dois manifestos demonstrativos usam texto original, três cenas, cues, ambiente local, narração e uma legenda por frase. Durações de fala são medidas nos WAVs produzidos e arredondadas a frames; não são alinhamento palavra a palavra. `Microsoft Maria Desktop` foi uma voz Microsoft pt-BR já instalada neste host; `System.Speech.Synthesis.SpeechSynthesizer` seleciona vozes instaladas e exporta WAV conforme [Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/api/system.speech.synthesis.speechsynthesizer?view=net-11.0-pp). O script não baixa vozes nem envia texto à rede. Não foi encontrada uma concessão explícita de redistribuição do áudio da voz do sistema: os WAVs e MP4s TTS do exemplo ficam em `out/` (ignorado pelo Git) e não devem ser redistribuídos sem confirmar os direitos aplicáveis. Vozes de pessoas reais não devem ser imitadas sem autorização. Para outros sistemas, forneça uma gravação local autorizada sob sua raiz de assets.
+
+O `npm run smoke:audio` roda em CI sem voz/modelo: sintetiza cues, decodifica AAC duas vezes, verifica sinal não silencioso, RMS, pico máximo 0,95 full scale, diferença entre renders até 0,01 full scale RMS/2048 unidades PCM, e presença de SRT/VTT. `npm run smoke:webgl-audio` é local quando Chrome está disponível. `npm run render:audio-vertical` usa 720×1280/30 fps/12 s; `npm run render:audio-landscape` usa 960×540/24 fps/12 s. O planejamento puro ainda não valida propriedades de mídia opcionais; `prepareVideo` e `renderVideo` validam o contrato completo.

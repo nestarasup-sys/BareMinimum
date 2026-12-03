@@ -1,5 +1,6 @@
 import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
 import {prepareAudio} from "../audio/cues.mjs";
+import {prepareCaptions} from "../audio/captions.mjs";
 import {validateThreeDProps,renderThreeD} from "./3d/three-d.mjs";
 import {EXTRA_PROPS, validateExtraProps, renderExtraScene} from "./extra-scenes.mjs";
 import {clamp01, easeOutCubic, enterExitOpacity, relativeFrames} from "./motion.mjs";
@@ -15,6 +16,7 @@ const allowed = Object.freeze({
 export function prepareVideo(spec) {
   const plan = planVideo(spec);
   prepareAudio(spec.audio, plan);
+  const captions = prepareCaptions(spec.captions, plan);
   const theme = Object.hasOwn(spec, "theme") ? spec.theme : "dark";
   paletteFor(theme);
   for (const scene of plan.timeline) {
@@ -49,7 +51,7 @@ export function prepareVideo(spec) {
       }
     }
   }
-  return {...plan, theme};
+  return {...plan, theme, captions};
 }
 
 export function sceneForFrame(plan, frame) {

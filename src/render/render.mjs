@@ -18,9 +18,11 @@ try {
   }
   const result = await renderVideo(spec, outputPath, renderOptions);
   console.log(`Rendered ${result.metadata.width}x${result.metadata.height} ${result.metadata.fps}fps, ${result.metadata.frames} frames to ${result.outputPath}`);
-  console.log(`Elapsed ${result.elapsedMs}ms; peak Node RSS ${result.peakRssBytes} bytes; temporary MP4 ${result.temporaryBytes} bytes; concurrency ${result.limits.concurrency}`);
+  console.log(`Elapsed ${result.elapsedMs}ms; peak Node RSS ${result.peakRssBytes} bytes; temporary artifacts ${result.temporaryBytes} bytes; concurrency ${result.limits.concurrency}`);
+  console.log(`Phase timings ${JSON.stringify(result.timings)}`);
   console.log(`Frame backend ${result.backend}`);
   if (result.audio) console.log(`Audio ${result.audio.codec}, ${result.audio.sampleRate} Hz, ${result.audio.channels} channel, ${result.audio.duration.toFixed(3)}s`);
+  if (result.captions) console.log(`Captions: ${result.captions.srt} and ${result.captions.vtt}`);
 } catch (error) {
   console.error(`Render failed: ${error.message}`);
   process.exitCode = 1;

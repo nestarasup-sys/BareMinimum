@@ -31,7 +31,28 @@ try {
     assert.equal(firstPixels.length, secondPixels.length);
     assert.deepEqual(firstPixels, secondPixels, `Decoded frame ${frames[index - 1]} changed across repeated renders`);
   }
+  let audioSummary = "";
+  if (spec.audio !== undefined) {
+    assert.ok(first.audio && second.audio, "Requested audio must be present in both smoke renders");
+    if(spec.captions!==undefined) for (const result of [first,second]) {
+      const srt = await readFile(result.captions.srt,"utf8"), vtt = await readFile(result.captions.vtt,"utf8");
+      assert.match(srt,/ --> /); assert.match(vtt,/^WEBVTT/m);
+    }
+    const firstPcm=join(directory,"first-audio.pcm"), secondPcm=join(directory,"second-audio.pcm");
+    await run("ffmpeg",["-hide_banner","-loglevel","error","-i",firstPath,"-map","0:a:0","-ac","1","-ar","48000","-f","s16le","-y",firstPcm]);
+    await run("ffmpeg",["-hide_banner","-loglevel","error","-i",secondPath,"-map","0:a:0","-ac","1","-ar","48000","-f","s16le","-y",secondPcm]);
+    const a=await readFile(firstPcm), b=await readFile(secondPcm);
+    assert.equal(a.length,b.length); assert.ok(a.length>0 && a.length%2===0);
+    let sum=0, peak=0, maxDelta=0, diffSq=0;
+    for(let i=0;i<a.length;i+=2){const x=a.readInt16LE(i),y=b.readInt16LE(i),d=x-y;sum+=x*x;diffSq+=d*d;peak=Math.max(peak,Math.abs(x));maxDelta=Math.max(maxDelta,Math.abs(d));}
+    const rms=Math.sqrt(sum/(a.length/2))/32768, diffRms=Math.sqrt(diffSq/(a.length/2))/32768;
+    assert.ok(rms>0,"Decoded audio must contain a non-silent signal");
+    assert.ok(peak<=31_129,"Decoded audio peak must stay within 0.95 full scale");
+    assert.ok(diffRms<=0.01 && maxDelta<=2048,"Repeated decoded audio exceeds normalized RMS 0.01 / 2048-sample peak tolerance");
+    audioSummary=`; AAC 48 kHz mono ${first.audio.duration.toFixed(3)}s; decoded RMS ${rms.toFixed(4)}, peak ${peak}, repeat diff RMS ${diffRms.toFixed(5)} (limit 0.01 full scale), max ${maxDelta} (limit 2048); mux ${first.timings.audioMuxMs}/${second.timings.audioMuxMs}ms${spec.captions!==undefined?"; SRT/VTT present":""}`;
+  }
   console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
+  if(audioSummary) console.log(`Audio QA passed${audioSummary}.`);
   console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes.`);
 } finally {
   await rm(directory, {recursive: true, force: true});

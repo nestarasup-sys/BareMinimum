@@ -3,9 +3,26 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import test from "node:test";
+import sharp from "sharp";
 import {preflightTool, renderVideo} from "../src/render/pipeline.mjs";
 
 const short = JSON.parse(await readFile(new URL("../examples/short.json", import.meta.url), "utf8"));
+
+test("abort closes the optional frame renderer and removes its partial output", async () => {
+  const directory=await mkdtemp(join(tmpdir(),"bareminimum renderer-cleanup-")), output=join(directory,"preserved.mp4");
+  const previous=Buffer.from("keep old renderer output"), controller=new AbortController();
+  const png=await sharp({create:{width:short.width,height:short.height,channels:3,background:"#336699"}}).png().toBuffer();
+  let closed=false, abortScheduled=false;
+  const createFrameRenderer=async()=>{
+    const frame=async()=>{if(!abortScheduled){abortScheduled=true;setTimeout(()=>controller.abort(new Error("abort renderer cleanup")),20)}return png};
+    frame.backend="test-renderer";frame.close=async()=>{closed=true};return frame;
+  };
+  try{
+    await writeFile(output,previous);
+    await assert.rejects(renderVideo(short,output,{signal:controller.signal,createFrameRenderer}),/abort renderer cleanup/);
+    assert.equal(closed,true);assert.deepEqual(await readFile(output),previous);assert.deepEqual(await readdir(directory),["preserved.mp4"]);
+  }finally{await rm(directory,{recursive:true,force:true});}
+});
 
 test("render uses a spaced destination and atomically replaces an existing MP4", async () => {
   const directory = await mkdtemp(join(tmpdir(), "bareminimum output with spaces-"));

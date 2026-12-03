@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "width": 160,
+  "height": 160,
+  "fps": 24,
+  "scenes": [
+    {"id":"opening","kind":"typography","durationInFrames":12,"props":{"text":"Abertura 2D"}},
+    {"id":"webgl","kind":"three-d","durationInFrames":12,"props":{"title":"Produto","shape":"cube","material":"cyan","turns":0.5,"camera":"hero"}}
+  ],
+  "audio":{"cues":[{"effect":"pulse","startFrame":2,"durationInFrames":12,"gain":0.4}]},
+  "captions":[{"startFrame":0,"endFrame":12,"text":"Cena 2D."},{"startFrame":12,"endFrame":24,"text":"Cena WebGL."}]
+}
