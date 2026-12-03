@@ -1,5 +1,6 @@
 import {spawn} from "node:child_process";
-import {mkdir, rename, rm, stat} from "node:fs/promises";
+import {mkdir, rename, rm, stat, writeFile} from "node:fs/promises";
+import {synthesizeWav, validateAudioMetadata} from "../audio/cues.mjs";
 import {basename, dirname, extname, resolve} from "node:path";
 import {randomUUID} from "node:crypto";
 import sharp from "sharp";
@@ -28,8 +29,10 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     if (error.code !== "ENOENT") throw error;
   }
 
-  const frameRenderer = options.createFrameRenderer ? await options.createFrameRenderer({plan, signal: options.signal, timeoutMs: budgets.timeoutMs}) : null;
+  let frameRenderer = null;
   const temporaryPath = resolve(outputDir, `.${basename(outputPath, ".mp4")}.${process.pid}.${randomUUID()}.partial.mp4`);
+  const audioPath = `${temporaryPath}.wav`;
+  const muxedPath = `${temporaryPath}.audio.mp4`;
   const startedAt = performance.now();
   const controller = new AbortController();
   const externalSignal = options.signal;
@@ -43,8 +46,11 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   }, budgets.timeoutMs);
   let peakRssBytes = process.memoryUsage.rss();
   let encodedMetadata;
+  let audioMetadata;
 
   try {
+    throwIfAborted(controller.signal);
+    frameRenderer = options.createFrameRenderer ? await options.createFrameRenderer({plan, signal: controller.signal, timeoutMs: budgets.timeoutMs}) : null;
     throwIfAborted(controller.signal);
     const child = spawn(ffmpegPath, [
       "-hide_banner", "-loglevel", "error", "-y",
@@ -100,12 +106,37 @@ export async function renderVideo(spec, outputLocation, options = {}) {
       "stream=codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,pix_fmt,nb_frames,duration:format=duration",
       "-of", "json", temporaryPath,
     ], {timeoutMs: budgets.timeoutMs, signal: controller.signal});
+    if (probeResult.code !== 0) throw new Error(`ffprobe failed: ${probeResult.stderr.trim()}`);
     encodedMetadata = validateVideoMetadata(JSON.parse(probeResult.stdout), plan);
     throwIfAborted(controller.signal);
-    const temporaryBytes = (await stat(temporaryPath)).size;
-    await rename(temporaryPath, outputPath);
+    let temporaryBytes = (await stat(temporaryPath)).size;
+    let finalPath = temporaryPath;
+    if (spec.audio !== undefined) {
+      const wav = synthesizeWav(spec.audio, plan);
+      await writeFile(audioPath, wav, {flag:"wx"});
+      peakRssBytes = Math.max(peakRssBytes, process.memoryUsage.rss());
+      throwIfAborted(controller.signal);
+      const mux = await capture(ffmpegPath, [
+        "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+        "-i", temporaryPath, "-i", audioPath, "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", muxedPath
+      ], {timeoutMs: budgets.timeoutMs, signal: controller.signal});
+      if (mux.code !== 0) throw new Error(`Audio mux failed: ${mux.stderr.trim()}`);
+      const probe = await capture(ffprobePath, [
+        "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,pix_fmt,nb_frames,duration,start_time,sample_rate,channels:format=duration",
+        "-of", "json", muxedPath
+      ], {timeoutMs: budgets.timeoutMs, signal: controller.signal});
+      if (probe.code !== 0) throw new Error(`Audio ffprobe failed: ${probe.stderr.trim()}`);
+      const metadata = JSON.parse(probe.stdout);
+      encodedMetadata = validateVideoMetadata(metadata, plan);
+      audioMetadata = validateAudioMetadata(metadata, plan);
+      temporaryBytes += wav.length + (await stat(muxedPath)).size;
+      finalPath = muxedPath;
+    }
+    throwIfAborted(controller.signal);
+    await rename(finalPath, outputPath);
     return {
-      plan, metadata: encodedMetadata, outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
+      plan, metadata: encodedMetadata, ...(audioMetadata ? {audio: audioMetadata} : {}), outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
       elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes,
       limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency},
     };
@@ -115,8 +146,8 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   } finally {
     clearTimeout(timer);
     externalSignal?.removeEventListener("abort", abortFromExternal);
-    await rm(temporaryPath, {force: true});
-    try { await frameRenderer?.close?.(); } catch {}
+    try { await Promise.all([temporaryPath,audioPath,muxedPath].map(path=>rm(path,{force:true}))); }
+    finally { try { await frameRenderer?.close?.(); } catch {} }
   }
 }
 

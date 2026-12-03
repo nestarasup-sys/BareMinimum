@@ -20,6 +20,7 @@ try {
   console.log(`Rendered ${result.metadata.width}x${result.metadata.height} ${result.metadata.fps}fps, ${result.metadata.frames} frames to ${result.outputPath}`);
   console.log(`Elapsed ${result.elapsedMs}ms; peak Node RSS ${result.peakRssBytes} bytes; temporary MP4 ${result.temporaryBytes} bytes; concurrency ${result.limits.concurrency}`);
   console.log(`Frame backend ${result.backend}`);
+  if (result.audio) console.log(`Audio ${result.audio.codec}, ${result.audio.sampleRate} Hz, ${result.audio.channels} channel, ${result.audio.duration.toFixed(3)}s`);
 } catch (error) {
   console.error(`Render failed: ${error.message}`);
   process.exitCode = 1;

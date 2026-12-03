@@ -24,3 +24,7 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-014 | P1 | Fechado | Preflight valida código de saída; abort antes/durante encerra o processo. Testes regressivos de falha/cancelamento em BM-003 |
 | B-015 | P1 | Parcial | Produto com presets de câmera/material, luzes e shadow map; continuar refinando composição e cenas no roadmap |
 | B-016 | P2 | Aberto | Backend WebGL usa SwiftShader CPU; avaliar aceleração por GPU física apenas se benchmarks justificarem e sem quebrar modo headless portátil |
+
+| B-017 | P0 | Parcial | Áudio sintetizado, cue por frame, AAC e integração experimental; validar pipeline, narração, mix e captions na BM-004 |
+| B-018 | P1 | Parcial | Deadline WebGL agora usa sinal interno e inclui startup; verificar cancelamento real/cleanup, browser sandbox e recursos BM-004 |
+| B-019 | P1 | Aberto | SDK criativo livre e Skill; antecipar catálogo de primitives em BM-005 |

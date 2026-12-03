@@ -1,9 +1,9 @@
 # Missão atual
 
-ID: BM-003
-Status: REVIEW
+ID: BM-004
+Status: READY
 Executor: Codex
-Arquivo: [BM-003.md](BM-003.md)
-Relatório esperado: ../reports/BM-003.md
+Arquivo: [BM-004.md](BM-004.md)
+Relatório esperado: ../reports/BM-004.md
 
 Somente uma missão ativa. Codex altera status e checklist durante execução; orquestrador aprova DONE e troca o ponteiro.

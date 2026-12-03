@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "form-1",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 01",
+        "shape": "cube",
+        "material": "cyan",
+        "turns": 1
+      }
+    },
+    {
+      "id": "form-2",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 02",
+        "shape": "octahedron",
+        "material": "gold",
+        "turns": 1
+      }
+    },
+    {
+      "id": "form-3",
+      "kind": "three-d",
+      "durationInFrames": 60,
+      "props": {
+        "title": "FORM / 03",
+        "shape": "prism",
+        "material": "violet",
+        "turns": 1
+      }
+    }
+  ],
+  "audio": {
+    "cues": [
+      {
+        "effect": "sweep",
+        "startFrame": 0,
+        "durationInFrames": 20,
+        "gain": 0.2
+      },
+      {
+        "effect": "chime",
+        "startFrame": 18,
+        "durationInFrames": 25,
+        "gain": 0.27
+      },
+      {
+        "effect": "pulse",
+        "startFrame": 60,
+        "durationInFrames": 12,
+        "gain": 0.38
+      },
+      {
+        "effect": "sweep",
+        "startFrame": 61,
+        "durationInFrames": 25,
+        "gain": 0.17
+      },
+      {
+        "effect": "chime",
+        "startFrame": 120,
+        "durationInFrames": 33,
+        "gain": 0.27
+      },
+      {
+        "effect": "pulse",
+        "startFrame": 150,
+        "durationInFrames": 14,
+        "gain": 0.2
+      }
+    ]
+  }
+}

@@ -31,3 +31,8 @@
 - BM-002 aceita; CI remoto confirmado. Mantido pipeline limitado.
 - Novo kind three-d: malhas convexas, perspectiva, normais, iluminação difusa, três shapes e três cores, integrado ao dispatcher; fixture e comandos 3D, testes unitários e integração.
 - Render isolado 720×1280/30 fps/180 frames/6 s e 2 testes Node aprovados; integração completa, backend avançado e produto 3D serão gate BM-003.
+
+## 2026-12-03 — BM-004 / intervenção do orquestrador
+- BM-003 aceita, CI confirmado; WebGL avançado preservado.
+- Novo sintetizador PCM de 3 SFX, timeline em amostras, mix e QA AAC, fixture sound-motion, integração mux atômico e testes.
+- Quatro testes unitários isolados verdes; mux real de 180 frames/6 s com áudio AAC 48 kHz mono/6 s e vídeo copiado. Pipeline completo pendente de execução no clone. Deadline interno passa a incluir inicialização do backend; probe inicial verifica exit code.

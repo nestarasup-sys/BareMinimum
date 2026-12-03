@@ -29,7 +29,8 @@
     "preview:3d": "node src/render/preview.mjs examples/three-d.json out/three-d-preview.png",
     "render:3d": "node src/render/render.mjs examples/three-d.json out/three-d.mp4",
     "smoke:3d": "node src/render/smoke.mjs examples/three-d.json",
-    "smoke:3d-webgl": "node src/render/smoke-webgl.mjs"
+    "smoke:3d-webgl": "node src/render/smoke-webgl.mjs",
+    "render:audio": "node src/render/render.mjs examples/sound-motion.json out/sound-motion.mp4"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",
