@@ -5,7 +5,12 @@
 - Core de validação de manifesto/timeline, CLI de planejamento, fixture e testes Node.
 - 13 verificações lógicas em JavaScript executadas; execução npm e mídia pendentes.
 
-## 2026-12-03 — BM-001 (aguardando revisão)
+## 2026-12-03 — BM-001 (revisado e aceito)
 - Adapter SVG/Sharp e FFmpeg local com tipografia, barras proporcionais e monograma animados por frame.
 - Adicionados preview, render e smoke; validação estrita de props, tipos não implementados e CLI inválida.
 - Showcase validado via ffprobe e inspeção de nove frames decodificados; setup, dependências e decisão de licença documentados.
+
+## 2026-12-03 — BM-002 / intervenção do orquestrador
+- Revisão da entrega BM-001, aprovação baseada em código e evidência do Codex (sem MP4 original no Git).
+- Implementados product/education, logo brandName opcional, amostragem QA genérica, preview parametrizado e manifesto de cinco cenas.
+- Teste local isolado: três testes Node aprovados, Sharp/FFmpeg render de duas cenas 720x1280, 30 fps, 180 frames/6 s; inspeção visual de seis frames. Integração completa e performance são gate BM-002.

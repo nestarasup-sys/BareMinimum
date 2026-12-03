@@ -30,7 +30,8 @@
       "kind": "logo",
       "durationInFrames": 60,
       "props": {
-        "text": "BM"
+        "text": "BM",
+        "brandName": "BAREMINIMUM"
       }
     }
   ]

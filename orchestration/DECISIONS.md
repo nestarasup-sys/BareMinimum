@@ -10,3 +10,6 @@ Adapter implementado: SVG determinístico, rasterização local com Sharp 0.35.6
 
 ## ADR-003 — Branch única (aceita)
 main, ciclos serializados, publicação fast-forward e revisão pós-entrega. Risco de regressão direta mitigado por checks, um commit por missão, reversão via novo commit e inspeção do SHA remoto. Nunca reescrever histórico.
+
+## ADR-004 — Manter SVG e desenvolver biblioteca própria (aceita)
+BM-001 entrega funcional sem serviço externo; manter Sharp/FFmpeg e contrato v1, evitando dependências duplicadas. Novo código product/education com composição vetorial e props validadas; três testes locais isolados e render real de 180 frames, sem clone completo. Novo pipeline com backpressure, saída atômica e limites de recursos é prioridade BM-002. Avaliar 3D real no BM-003 com Blender headless ou Three.js, benchmark e licença, não instalar ambos sem justificativa. Autorização do titular cobre instalar ferramentas necessárias, mas não pressupõe gastos, aceitação de licença comercial em nome dele ou publicação de segredos.

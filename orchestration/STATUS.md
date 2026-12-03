@@ -1,3 +1,2 @@
-# Estado atual — BM-001
-
-Data: 2026-12-03. Branch main. Base local inicial: 21da4b1a22f3ff6a277daf637d262b16bdbf129b. Adapter local SVG + Sharp + FFmpeg implementado e validado em Windows 11/Node 24.22.3; três cenas no showcase. `npm test` (7 testes), `npm run plan:demo`, preview, render, smoke com ffprobe e comparação de nove frames passaram. MP4 validado: H.264, yuv420p, 1080x1920, 30 fps, 210 frames, 7 s. Missão BM-001 enviada para REVIEW; relatório em reports/BM-001.md. Remotion não adotado por elegibilidade de licença não estabelecida; ADR-002 registra decisão. Nenhum artefato de mídia foi versionado.
+# Estado atual — BM-002
+Data: 2026-12-03. Branch main. BM-001 DONE, entrega 89bb5d0f76443924dda8e58e965426a823bed73d. Orquestrador implementou product/education vetoriais, logo brandName, amostragem e preview genéricos e fixture extended. Render isolado de duas cenas validado em Linux/Node 22/FFmpeg 7.1.5, 180 frames/6 s, 3 testes isolados; integração com clone e suíte completa ainda não executadas. BM-002 READY para Codex: concluir integração 2D, hardening de render, QA, CI e benchmark. Último relatório: reports/BM-002-orchestrator.md. 3D real fica BM-003.

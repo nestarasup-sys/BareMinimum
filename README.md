@@ -23,7 +23,7 @@ Sharp é fixado no lockfile (Apache-2.0). FFmpeg é ferramenta de sistema; sua l
 
 ```sh
 npm run plan:demo      # valida e imprime a timeline
-npm run preview:demo   # cria out/showcase-preview.png (mosaico de 9 frames)
+npm run preview:demo   # cria out/showcase-preview.png (mosaico de frames escolhidos da timeline)
 npm run render:demo    # cria out/showcase.mp4
 npm run smoke:demo     # renderiza duas vezes, confere ffprobe e compara 9 frames
 ```
@@ -32,9 +32,9 @@ O smoke valida H.264, `yuv420p`, dimensões, fps, contagem e duração e compara
 
 ## Capacidades e limites atuais
 
-- Implementados: tipografia cinética, infográfico de barras proporcionais e revelação de monograma tipográfico.
+- Implementados: tipografia cinética, infográfico de barras proporcionais, revelação de monograma tipográfico, apresentação de produto vetorial e explicação educacional por etapas. Os dois novos tipos tiveram render isolado; a validação integrada é BM-002.
 - O layout é calculado a partir das dimensões do manifesto, com texto central e margens seguras; animações usam somente frames inteiros e easing determinístico.
-- `education`, `product` e `three-d` ainda não têm renderer e falham explicitamente.
+- `three-d` ainda não tem renderer e falha explicitamente. O mockup de produto é 2D, não 3D.
 - Props aceitas são estritas por cena; HTML, caracteres de controle e sequências de path traversal são rejeitados. Não há carregamento de HTML, scripts ou assets externos.
 - Fontes usam Arial/sans-serif do ambiente. As métricas podem variar ligeiramente se a fonte substituta do sistema for diferente.
 - Nenhum dado de usuário, serviço pago, autenticação ou licença do próprio repositório é pressuposto.
@@ -52,3 +52,8 @@ O smoke valida H.264, `yuv420p`, dimensões, fps, contagem e duração e compara
 - [Execução](orchestration/prompts/02-execution.md)
 
 Branch única: main. Repositório público: não incluir segredos nem assets sem autorização.
+
+## Showcase ampliado (BM-002)
+`npm run preview:extended` e `npm run render:extended` usam `examples/extended.json` (480 frames, 16 s). Preview aceita caminho de saída como segundo argumento. Amostragem início/meio/fim por cena, limitada a 24 quadros; quando o limite é atingido nem todas as fronteiras são mostradas.
+
+Props: `product` = name (36), headline (60), features (2–4 textos de até 32 caracteres); `education` = title (48), steps (2–4 objetos label até 28/detail até 48). `logo` aceita brandName opcional; sem ele mostra o texto da marca. Todos usam texto puro. O produto é um dispositivo vetorial genérico; não é importação de foto/modelo. Limite atual: tema fixo e layout normalizado em retrato, com letterboxing em paisagem. Veja BM-002 para hardening.

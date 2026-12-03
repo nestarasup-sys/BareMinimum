@@ -1,4 +1,5 @@
-import {planVideo} from "../core/timeline.mjs";
+import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
+import {EXTRA_PROPS, validateExtraProps, renderExtraScene} from "./extra-scenes.mjs";
 import {clamp01, easeOutCubic, enterExitOpacity} from "./motion.mjs";
 
 const allowed = Object.freeze({
@@ -10,14 +11,20 @@ const allowed = Object.freeze({
 export function prepareVideo(spec) {
   const plan = planVideo(spec);
   for (const scene of plan.timeline) {
+    if (Object.hasOwn(EXTRA_PROPS, scene.kind)) {
+      validateExtraProps(scene.kind, scene.props);
+      continue;
+    }
     const expected = allowed[scene.kind];
     if (!expected) throw new Error(`Scene kind has no renderer: ${scene.kind}`);
     const keys = Object.keys(scene.props).sort();
-    if (keys.length !== expected.length || expected.some((key) => !keys.includes(key))) {
+    const optionalBrand = scene.kind === "logo" && Object.hasOwn(scene.props, "brandName");
+    if (keys.length !== expected.length + Number(optionalBrand) || expected.some((key) => !keys.includes(key))) {
       throw new TypeError(`Invalid props for ${scene.kind} scene ${scene.id}; expected only ${expected.join(", ")}`);
     }
     if (scene.kind === "typography" || scene.kind === "logo") {
       validateText(scene.props.text, `scene ${scene.id} text`);
+      if (optionalBrand) validateText(scene.props.brandName, `scene ${scene.id} brandName`);
     } else {
       validateText(scene.props.title, `scene ${scene.id} title`);
       if (!Array.isArray(scene.props.values) || scene.props.values.length < 2 || scene.props.values.length > 5) {
@@ -44,9 +51,7 @@ function validateText(text, label) {
 }
 
 export function sceneForFrame(plan, frame) {
-  if (!Number.isInteger(frame) || frame < 0 || frame >= plan.durationInFrames) return null;
-  const scene = plan.timeline.find((entry) => frame >= entry.startFrame && frame < entry.endFrameExclusive);
-  return scene ? {...scene, localFrame: frame - scene.startFrame} : null;
+  return sceneAtFrame(plan, frame);
 }
 
 export function renderFrameSvg(plan, frame) {
@@ -58,6 +63,7 @@ export function renderFrameSvg(plan, frame) {
   if (scene.kind === "typography") content = typography(scene, width, height);
   else if (scene.kind === "logo") content = logo(scene, width, height);
   else if (scene.kind === "infographic") content = infographic(scene, width, height);
+  else if (Object.hasOwn(EXTRA_PROPS, scene.kind)) content = renderExtraScene(scene, width, height);
   else throw new Error(`Scene kind has no renderer: ${scene.kind}`);
   return `${common}${content}</svg>`;
 }
@@ -118,7 +124,7 @@ function logo(scene, width, height) {
   const cx = width / 2;
   const cy = height * 0.48;
   const rotate = (1 - p) * -12;
-  return `<g opacity="${round(fade)}" transform="translate(${cx} ${cy}) rotate(${round(rotate)}) scale(${round(0.82 + p * 0.18)})"><rect x="${round(-side / 2)}" y="${round(-side / 2)}" width="${round(side)}" height="${round(side)}" rx="${round(side * 0.20)}" fill="#111827" stroke="url(#accent)" stroke-width="${round(size * 0.022)}"/><path d="M ${round(-side * 0.30)} ${round(side * 0.34)} L ${round(side * 0.30)} ${round(-side * 0.34)}" stroke="#67e8f9" stroke-width="${round(size * 0.018)}" opacity="0.85"/><text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="#f8fafc" font-family="Arial, sans-serif" font-size="${round(font)}" font-weight="800" letter-spacing="-2">${escapeXml(text)}</text><text x="0" y="${round(side * 0.79)}" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="${round(Math.min(width * 0.035, height * 0.019))}" font-weight="600" letter-spacing="4">BAREMINIMUM</text></g>`;
+  return `<g opacity="${round(fade)}" transform="translate(${cx} ${cy}) rotate(${round(rotate)}) scale(${round(0.82 + p * 0.18)})"><rect x="${round(-side / 2)}" y="${round(-side / 2)}" width="${round(side)}" height="${round(side)}" rx="${round(side * 0.20)}" fill="#111827" stroke="url(#accent)" stroke-width="${round(size * 0.022)}"/><path d="M ${round(-side * 0.30)} ${round(side * 0.34)} L ${round(side * 0.30)} ${round(-side * 0.34)}" stroke="#67e8f9" stroke-width="${round(size * 0.018)}" opacity="0.85"/><text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="#f8fafc" font-family="Arial, sans-serif" font-size="${round(font)}" font-weight="800" letter-spacing="-2">${escapeXml(text)}</text><text x="0" y="${round(side * 0.79)}" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="${round(fitFontSize(scene.props.brandName ?? text, width * 0.75, width * 0.035, height * 0.019))}" font-weight="600">${escapeXml(scene.props.brandName ?? text)}</text></g>`;
 }
 
 function round(value) { return Number(value.toFixed(3)); }

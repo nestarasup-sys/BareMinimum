@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "opening",
+      "kind": "typography",
+      "durationInFrames": 60,
+      "props": {
+        "text": "BareMinimum"
+      }
+    },
+    {
+      "id": "data",
+      "kind": "infographic",
+      "durationInFrames": 90,
+      "props": {
+        "title": "Dados em movimento",
+        "values": [
+          25,
+          48,
+          75
+        ]
+      }
+    },
+    {
+      "id": "brand",
+      "kind": "logo",
+      "durationInFrames": 60,
+      "props": {
+        "text": "BM",
+        "brandName": "BAREMINIMUM"
+      }
+    },
+    {
+      "id": "product",
+      "kind": "product",
+      "durationInFrames": 120,
+      "props": {
+        "name": "ORBIT",
+        "headline": "Design que acompanha seu ritmo",
+        "features": [
+          "Interface intuitiva",
+          "Design minimalista",
+          "Controle inteligente"
+        ]
+      }
+    },
+    {
+      "id": "education",
+      "kind": "education",
+      "durationInFrames": 150,
+      "props": {
+        "title": "O ciclo da água",
+        "steps": [
+          {
+            "label": "Evaporação",
+            "detail": "O Sol aquece a água"
+          },
+          {
+            "label": "Condensação",
+            "detail": "O vapor forma nuvens"
+          },
+          {
+            "label": "Precipitação",
+            "detail": "A água retorna à superfície"
+          }
+        ]
+      }
+    }
+  ]
+}
