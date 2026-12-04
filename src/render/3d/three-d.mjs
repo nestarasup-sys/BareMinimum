@@ -1,15 +1,19 @@
 import {createMesh,visibleFaces,SHAPES} from './mesh.mjs';
 import {fitTextSize,validateSafeText} from '../text.mjs';
 import {validateCameraRig,sampleCameraRig} from './camera-rig.mjs';
+import {threeDComplexity,validateThreeDLook,validateThreeDObjects} from './scene-model.mjs';
 const MATERIALS=Object.freeze({cyan:[86,212,235],gold:[255,185,76],violet:[170,126,255]});
 const rnd=x=>Number(x.toFixed(3));
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 export function validateThreeDProps(props) {
-  const required=['title','shape','material'];
-  const allowed=[...required,'turns','camera','cameraRig'];
-  if(!props||typeof props!=='object'||Array.isArray(props)||required.some(k=>!Object.hasOwn(props,k))||Object.keys(props).some(k=>!allowed.includes(k))) throw new TypeError('three-d requires title, shape, material and either turns/optional camera or cameraRig');
+  const objects=Object.hasOwn(props??{},'objects');
+  const required=objects?['title','objects']:['title','shape','material'];
+  const allowed=[...required,'turns','camera','cameraRig','look'];
+  if(!props||typeof props!=='object'||Array.isArray(props)||required.some(k=>!Object.hasOwn(props,k))||Object.keys(props).some(k=>!allowed.includes(k))) throw new TypeError('three-d requires title and either a legacy shape/material or a closed objects array, plus a camera rig or legacy motion');
   validateSafeText(props.title,'three-d title',48);
-  if(!SHAPES.includes(props.shape)||!Object.hasOwn(MATERIALS,props.material)) throw new RangeError('Unsupported three-d shape or material');
+  if(objects)validateThreeDObjects(props.objects);
+  else if(!SHAPES.includes(props.shape)||!Object.hasOwn(MATERIALS,props.material)) throw new RangeError('Unsupported three-d shape or material');
+  if(Object.hasOwn(props,'look'))validateThreeDLook(props.look);
   if(Object.hasOwn(props,'cameraRig')){
     if(Object.hasOwn(props,'turns')||Object.hasOwn(props,'camera'))throw new TypeError('cameraRig cannot be combined with turns or camera');
     validateCameraRig(props.cameraRig);
@@ -19,6 +23,8 @@ export function validateThreeDProps(props) {
   }
 }
 export function renderThreeD(scene,width,height,theme='dark') {
+  if(Array.isArray(scene.props.objects))throw new Error('This 3D object composition requires the explicit WebGL backend; CPU preview does not approximate custom WebGL geometry');
+  if(scene.props.look)throw new Error('3D look controls require the explicit WebGL backend; CPU preview does not approximate PBR lighting or post effects');
   const {shape,material,title,turns,cameraRig}=scene.props;
   const p=scene.durationInFrames<=1?0:scene.localFrame/(scene.durationInFrames-1);
   const cameraOrbit=scene.props.camera==='orbit';

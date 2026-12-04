@@ -58,3 +58,26 @@ export const text = Object.freeze({
 export {layoutTypography} from "./typography.mjs";
 
 export {validateCameraRig,sampleCameraRig} from "../render/3d/camera-rig.mjs";
+
+const copyData=value=>structuredClone(value);
+const geometry=(type,parameters={})=>({type,...copyData(parameters)});
+export const threeD=Object.freeze({
+  geometry:Object.freeze({
+    box:parameters=>geometry('box',parameters),
+    sphere:parameters=>geometry('sphere',parameters),
+    cylinder:parameters=>geometry('cylinder',parameters),
+    cone:parameters=>geometry('cone',parameters),
+    torus:parameters=>geometry('torus',parameters),
+    icosahedron:parameters=>geometry('icosahedron',parameters),
+    dodecahedron:parameters=>geometry('dodecahedron',parameters),
+  }),
+  object(id,shape,material,{parentId,position,rotation,scale}={}){
+    const result={id,geometry:copyData(shape),material:copyData(material)};
+    if(parentId!==undefined)result.parentId=parentId;
+    if(position!==undefined)result.position=[...position];
+    if(rotation!==undefined)result.rotation=[...rotation];
+    if(scale!==undefined)result.scale=[...scale];
+    return result;
+  },
+  material:specification=>copyData(specification),
+});

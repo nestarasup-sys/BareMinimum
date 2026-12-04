@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-04 — BM-009
+- CameraRig integrado em preview/render CPU e WebGL; extensão 3D declarativa de geometrias fechadas, materiais físicos simples, parenting, orçamento agregado e look por cena; SDK gera dados sem executar código do manifesto.
+- Preview WebGL compõe transições e captions pelo caminho compartilhado, suporta escala reduzida e fecha renderer em falha. CPU informa incompatibilidade para features exclusivamente WebGL.
+- Dois desafios 3D pessoais distintos, paisagem 9 s e retrato 10 s, renderizados com áudio/captions, QA e inspeção de quadros; smoke WebGL repetível. GPU física permanece experimental após timeout em AMD RX 7600.
+- Evidência detalhada em `orchestration/reports/BM-009.md`.
+
 ## 2026-12-03 — BM-007
 - SDK confiável inclui amostragem de trajetória, órbita e texto escalonado por palavra/grapheme Unicode com locale explícito; dois exemplos executáveis verticais/horizontais usam essas APIs.
 - Crossfade/wipe usam frames base e composição raster comum CPU/WebGL; cache anterior é local/limitado, janela serial e reserva de memória entram no orçamento. Preview declara CPU.

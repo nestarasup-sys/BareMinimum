@@ -69,7 +69,11 @@
     "smoke:bm008-image": "node src/render/smoke.mjs examples/bm008-image-motion.json --asset-root=out/bm008-assets",
     "preview:camera": "node src/render/preview.mjs examples/camera-rig.json out/camera-preview.png",
     "render:camera": "node src/render/render.mjs examples/camera-rig.json out/camera.mp4",
-    "render:camera-webgl": "node src/render/render.mjs examples/camera-rig.json out/camera-webgl.mp4 --backend=webgl"
+    "render:camera-webgl": "node src/render/render.mjs examples/camera-rig.json out/camera-webgl.mp4 --backend=webgl",
+    "preview:bm009-object": "node src/render/preview.mjs examples/bm009-personal-object.json out/bm009-personal-object-preview.png --backend=webgl",
+    "render:bm009-object": "node src/render/render.mjs examples/bm009-personal-object.json out/bm009-personal-object.mp4 --backend=webgl",
+    "preview:bm009-orbits": "node src/render/preview.mjs examples/bm009-abstract-orbits.json out/bm009-abstract-orbits-preview.png --backend=webgl",
+    "render:bm009-orbits": "node src/render/render.mjs examples/bm009-abstract-orbits.json out/bm009-abstract-orbits.mp4 --backend=webgl"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

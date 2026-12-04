@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {
+      "id": "orbit-opening",
+      "kind": "composition",
+      "durationInFrames": 60,
+      "props": {
+        "background": "#100d23",
+        "layers": [
+          {
+            "id": "stars",
+            "type": "particles",
+            "count": 54,
+            "seed": 90211,
+            "spread": 0.84,
+            "size": 0.004,
+            "fill": "#72ddd2",
+            "transform": {
+              "opacity": 0.65
+            }
+          },
+          {
+            "id": "disc",
+            "type": "ellipse",
+            "radiusX": 0.28,
+            "radiusY": 0.12,
+            "fill": "#332556",
+            "glow": 12,
+            "transform": {
+              "x": 0.5,
+              "y": 0.55
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "text": "Órbitas\nem equilíbrio",
+            "size": 0.1,
+            "fill": "#efe4ff",
+            "transform": {
+              "x": 0.5,
+              "y": 0.34
+            }
+          },
+          {
+            "id": "eyebrow",
+            "type": "text",
+            "text": "SISTEMA ABSTRATO / 02",
+            "size": 0.03,
+            "fill": "#9f8bbd",
+            "transform": {
+              "x": 0.5,
+              "y": 0.22
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "orbit-field",
+      "kind": "three-d",
+      "durationInFrames": 180,
+      "transitionIn": {
+        "type": "crossfade",
+        "durationInFrames": 18
+      },
+      "props": {
+        "title": "CAMPO / 02",
+        "cameraRig": {
+          "keys": [
+            {
+              "at": 0,
+              "azimuth": -55,
+              "elevation": 12,
+              "distance": 9.6,
+              "fov": 46,
+              "targetY": 0.05,
+              "ease": "smooth"
+            },
+            {
+              "at": 1,
+              "azimuth": 128,
+              "elevation": 22,
+              "distance": 9.6,
+              "fov": 46,
+              "targetY": 0
+            }
+          ],
+          "spinTurns": 0.04
+        },
+        "look": {
+          "background": "#100d23",
+          "exposure": 1.12,
+          "vignette": 0.26,
+          "ground": false,
+          "ambient": {
+            "color": "#cbbdff",
+            "intensity": 0.72
+          },
+          "key": {
+            "color": "#c8aaff",
+            "intensity": 2.8,
+            "position": [
+              -4,
+              5,
+              4
+            ]
+          },
+          "fill": {
+            "color": "#56d9db",
+            "intensity": 1.7,
+            "position": [
+              4,
+              1,
+              2
+            ]
+          },
+          "rim": {
+            "color": "#f0a86c",
+            "intensity": 2.2,
+            "position": [
+              1,
+              4,
+              -5
+            ]
+          }
+        },
+        "objects": [
+          {
+            "id": "core",
+            "geometry": {
+              "type": "icosahedron",
+              "radius": 0.72,
+              "detail": 2
+            },
+            "material": {
+              "color": "#1fbdb5",
+              "metalness": 0.5,
+              "roughness": 0.22,
+              "clearcoat": 0.75,
+              "emissive": "#053938",
+              "emissiveIntensity": 0.12
+            },
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "ring-a",
+            "geometry": {
+              "type": "torus",
+              "radius": 1.38,
+              "tube": 0.045,
+              "radialSegments": 10,
+              "tubularSegments": 72
+            },
+            "material": {
+              "color": "#e7a95b",
+              "metalness": 0.75,
+              "roughness": 0.23
+            },
+            "rotation": [
+              1.08,
+              0.12,
+              0.08
+            ],
+            "parentId": "core"
+          },
+          {
+            "id": "ring-b",
+            "geometry": {
+              "type": "torus",
+              "radius": 1.9,
+              "tube": 0.025,
+              "radialSegments": 8,
+              "tubularSegments": 80
+            },
+            "material": {
+              "color": "#b48cf4",
+              "metalness": 0.44,
+              "roughness": 0.3,
+              "clearcoat": 0.4
+            },
+            "rotation": [
+              0.25,
+              0.85,
+              1.02
+            ],
+            "parentId": "core"
+          },
+          {
+            "id": "satellite-a",
+            "geometry": {
+              "type": "sphere",
+              "radius": 0.17,
+              "widthSegments": 18,
+              "heightSegments": 12
+            },
+            "material": {
+              "color": "#f2c36c",
+              "metalness": 0.32,
+              "roughness": 0.18,
+              "emissive": "#4a270c",
+              "emissiveIntensity": 0.1
+            },
+            "position": [
+              1.4,
+              0,
+              0
+            ],
+            "parentId": "core"
+          },
+          {
+            "id": "satellite-b",
+            "geometry": {
+              "type": "sphere",
+              "radius": 0.115,
+              "widthSegments": 16,
+              "heightSegments": 10
+            },
+            "material": {
+              "color": "#d3c7ff",
+              "metalness": 0.3,
+              "roughness": 0.2
+            },
+            "position": [
+              -1.9,
+              0.15,
+              0
+            ],
+            "parentId": "core"
+          },
+          {
+            "id": "satellite-c",
+            "geometry": {
+              "type": "dodecahedron",
+              "radius": 0.2,
+              "detail": 1
+            },
+            "material": {
+              "color": "#65e1d3",
+              "metalness": 0.58,
+              "roughness": 0.22
+            },
+            "position": [
+              0,
+              0.85,
+              1.55
+            ],
+            "parentId": "core"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orbit-ending",
+      "kind": "composition",
+      "durationInFrames": 60,
+      "transitionIn": {
+        "type": "wipe",
+        "durationInFrames": 16
+      },
+      "props": {
+        "background": "#15102b",
+        "layers": [
+          {
+            "id": "final-orbit",
+            "type": "ellipse",
+            "radiusX": 0.31,
+            "radiusY": 0.17,
+            "stroke": {
+              "color": "#a78ee0",
+              "width": 0.003
+            },
+            "fill": "#231b40",
+            "transform": {
+              "x": 0.5,
+              "y": 0.48,
+              "rotation": -22
+            }
+          },
+          {
+            "id": "ending-a",
+            "type": "text",
+            "text": "Centro móvel.",
+            "size": 0.075,
+            "fill": "#efe4ff",
+            "transform": {
+              "x": 0.5,
+              "y": 0.25
+            }
+          },
+          {
+            "id": "ending-b",
+            "type": "text",
+            "text": "Relações estáveis.",
+            "size": 0.075,
+            "fill": "#efe4ff",
+            "transform": {
+              "x": 0.5,
+              "y": 0.34
+            }
+          },
+          {
+            "id": "footer",
+            "type": "text",
+            "text": "UM ENSAIO VISUAL EM TRÊS DIMENSÕES",
+            "size": 0.027,
+            "fill": "#a697c5",
+            "transform": {
+              "x": 0.5,
+              "y": 0.68
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "audio": {
+    "cues": [
+      {
+        "effect": "sweep",
+        "startFrame": 0,
+        "durationInFrames": 34,
+        "gain": 0.13
+      },
+      {
+        "effect": "pulse",
+        "startFrame": 59,
+        "durationInFrames": 16,
+        "gain": 0.19
+      },
+      {
+        "effect": "chime",
+        "startFrame": 124,
+        "durationInFrames": 30,
+        "gain": 0.16
+      },
+      {
+        "effect": "sweep",
+        "startFrame": 238,
+        "durationInFrames": 32,
+        "gain": 0.12
+      }
+    ]
+  },
+  "captions": [
+    {
+      "startFrame": 0,
+      "endFrame": 60,
+      "text": "Linhas se aproximam; o centro se desloca."
+    },
+    {
+      "startFrame": 60,
+      "endFrame": 240,
+      "text": "Relações geométricas em uma coreografia de luz."
+    },
+    {
+      "startFrame": 240,
+      "endFrame": 300,
+      "text": "Equilíbrio não significa imobilidade."
+    }
+  ]
+}

@@ -33,8 +33,10 @@ export async function diagnoseProject(manifest, {backend="cpu",assetRoot,ffmpegP
   try{const encoders=await runDiagnosticCommand(ffmpegPath,["-hide_banner","-encoders"],{timeoutMs,maxBytes:2*1024*1024});const list=encoders.stdout.toString("utf8")+encoders.stderr;checks.ffmpeg.h264Encoder={available:encoders.code===0&&/\blibx264\b/.test(list),ok:encoders.code===0&&/\blibx264\b/.test(list)};}
   catch(error){checks.ffmpeg.h264Encoder={available:false,ok:false,error:error.message};}
   try{checks.chrome={available:true,path:await findChromeExecutable(),optional:true,ok:true};}catch(error){checks.chrome={available:false,error:error.message,optional:true,ok:true};}
-  checks.backend={selected:backend,compatible:backend==="cpu"||(backend==="webgl"&&checks.chrome.available),ok:backend==="cpu"||(backend==="webgl"&&checks.chrome.available)};
   if(!["cpu","webgl"].includes(backend))throw new TypeError("backend must be cpu or webgl");
+  const needsWebGL=plan.timeline.some(scene=>scene.kind==="three-d"&&(Object.hasOwn(scene.props,"objects")||Object.hasOwn(scene.props,"look")));
+  const backendCompatible=backend==="webgl"?checks.chrome.available:!needsWebGL;
+  checks.backend={selected:backend,compatible:backendCompatible,requiresWebGL:needsWebGL,ok:backendCompatible,...(!backendCompatible&&needsWebGL?{error:"This 3D scene uses closed object/PBR/post features and requires --backend=webgl"}:{})};
   const assets=[];
   if(manifest.audio?.tracks?.length){
     if(!assetRoot){assets.push({ok:false,error:"Local audio tracks require an explicit assetRoot"});}

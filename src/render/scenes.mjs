@@ -4,6 +4,7 @@ import {validateComposition,renderComposition} from "../creative/composition.mjs
 import {prepareAudio} from "../audio/cues.mjs";
 import {prepareCaptions} from "../audio/captions.mjs";
 import {validateThreeDProps,renderThreeD} from "./3d/three-d.mjs";
+import {threeDComplexity} from "./3d/scene-model.mjs";
 import {EXTRA_PROPS, validateExtraProps, renderExtraScene} from "./extra-scenes.mjs";
 import {clamp01, easeOutCubic, enterExitOpacity, relativeFrames} from "./motion.mjs";
 import {paletteFor} from "./palette.mjs";
@@ -57,6 +58,12 @@ export function prepareVideo(spec) {
       }
     }
   }
+  let meshCount=0,triangleCount=0;
+  for(const scene of plan.timeline)if(scene.kind==='three-d'){
+    const complexity=threeDComplexity(scene.props);meshCount+=complexity.meshes;triangleCount+=complexity.triangles;
+  }
+  if(meshCount>512)throw new RangeError('Project exceeds the 512 custom 3D mesh budget');
+  if(triangleCount>250_000)throw new RangeError('Project exceeds the 250000 custom 3D triangle budget');
   return {...plan, theme, captions};
 }
 

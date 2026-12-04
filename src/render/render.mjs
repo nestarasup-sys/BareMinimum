@@ -14,7 +14,7 @@ try {
   const renderOptions = {...options, signal: controller.signal};
   if (options.backend === "webgl") {
     const {createWebGLFrameRenderer} = await import("./3d/webgl.mjs");
-    renderOptions.createFrameRenderer = createWebGLFrameRenderer;
+    renderOptions.createFrameRenderer = args=>createWebGLFrameRenderer({...args,device:options.webglDevice??"software"});
   }
   const result = await renderVideo(spec, outputPath, renderOptions);
   console.log(`Rendered ${result.metadata.width}x${result.metadata.height} ${result.metadata.fps}fps, ${result.metadata.frames} frames to ${result.outputPath}`);

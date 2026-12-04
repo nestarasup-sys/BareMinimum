@@ -29,7 +29,7 @@ export function parseRenderArgs(args) {
   const names = new Map([
     ["--concurrency", "concurrency"], ["--max-pixels", "maxPixels"], ["--max-frames", "maxFrames"],
     ["--max-duration-seconds", "maxDurationSeconds"], ["--timeout-ms", "timeoutMs"], ["--ffmpeg", "ffmpegPath"], ["--ffprobe", "ffprobePath"],
-    ["--backend", "backend"], ["--asset-root", "assetRoot"],
+    ["--backend", "backend"], ["--asset-root", "assetRoot"], ["--webgl-device","webglDevice"],
   ]);
   for (const arg of args) {
     if (!arg.startsWith("--")) { positional.push(arg); continue; }
@@ -40,9 +40,11 @@ export function parseRenderArgs(args) {
     if (Object.hasOwn(options, key)) throw new TypeError(`Duplicate render option: ${arg.slice(0, split)}`);
     const value = arg.slice(split + 1);
     if (!value) throw new TypeError(`Empty value for ${arg.slice(0, split)}`);
-    options[key] = ["ffmpegPath", "ffprobePath", "backend", "assetRoot"].includes(key) ? value : Number(value);
+    options[key] = ["ffmpegPath", "ffprobePath", "backend", "assetRoot", "webglDevice"].includes(key) ? value : Number(value);
   }
   if (options.backend !== undefined && !["cpu", "webgl"].includes(options.backend)) throw new TypeError("backend must be cpu or webgl");
-  if (positional.length > 2) throw new TypeError("Usage: node src/render/render.mjs [manifest.json] [output.mp4] [--backend=cpu|webgl] [--asset-root=DIR] [--concurrency=1] [--max-pixels=4000000] [--max-frames=900] [--max-duration-seconds=30] [--timeout-ms=120000]");
+  if (options.webglDevice !== undefined && !["software","hardware"].includes(options.webglDevice))throw new TypeError('webglDevice must be software or hardware');
+  if (options.webglDevice !== undefined && options.backend !== 'webgl')throw new TypeError('--webgl-device requires --backend=webgl');
+  if (positional.length > 2) throw new TypeError("Usage: node src/render/render.mjs [manifest.json] [output.mp4] [--backend=cpu|webgl] [--webgl-device=software|hardware] [--asset-root=DIR] [--concurrency=1] [--max-pixels=4000000] [--max-frames=900] [--max-duration-seconds=30] [--timeout-ms=120000]");
   return {manifestPath: positional[0] ?? "examples/showcase.json", outputPath: positional[1] ?? "out/showcase.mp4", options};
 }
