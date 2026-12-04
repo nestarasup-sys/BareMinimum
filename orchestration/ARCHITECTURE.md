@@ -1,32 +1,29 @@
-# Arquitetura
+# Arquitetura atual — BM-007 (referência operacional)
+Histórico: Git, DECISIONS.md, CHANGELOG.md e relatórios das missões. Este arquivo descreve o estado atual, não repete cronologia.
 
-Fluxo: brief → manifesto versionado → validação/planejamento → registro de cenas → composição determinística → renderer → validação de mídia/frames → exportação. Core puro em src/core, CLI em src/cli.mjs, exemplos e testes separados. Core independente de browser e fornecedor. Runtime Node atual `>=22.12.0` (engines do pacote), recomendado Node 24 LTS. Contrato v1: version=1, width/height pares 16..4096, fps em 24/25/30/50/60, scenes (1..200) com id único, kind, durationInFrames positivo e props objeto. Limites de 10 min por cena e 1 h total são guardrails iniciais; renders devem ter orçamento bem menor. Intervalos [start,end); frames inteiros; sem sobreposição no v1. Tipos conhecidos não significam renderer implementado; validar props por tipo na camada de cena. Rejeitar tipo sem renderer com erro claro.
+## Fluxo
+Agente com Skill → brief opcional ou autoria programática confiável → manifesto JSON v1 → validação/timeline → render de frames → captions/encode → áudio AAC → QA/publicação. Sem servidor remoto obrigatório, LLM interno ou editor gráfico necessário.
 
-Proposta inicial: React + TypeScript/Remotion para adapter 2D, SVG/CSS estáticos calculados por frame; Three.js/R3F depois, sem relógio real. FFmpeg/ffprobe para mídia e QA. Documentação: https://www.remotion.dev/docs/render e https://www.remotion.dev/docs/three. Remotion sujeito a licença; avaliar https://www.remotion.dev/docs/license/pricing antes de adoção comercial, sem contratar plano automaticamente. Se licença/ambiente inviável, avaliar adapter Canvas/SVG + FFmpeg e registrar decisão. Não acoplar o manifesto ao framework. Não escolher bibliotecas duplicadas sem necessidade.
+| Módulo | Responsabilidade |
+|---|---|
+| .agents/skills/bareminimum-video | Instruções de produção, referências e casos de avaliação; discovery em sessão nova ainda não verificado |
+| src/production | Compilador de brief, storyboard, CLI, preflight e QA de mídia; validação não é aprovação artística |
+| src/core/timeline.mjs | Frames inteiros, intervalos [start,end), versão e tipos de cenas, transição de entrada sem deslocar timeline |
+| src/creative | Composição declarativa, tracks/easings, partículas seedadas, máscaras, gradientes, SDK; sampleMotion experimental converte funções confiáveis em tracks v1 |
+| src/render/scenes.mjs | Validação de props e despacho SVG para typography/logo/infographic/product/education/three-d/composition |
+| src/render/3d | CPU procedural convexo; WebGL2 opcional Three.js/Chrome/SwiftShader, produto multiparte, câmeras, materiais e sombras de mapa. Sem GPU física medida |
+| src/audio | SFX, faixas locais autorizadas, mix/fades/ducking PCM mono 48 kHz, captions SRT/VTT |
+| src/render/pipeline.mjs | Sharp PNG em lotes limitados/ordenados, FFmpeg stdin, backpressure, timeout/abort, H.264/yuv420p, mux AAC e ffprobe |
+| src/render/publication.mjs | MP4 e sidecars com rollback em erros comuns, não transação crash-atomic |
+| test / examples / .github/workflows | Regressão, demonstrações e CI Linux/Node 24 sem Chrome obrigatório |
 
-Futuro: src/render, src/scenes, src/motion, src/audio, src/qa, assets autorizados, templates e skills/bareminimum-video/SKILL.md, criados só quando úteis. Assets locais com origem/licença, seeds explícitas, perfis de exportação, QA de quadros e mídia. Sem código arbitrário vindo de briefs; sem acesso a rede por padrão no render. Não implementar API paga, autenticação ou editor antes de validar CLI.
+## Contrato e limites
+Node >=22.12, Node 24 recomendado, FFmpeg/ffprobe com libx264, Chrome opcional. Manifesto v1: dimensões pares 16..4096, fps 24/25/30/50/60, 1..200 cenas, duração e ids validados. Orçamento padrão de render 4 Mpx/frame, 900 frames, 30 s, concorrência 4; hard limits e flags em budget.mjs. Brief limita formato a portrait/landscape/square 720p e 24 beats, arredonda tempos cumulativos, preserva fonte e storyboard. Direto manifesta recursos adicionais.
 
-## Atualização após BM-001
-O adapter vigente é SVG + Sharp + FFmpeg, conforme ADR-002; Remotion não é dependência. `extra-scenes.mjs` implementa product/education com perfis de layout e progresso por duração; `qa.mjs` seleciona amostras da timeline. BM-002 integrou e validou pipeline limitado e publicação atômica. 3D real é próximo ciclo, sem simular que SVG seja um renderer 3D.
+Composition: 8 primitives, 96 layers agregadas, 2048 keyframes, 64 por track, 300 partículas, grupos profundidade <=3. Transições CPU crossfade/wipe congelam final anterior e usam janela da cena entrante; áudio/captions não deslocam, caption aplicada após composição. WebGL rejeita transições atualmente; preview CPU não representa aparência WebGL real. Áudio local apenas sob raiz explicitamente autorizada, realpath e limites, protocolos file,pipe. Não aceita código/markup, URLs ou scripts arbitrários de JSON. TTS Windows opcional, direitos da voz local não confirmados para redistribuição. Fonts dependem do sistema; assets visuais externos e shaders arbitrários não implementados.
 
-## Atualização após BM-002
-O adapter implementa cinco tipos 2D com layouts retrato, quadrado e paisagem, tema opcional `dark`/`light` no manifesto v1 e movimento derivado da duração. A renderização rasteriza lotes limitados com Sharp e transmite PNG ordenados ao FFmpeg por stdin; ffprobe verifica o arquivo temporário antes da troca atômica. Orçamentos, timeout e cancelamento são aplicados pela CLI. 3D real continua explicitamente fora do adapter.
+## Extensão e segurança
+Manter dois caminhos: manifesto declarativo para dados não confiáveis e autoria JS/TS confiável, executada explicitamente pelo operador em ambiente isolado. SDK gera dados, nunca carrega callback do manifesto. O código confiável tem privilégios do runtime, não é sandbox. Testar determinismo, segurança, orçamento, compatibilidade e vídeo real. Sem rede automática, licença comercial presumida ou serviço pago. Manter pipeline e validação compartilhados. Priorizar qualidade visual por desafios reais, não expandir JSON por conveniência. Não duplicar renderizadores nem adotar GUI sem necessidade.
 
-## Atualização após BM-003
-O renderer integra seis tipos no mesmo manifesto v1 e timeline. `three-d` mantém malhas procedurais CPU como fallback padrão. `--backend=webgl` injeta um renderer opcional de frames no mesmo encoder/QA: Three.js/WebGL2 cria peças de produto, luzes, materiais e sombra de mapa; Chrome headless carrega somente o módulo instalado via servidor loopback efêmero e usa SwiftShader em CPU. 2D continua SVG/Sharp. O preflight trata códigos de saída e abort; limites, timeout, saída atômica, FFmpeg e ffprobe continuam compartilhados. A GPU física não foi ativada ou usada nesta implementação.
-
-## BM-003 — 3D procedural e backend avançado
-src/render/3d/mesh.mjs: malhas convexas centradas na origem, coordenadas XYZ, rotação yaw/pitch, câmera em +Z olhando -Z, projeção perspectiva, normais externas e iluminação Lambert simplificada, culling e ordenação de faces. three-d.mjs é adapter SVG determinístico para o mesmo pipeline, sem novo pacote. Sem z-buffer/interseções, materiais PBR, importação ou sombras físicas. Não apresentar sombra elíptica como ray tracing. Backend avançado opcional deverá compartilhar timeline/QA e interface de frames, não exigir instalação para render 2D. Avaliar Three.js/WebGL2 ou Blender em CLI, licença e custo de CPU/GPU; não executar scripts ou paths fornecidos por briefs.
-
-## BM-004 — Áudio e mídia sincronizada
-PCM mono 48 kHz e SFX alinhados a frames. A implementação aceita `audio.cues` e `audio.tracks`; faixas locais exigem assetRoot explícito, contenção por realpath, formatos/tamanho/duração/quantidade limitados, ffprobe e decode PCM via FFmpeg sem shell, trim, fades, padding pela timeline, ducking sob narração e pico final limitado. Vídeo H.264 é copiado para o mux AAC; ffprobe valida ambas as faixas antes da publicação atômica. `captions` globais meio-abertos são queimadas após qualquer backend de frame e exportadas como sidecars SRT/VTT. Campos opcionais preservam manifestos silenciosos anteriores. O CLI de planejamento não valida mídia; `prepareVideo`/`renderVideo` aplicam o contrato.
-
-## BM-005 — Composição livre
-`composition` acrescenta layers declarativas fechadas, grupos (profundidade 3), gradiente/stroke/glow limitados, reveal geométrico e partículas com seed. Limites por cena: 96 layers, 2.048 keyframes e 300 partículas. Tracks locais usam easings explícitos; `stagger`/`sequence` e builders vivem em `src/creative/sdk.mjs`, apenas para código-fonte confiável. JSON não vira código ou markup.
-
-`transitionIn` seleciona crossfade/wipe e duração em frames. Na janela, frame final anterior fica congelado e compõe com o frame atual da cena entrante; duração total e offsets de áudio/captions não mudam. CPU e preview representam a transição. WebGL rejeita manifests com transições antes de abrir browser; segue aceitando composition sem transition e cenas 3D. Captions são aplicadas depois da transição uma vez por frame.
-
-## BM-006 — Camada de produção para agentes
-.agents/skills/bareminimum-video/SKILL.md (fonte canônica) instrui agente com acesso ao clone a interpretar pedido, criar brief/manifesto original, validar, preview, render e QA. src/production/brief.mjs compila dados estruturados com tempos cumulativos, sem LLM ou execução de código. project.mjs reusa prepareVideo e validateRenderBudget; CLI grava manifesto/storyboard/validation em diretório novo, valida manifesto direto. Validação estrutural não resolve assets, executáveis ou mídia. Separar produção audiovisual de manutenção do repositório. Sem instalação de Skill global/serviço externo nesta intervenção.
-
-Executor BM-006: bundle de brief também preserva `sourceBrief.json` e versão do manifesto; `brief.schema.json` documenta o formato sem substituir a validação do compiler/renderer. `project:preflight` consulta Node >=22.12, Sharp, FFmpeg, libx264, ffprobe, Chrome opcional, compatibilidade de transição/backend, orçamento e caminhos de assets declarados sem executá-los. `project:qa` valida H.264/yuv420p, dimensões/FPS/frames/duração/início, áudio AAC e sidecars SRT/VTT quando declarados; decodifica amostras da mídia e gera JSON + contact sheet leve. `manifest-valid` e `renderApproved` são estados diferentes; a contact sheet requer inspeção humana. WebGL segue rejeitando transições explicitamente.
+## Próximos passos
+BM-007: autoria procedural, transições CPU/WebGL, segurança/publicação, preview fiel e QA; demonstrar produções com direção artística independente. BM-008+ guiadas por limitações visuais observadas (tipografia, assets, 3D, composição, performance). Ver ROADMAP.md.

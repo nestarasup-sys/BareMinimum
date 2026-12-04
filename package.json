@@ -52,7 +52,8 @@
     "brief:compile": "node src/production/cli.mjs compile",
     "project:validate": "node src/production/cli.mjs validate",
     "project:preflight": "node src/production/cli.mjs preflight",
-    "project:qa": "node src/production/cli.mjs qa"
+    "project:qa": "node src/production/cli.mjs qa",
+    "build:programmatic": "node scripts/generate-programmatic-demo.mjs"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

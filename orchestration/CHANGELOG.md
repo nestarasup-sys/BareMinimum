@@ -63,3 +63,8 @@
 - Adicionados preflight (runtime, FFmpeg/libx264, ffprobe, Chrome opcional, orçamento/asset paths) e QA real com ffprobe, validação de sidecars/áudio, decode amostras, JSON e contact sheet <=500 KiB. Brief source é preservado e erros indicam beat/layer.
 - Três pedidos originais renderizados (vertical SaaS 10 s, educação paisagem 8 s, produto 3D WebGL 6 s); dois estilos de authoring, revisão sem sobrescrever e folhas leves inspecionadas. Descoberta da Skill em sessão separada não verificada; transições WebGL continuam explicitamente rejeitadas e B-027 fica para BM-007.
 - O workflow CI existente executará a suíte acima no commit de `main`; nenhuma dependência nova.
+
+## 2026-12-03 — BM-007 / intervenção do orquestrador
+- BM-006 aceita, CI 47235857343 confirmado no SHA entregue.
+- SDK sampleMotion: funções confiáveis → tracks v1 com tolerância e estatísticas, exemplo orbital e teste de integração. Três testes Node isolados passaram; demo isolada 180 frames/6 s, 23 layers, 650 keys. Sem nova dependência.
+- Arquitetura operacional consolidada, leitura mínima por ciclo, roadmap de qualidade criativa e CI base obrigatório. BM-007 READY, integração e novos gates no executor.

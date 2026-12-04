@@ -38,3 +38,9 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-025 | P0 | Fechado | Skill local, source brief preservado, compiler/CLI, três avaliações com render e revisão independente do arquivo original; descoberta em sessão nova não verificada por limitação do host. Relatório BM-006 |
 | B-026 | P1 | Fechado | Preflight verifica runtime/ferramentas/libx264/backend/orçamento/assets autorizados; QA valida mídia/sidecars e decodifica frames; ausência, asset inválido, timeout e mídia inválida cobertos em testes BM-006 |
 | B-027 | P1 | Aberto | Acompanhar transições WebGL: suporte requer composição CPU/WebGL isolada e determinística; hoje o preflight rejeita a combinação. Reavaliar em BM-007 |
+
+| B-028 | P0 | Parcial | sampleMotion e demo programática implementados/testados isoladamente; integração e autoria procedural ampliada BM-007 |
+| B-029 | P1 | Aberto | Avaliar qualidade artística separada da QA técnica; desafios reais, rubrica e revisão de quadros BM-007+ |
+| B-030 | P1 | Aberto | Preview real WebGL, transições comuns e cache limitado; medir antes de ampliar BM-007 |
+| B-031 | P2 | Aberto | Descoberta Skill em sessão nova; teste do titular ou agente separado, sem afirmar descoberta ainda |
+| B-032 | P1 | Aberto | Revisar publicação de sidecars sob rollback falho, preflight/QA e validação de tracks; preservar backups, não alegar transação crash-atomic |

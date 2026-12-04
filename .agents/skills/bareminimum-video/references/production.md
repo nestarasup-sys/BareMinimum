@@ -23,3 +23,6 @@ Compile output and QA report directory must be new directories; use a new revisi
 
 ## Creative checklist
 Story first: hook, progression, payoff. Establish palette, typographic scale, safe areas and rhythm; vary composition by shot. Prefer a deliberate motion vocabulary and restrained effects. Check actual rendered frames, not only SVG. Respect rights and privacy. If adapting a project, preserve original and only modify requested elements.
+
+## Autoria programática experimental
+Código JS confiável de projeto pode usar sampleMotion exportado pelo SDK para calcular curvas, órbitas e movimentos e gerar tracks v1, com tolerância por propriedade. Consulte examples/programmatic-orbit.mjs. Execute somente código de autoria explicitamente confiável; jamais carregar código, comandos, paths ou callbacks do brief/manifesto. Não há sandbox. Gere manifesto e valide/renderize como sempre. O exemplo isolado foi testado, integração pendente na BM-007. Avalie estética separadamente do status render-approved: hierarquia, legibilidade, contraste, continuidade, ritmo e adequação ao pedido. Prefira design original a aumentar quantidade de efeitos.

@@ -158,3 +158,15 @@ npm run project:qa -- out/nova-project/manifest.json out/nova-project/final.mp4 
 ```
 
 O compiler transforma brief JSON v1 em `sourceBrief.json`, manifesto, storyboard e relatório de validação em pasta nova (não sobrescreve existente). O agente interpreta linguagem natural e escolhe os props; não há LLM embutido. Formatos portrait/landscape/square 720p, 24/25/30/50/60 fps, 1–24 beats, até 30 s e 900 frames. Arredondamento cumulativo para frames, transições e SFX relativos à cena; caption cobre o beat inteiro e começa no início da transição de entrada. O schema em `.agents/skills/bareminimum-video/references/brief.schema.json` descreve o formato, mas o compiler/renderer são a validação autoritativa. Para captions parciais e tracks de áudio locais use manifesto direto e raiz local autorizada. `project:preflight` lista runtime, ferramentas, compatibilidade, orçamento e assets declarados sem executar briefs; `project:qa` exige uma renderização existente, valida ffprobe/sidecars e decodifica amostras em uma contact sheet, sem alegar inspeção visual automática. Fixture NOVA: 252 frames, 8,4 s. Três avaliações manuais e render real constam em `orchestration/reports/BM-006.md`; discovery de Skill em sessão nova permanece não verificado.
+
+## Autoria programática (BM-007 experimental)
+
+O SDK agora exporta `sampleMotion(durationInFrames, callback, {tolerances?,maxKeys?})`. Código confiável de projeto calcula x/y/scale/rotation/opacity em cada frame; a função retorna tracks lineares v1 e estatísticas de erro máximo, em vez de adicionar uma linguagem ao JSON. Não carrega JS pelo manifesto. Callback é chamado uma vez por frame e deve ser puro/determinístico; não é sandbox. Limite de 3600 frames e 64 keys por propriedade, com erro explícito se a tolerância não couber. A tolerância vale nos frames inteiros para cada propriedade antes de arredondamentos/transformações de rasterização; não garante distância de pixel, velocidade ou erro subframe. Limites agregados do compositor permanecem.
+
+```sh
+npm run build:programmatic -- out/programmatic-orbit.json
+node src/render/preview.mjs out/programmatic-orbit.json out/programmatic-orbit-preview.png
+node src/render/render.mjs out/programmatic-orbit.json out/programmatic-orbit.mp4
+```
+
+O exemplo original (examples/programmatic-orbit.mjs) gera órbitas e rastros matemáticos, 720×1280/30 fps/180 frames/6 s, 23 layers e 650 keys. Módulo e demo testados localmente de forma isolada; integração e nova suíte dependem do CI/Codex. Sem novas dependências. Ver [arquitetura atual](orchestration/ARCHITECTURE.md) e [direção do produto](orchestration/ROADMAP.md).

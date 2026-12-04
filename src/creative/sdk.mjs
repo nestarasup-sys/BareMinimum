@@ -20,3 +20,5 @@ export const layers = Object.freeze({
 });
 
 export const transitionIn = (type,durationInFrames)=>({type,durationInFrames});
+
+export {sampleMotion} from "./programmatic.mjs";
