@@ -63,3 +63,7 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-045 | P2 | Aberto | CI teve dois timeouts de apt-get FFmpeg antes de testes (retries verdes); investigar opção segura/portátil sem alterar lockfile desnecessariamente |
 
 B-041 atualizado: alvo de produção longa agora 5 min/9000 frames (inclui o antigo objetivo de 3 min). B-038/B-039 encerrados com BM-009, B-040 parcial (hardware timeout). Discovery B-031 permanece aberto; Prompt 03 criado, mas não substitui teste de Skill independente.
+
+| B-046 | P0 | Parcial | Planejamento e iterador de frames globais implementados; integração, montagem nativa, áudio/legendas e QA de 300 s BM-011 |
+| B-047 | P0 | Aberto | Retomada segura de segmentos, journal/hash de inputs e proteção de publicação; BM-011 |
+| B-048 | P1 | Aberto | Galeria local de demonstrações por missão, com arquivos reais e metadados reproduzíveis; opcional após estabilidade de produção longa, sem GUI comercial |

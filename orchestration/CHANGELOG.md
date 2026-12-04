@@ -111,3 +111,8 @@
 - Preservado build de diagrama original 6 s/37 layers/235 keys. SDK confiável ampliado com dataChart e simulação seedada qualitativa, além de trajetórias/routeFlow; integrações em produções pessoais 16:9 e 9:16 de 15 s.
 - Dois MP4s H.264/AAC com captions passaram QA; revisão nativa/360 px corrigiu colisão de rótulo na peça de rede. Duas execuções de render comparadas em nove quadros decodificados sem diferenças RGB observadas.
 - CI base encontrou divergência de RGB entre decodes H.264 em plataformas; smoke passou a aplicar limites RGB explícitos, mantendo SDK determinístico exato. CI do commit de implementação 64fec54 verde (47272550757); detalhes em `reports/BM-010.md`. Planejamento BM-011 em `plans/BM-011.md`; nenhuma implementação da missão seguinte.
+
+## 2026-12-04 — BM-011 / orquestrador
+- BM-010 aceita: CI 47273047706 success no HEAD final; 111 testes e 2 produções reportadas.
+- Implementados planFrameWindows e renderFrameWindow, extração do loop do pipeline curto e teste integrado. 4 testes isolados verdes, prova Sharp/FFmpeg isolada de 3 s/90 frames, 3 blocos com PNGs idênticos ao contínuo e concat stream-copy verificada. Sem nova dependência, sem novo comando longo ainda.
+- BM-011 READY: montagem/retoma/áudio/QA nativos de 300 s; benchmark v1 intacto. Galeria local futura registrada no backlog.

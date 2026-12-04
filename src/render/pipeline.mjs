@@ -12,7 +12,7 @@ import {validateRenderBudget, RENDER_DEFAULTS} from "./budget.mjs";
 import {validateVideoMetadata} from "./qa.mjs";
 import {publishRenderFiles} from "./publication.mjs";
 import {composeTransitionFrame} from "./transition-compositor.mjs";
-import {sceneForFrame} from "./scenes.mjs";
+import {renderFrameWindow} from "./frame-windows.mjs";
 
 export async function renderVideo(spec, outputLocation, options = {}) {
   let plan = prepareVideo(spec);
@@ -90,49 +90,27 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     controller.signal.addEventListener("abort", abortChild, {once: true});
 
     try {
-      let transitionState=null,previousFrameCache=null;
-      for (let start = 0; start < plan.durationInFrames;) {
+      const renderBase=async frame=>{
+        const png=frameRenderer
+          ? await frameRenderer(frame)
+          : await sharp(Buffer.from(renderFrameSvg(plan,frame,{transitions:false}))).png({compressionLevel:1,effort:1}).toBuffer();
+        peakRssBytes=Math.max(peakRssBytes,process.memoryUsage.rss());
+        return png;
+      };
+      const overlay=async (png,frame)=>{
+        const caption=captionSvg(captionAtFrame(plan.captions,frame),plan.width,plan.height);
+        return caption?await sharp(png).composite([{input:caption}]).png().toBuffer():png;
+      };
+      for await (const {png} of renderFrameWindow(plan,{concurrency:budgets.concurrency,signal:controller.signal,renderBase,compose:composeTransitionFrame,overlay})){
         throwIfAborted(controller.signal);
-        const incoming=sceneForFrame(plan,start);
-        if(incoming?.transitionIn&&start===incoming.startFrame){
-          if(previousFrameCache?.frame!==start-1)throw new Error(`Missing cached outgoing frame for transition ${incoming.id}`);
-          transitionState={sceneId:incoming.id,png:previousFrameCache.png};previousFrameCache=null;
+        if (processState.stdinError) throw processState.stdinError;
+        let accepted;
+        try { accepted = child.stdin.write(png); }
+        catch (error) { throw new Error(`FFmpeg input failed: ${error.message}`); }
+        if (!accepted) {
+          const drained = await Promise.race([processState.nextDrain(), processState.closed.then(() => false)]);
+          if (!drained) throw new Error("FFmpeg closed before all frame data was written");
         }
-        const boundary=plan.timeline.flatMap(scene=>scene.transitionIn?[scene.startFrame,scene.startFrame+scene.transitionIn.durationInFrames]:[]).filter(frame=>frame>start).sort((a,b)=>a-b)[0];
-        const inTransition=Boolean(incoming?.transitionIn&&start<incoming.startFrame+incoming.transitionIn.durationInFrames);
-        const batchLimit=inTransition?1:budgets.concurrency;
-        const end = Math.min(plan.durationInFrames, start + batchLimit, boundary??plan.durationInFrames);
-        const batch = await Promise.all(Array.from({length: end - start}, async (_, offset) => {
-          const frame = start + offset;
-          let png = frameRenderer
-            ? await frameRenderer(frame)
-            : await sharp(Buffer.from(renderFrameSvg(plan, frame,{transitions:false}))).png({compressionLevel: 1, effort: 1}).toBuffer();
-          peakRssBytes = Math.max(peakRssBytes, process.memoryUsage.rss());
-          const scene=sceneForFrame(plan,frame);
-          if(scene?.transitionIn&&frame<scene.startFrame+scene.transitionIn.durationInFrames){
-            if(transitionState?.sceneId!==scene.id)throw new Error(`Missing frozen frame for transition ${scene.id}`);
-            png=await composeTransitionFrame(transitionState.png,png,{type:scene.transitionIn.type,progress:(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames,width:plan.width,height:plan.height});
-          }
-          const basePng=png;
-          const caption = captionAtFrame(plan.captions, frame);
-          const overlay = captionSvg(caption, plan.width, plan.height);
-          return {frame,basePng,png: overlay ? await sharp(png).composite([{input:overlay}]).png().toBuffer() : png};
-        }));
-        const upcoming=plan.timeline.find(scene=>scene.startFrame===end);
-        if(upcoming?.transitionIn)previousFrameCache={frame:end-1,png:batch.at(-1).basePng};
-        for (const {png} of batch) {
-          throwIfAborted(controller.signal);
-          if (processState.stdinError) throw processState.stdinError;
-          let accepted;
-          try { accepted = child.stdin.write(png); }
-          catch (error) { throw new Error(`FFmpeg input failed: ${error.message}`); }
-          if (!accepted) {
-            const drained = await Promise.race([processState.nextDrain(), processState.closed.then(() => false)]);
-            if (!drained) throw new Error("FFmpeg closed before all frame data was written");
-          }
-        }
-        if(transitionState&&end>=plan.timeline.find(scene=>scene.id===transitionState.sceneId).startFrame+plan.timeline.find(scene=>scene.id===transitionState.sceneId).transitionIn.durationInFrames)transitionState=null;
-        start=end;
       }
       throwIfAborted(controller.signal);
       child.stdin.end();

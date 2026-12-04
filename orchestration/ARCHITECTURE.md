@@ -1,4 +1,4 @@
-# Arquitetura atual — BM-010 (referência operacional)
+# Arquitetura atual — BM-011 (referência operacional)
 Histórico: Git, DECISIONS.md, CHANGELOG.md e relatórios das missões. Este arquivo descreve o estado atual, não repete cronologia.
 
 ## Fluxo
@@ -26,7 +26,7 @@ Composition: 9 primitives, 96 layers agregadas, 2048 keyframes, 64 por track, 30
 Manter dois caminhos: manifesto declarativo para dados não confiáveis e autoria JS/TS confiável, executada explicitamente pelo operador em ambiente isolado. SDK gera dados, nunca carrega callback do manifesto. O código confiável tem privilégios do runtime, não é sandbox. Testar determinismo, segurança, orçamento, compatibilidade e vídeo real. Sem rede automática, licença comercial presumida ou serviço pago. Manter pipeline e validação compartilhados. Priorizar qualidade visual por desafios reais, não expandir JSON por conveniência. Não duplicar renderizadores nem adotar GUI sem necessidade.
 
 ## Próximos passos
-BM-009 DONE. Extensão declarativa limitada com geometria/material/parenting e look por cena; CPU rejeita explicitamente recursos exclusivos WebGL. Prévia WebGL partilha o compositor raster e escala opcional. SwiftShader continua padrão portátil; hardware AMD não inicializou dentro de 120 s neste host. Consulte reports/BM-009.md. BM-010 desenvolve simulações/diagramas; BM-011 passa a validar vídeo pessoal de 5 minutos (9000 frames a 30 fps) com montagem global e QA, sem elevar hard limits para contornar orçamento.
+BM-009 DONE. Extensão declarativa limitada com geometria/material/parenting e look por cena; CPU rejeita explicitamente recursos exclusivos WebGL. Prévia WebGL partilha o compositor raster e escala opcional. SwiftShader continua padrão portátil; hardware AMD não inicializou dentro de 120 s neste host. Consulte reports/BM-009.md. BM-010 DONE (diagramas/dados/simulação). BM-011 passa a validar vídeo pessoal de 5 minutos (9000 frames a 30 fps) com montagem global e QA, sem elevar hard limits para contornar orçamento.
 
 ## Tipografia e imagem BM-008
 Campo opcional typography em layer text: estilo fechado, wrap de palavras, linhas explícitas, width/height/lines limitados. A API síncrona `layoutTypography` mantém estimativa para autoria; o renderer prepara métricas Pango reais e PNG do texto antes de frames, via Sharp/Pango e cache de layout limitado. `fontFamily` é nome seguro de família local; `fontId` referencia somente TTF/OTF em `assetRoot/fonts/<id>`, com contenção realpath, assinatura e limites. Sem URL, CSS, instalação ou download. Fontes não são versionadas.
@@ -38,3 +38,6 @@ Image layers aceitam PNG/JPEG/WebP estático, recorte contain/cover/foco, transf
 
 ## Diagramas, dados e simulação (BM-010)
 `src/creative/diagram.mjs` oferece `createMotionPath` (distância e tangente em pixels), `routeFlow` (pacotes finitos) e `dataChart` (valores limitados mapeados a layers/tracks v1). `src/creative/simulation.mjs` oferece campo orbital qualitativo seedado, amostrado por frame absoluto e limitado a 1.536 keyframes. Tudo é SDK confiável que gera dados v1, usa o orçamento/renderer atual e não executa JSON. Produções em `examples/bm010-water-network.json` e `examples/bm010-scientific-field.json`; baseline original 6 s, 37 layers/235 keys, continua em `examples/diagram-flow-baseline.mjs` e `build:diagram`. Ver relatório BM-010. Benchmark congelado usa somente recursos publicados, sem alteração do motor durante produção.
+
+## Janelas de frames globais (BM-011, base experimental)
+frame-windows.mjs planeja janelas <=900 frames/30 s, total <=300 s e <=600 janelas; não mutila manifestos/cenas nem rebaseia tracks. renderFrameWindow é async generator de frames globais para adaptadores confiáveis: mantém lote até 4, janela de transição serial, cache do último frame base sem captions, seed de transição por render do frame global anterior à cena se começa no meio, overlay uma vez e entrega ordenada. allSettled drena trabalho iniciado em falha antes do cleanup. Pipeline curto usa iterador, ainda com orçamento curto original, backpressure e publicação. Planejamento não é validação global. Segmentação/encode/concat nativos, journal, mix global de 300 s, preflight/QA longa e CLI continuam gates da BM-011. A02 deve evitar duplicação de compositor e preservar WeakMap de recursos. Ver plans/BM-011.md e reports/BM-011-orchestrator.md.
