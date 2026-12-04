@@ -1,10 +1,10 @@
 # Histórico de alterações
 
-## 2026-12-04 — BM-012 revisão local do candidato
+## 2026-12-04 — BM-012 DONE técnico delegado; fechamento em validação
 - Legendas versionadas clean/legacy/sidecar com overlay compacto, métricas Sharp/Pango, wrap Unicode e integração no preview/curto/longo/CPU/WebGL; briefs novos escolhem clean, manifestos antigos preservam legacy.
 - SDK e brief recebem style bible semântica/zonas; preflight agrega lints estruturais heuristicamente datados com override intencional. Produções e fontes de teste permanecem em `out/`, fora do Git.
 - Duas peças originais reais (10s) e seis variantes caption (12s, landscape/portrait) revisadas; colisão brand/subtitle corrigida após preflight. PREMIUM after mantém o hash do baseline por não exercitar as novas opções. Relatório completo em `reports/BM-012.md`.
-- Gates locais concluídos: 134/134 testes, smokes da CI e QA de mídia; não significa aprovação estética do titular. Push/candidato e CI real do novo SHA ainda pendentes.
+- Candidato `99ffeae317b0a6dd4b68a8cad5119d0c46b061ca`, CI GitHub `47322064701` success; gates locais concluídos: 135/135 testes, smokes da CI e QA de mídia. BM-012 DONE técnico delegado, BM-013 READY. CI do commit docs-only atual ainda precisa passar antes de iniciar a missão seguinte; aprovação estética do titular não foi declarada.
 
 ## 2026-12-04 — BM-011 encerramento técnico delegado
 - Candidato `d7db0a595814652ccf0b50783d8312bd7da85bdf`, CI GitHub `47298861552` success; fechamento docs-only `633044c2ea934f776c18bbc31bd19e2e2ebfa2b3`, CI `47299163956` success. BM-011 DONE e BM-012 IN_PROGRESS por autorização contínua.

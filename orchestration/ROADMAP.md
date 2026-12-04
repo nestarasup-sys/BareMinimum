@@ -1,11 +1,11 @@
 # Roadmap — evolução profissional pessoal até BM-020
-BM-000–011 DONE (BM-011 candidato e fechamento docs-only com CI verde). BM-012 REVIEW local (A01–A10 e G01–G02 concluídos; candidato/CI remotos pendentes). BM-013–020 PLANNED. Titular autorizou sequência contínua 04/12/2026, gates obrigatórios, avanço delegado ao Codex. Ordem fixa por dependência neste lote, não criar BM-021. Atualizar status após gates conforme CONTINUOUS; não modificar escopo para simular conclusão.
+BM-000–012 DONE técnico delegado (BM-012 candidato `99ffeae317b0a6dd4b68a8cad5119d0c46b061ca`, CI `47322064701` success). BM-013 READY documental; aguarda CI do commit docs-only de fechamento antes de qualquer implementação. BM-014–020 PLANNED. Titular autorizou sequência contínua 04/12/2026, gates obrigatórios, avanço delegado ao Codex. Ordem fixa por dependência neste lote, não criar BM-021. Atualizar status após gates conforme CONTINUOUS; não modificar escopo para simular conclusão.
 
 | Missão | Estado | Foco | Gate principal |
 |---|---|---|---|
 | [BM-011](missions/BM-011.md) | DONE | Produção longa nativa | 300s/9000f, janelas, áudio/captions global, retoma/QA, CI candidato verde |
-| [BM-012](missions/BM-012.md) | REVIEW | Qualidade visual, direção artística, legendas editoriais | Gates locais A01–A10/G01–G02; CI de candidato pendente |
-| [BM-013](missions/BM-013.md) | PLANNED | Desempenho, GPU, cache, preview | Profiling e ganho medido, hardware probe, revisão incremental |
+| [BM-012](missions/BM-012.md) | DONE | Qualidade visual, direção artística, legendas editoriais | Candidate `99ffeae`, CI `47322064701`; CI de fechamento pendente |
+| [BM-013](missions/BM-013.md) | READY | Desempenho, GPU, cache, preview | Aguardar CI de fechamento BM-012 antes da implementação |
 | [BM-014](missions/BM-014.md) | PLANNED | Composição 2D/3D, imagem, tipografia cinética | PNG fixo + 3D + texto no mesmo frame, alpha e transições reais |
 | [BM-015](missions/BM-015.md) | PLANNED | 3D estilizado premium/low-poly | bevel, PBR/env/luzes/sombras, motion de objeto, câmeras distintas |
 | [BM-016](missions/BM-016.md) | PLANNED | Motion design, SDK e motores externos | bake-off, autoria livre, efeitos/transições, recipes e produções |
