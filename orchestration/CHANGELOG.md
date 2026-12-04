@@ -116,3 +116,9 @@
 - BM-010 aceita: CI 47273047706 success no HEAD final; 111 testes e 2 produções reportadas.
 - Implementados planFrameWindows e renderFrameWindow, extração do loop do pipeline curto e teste integrado. 4 testes isolados verdes, prova Sharp/FFmpeg isolada de 3 s/90 frames, 3 blocos com PNGs idênticos ao contínuo e concat stream-copy verificada. Sem nova dependência, sem novo comando longo ainda.
 - BM-011 READY: montagem/retoma/áudio/QA nativos de 300 s; benchmark v1 intacto. Galeria local futura registrada no backlog.
+
+
+## 2026-12-04 — Planejamento profissional contínuo BM-011–020 / orquestrador
+- Titular autorizou lote contínuo, Studio e pesquisa/instalação local gratuita/legal; Codex recebe fechamento técnico delegado e avanço sequencial conforme CONTINUOUS. Sem limite de tarefas, sem pausa obrigatória entre missões; main única e CI por SHA. Após BM-020 parar.
+- Feedback visual: wordmark limpo preferido, caixa de caption/borda ciano rejeitada, 3D básico e órbitas repetitivas. Novo VISUAL-QUALITY, RESEARCH e benchmark Premium-20-v1 congelado. Água v1 preservado.
+- BM-012–020 PLANNED com checklists, dependências, gates e produções reais; BM-011 READY preservada e adaptada ao lote. CI anterior 47274267585 cancelada, exigir CI novo e baseline. Apenas docs/Skill/prompt; sem código/deps alterados e nenhuma missão futura implementada nesta preparação. Planejamento profissional em branch separada intacto.

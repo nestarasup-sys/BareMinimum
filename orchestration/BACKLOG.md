@@ -67,3 +67,11 @@ B-041 atualizado: alvo de produção longa agora 5 min/9000 frames (inclui o ant
 | B-046 | P0 | Parcial | Planejamento e iterador de frames globais implementados; integração, montagem nativa, áudio/legendas e QA de 300 s BM-011 |
 | B-047 | P0 | Aberto | Retomada segura de segmentos, journal/hash de inputs e proteção de publicação; BM-011 |
 | B-048 | P1 | Aberto | Galeria local de demonstrações por missão, com arquivos reais e metadados reproduzíveis; opcional após estabilidade de produção longa, sem GUI comercial |
+
+
+| B-049 | P0 | Planejado BM-012 | Captions clean sem caixa/borda obrigatória, tipografia medida e sidecar-only; evitar duplicar headlines; visual QA |
+| B-050 | P0 | Planejado BM-013 | Perfil separado, GPU/AMF real, preview seletiva e cache por dependência |
+| B-051 | P0 | Planejado BM-014/015 | PNG fixo + 3D + texto simultâneos, alpha, lookdev low-poly premium, motion de objetos |
+| B-052 | P1 | Planejado BM-016/017 | Pesquisa/adapters motion, recipes, media temporal, assets, voz e mix stereo |
+| B-053 | P0 | Planejado BM-018/019 | Studio local real, projetos/galeria/jobs, storyboard/inspector/timeline e agente/handoff |
+| B-054 | P0 | Planejado BM-020 | Validação integral, comparativos congelados água/Premium-20, Studio E2E |

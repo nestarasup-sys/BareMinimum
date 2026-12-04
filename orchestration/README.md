@@ -1,12 +1,16 @@
 # Centro de orquestração
 
-Leitura mínima por ciclo: AGENTS.md, este índice, STATUS.md, RULES.md, missions/CURRENT.md e missão ativa. Consulte ARCHITECTURE.md apenas para módulos envolvidos; DECISIONS.md, BACKLOG.md e relatórios anteriores apenas quando pertinentes. PROJECT.md define objetivo, ROADMAP.md direção, CHANGELOG.md histórico; não são leitura obrigatória integral. O Prompt 02 permanece estável. Para produção de vídeo (não manutenção), usar Skill e referências relevantes, sem ler missões históricas.
+**Modo vigente: execução contínua delegada BM-011 → BM-020.** Autorização do titular 04/12/2026. Uma missão ativa, main única, sem alterações simultâneas. Leia [CONTINUOUS.md](CONTINUOUS.md) antes de executar. Este fluxo substitui pausa obrigatória entre missões até BM-020; fora do lote, orquestrador volta a aprovar avanço. Não confundir DONE técnico com preferência estética do titular.
 
-Estados: READY → IN_PROGRESS → REVIEW → DONE (orquestrador aprova); BLOCKED retorna a IN_PROGRESS só após resolver causa. Uma missão ativa, main única, ciclos serializados, fetch/fast-forward e SHA esperado. Codex publica somente após checks obrigatórios locais; orquestrador registra claramente testes integrados que não conseguiu executar e verifica CI, sem afirmar validação inexistente. Se HEAD recém-publicado pelo orquestrador ainda não tiver CI verde, conferir a CI primeiro e corrigir regressões antes de ampliar escopo. Preservar histórico no Git. Um relatório objetivo por executor, evidências reproduzíveis e limitações, sem repetir conteúdo em vários documentos. Atualizar somente registros afetados; checklist, STATUS e CHANGELOG são obrigatórios. Sem alterações simultâneas.
+## Leitura mínima por missão
+AGENTS.md, este índice, STATUS.md, RULES.md, CONTINUOUS.md, [VISUAL-QUALITY.md](VISUAL-QUALITY.md), missions/CURRENT.md e missão ativa. ROADMAP contém fila e gates; PROJECT visão pessoal; consulte ARCHITECTURE e relatórios anteriores conforme módulos. [RESEARCH.md](RESEARCH.md) contém fontes iniciais e critérios de adoção; aprofundar quando pertinente. DECISIONS/BACKLOG/CHANGELOG são histórico, não leitura integral necessária.
+Estados PLANNED (futura) → READY → IN_PROGRESS → REVIEW (candidato local validado) → DONE (CI e fechamento delegado). BLOCKED local retorna apenas após causa resolvida. Checkpoint persistente out/orchestration/<ID>/checkpoint.md, SHA e evidências por tarefa; nunca sobrescrever trabalho local. Gates CI do base, candidato e encerramento; não usar run de SHA diferente. Codex atualiza CURRENT para próxima ID da fila somente depois de concluir predecessor, sem inventar missão. Última BM-020 DONE para; sem BM-021.
+Qualidade visual não equivale a QA técnica; style frames e crítica de imagens reais obrigatórios em desafios, revisão concreta e tempos separados. Não limitar número de tarefas. Studio local incluído nas missões 018–020, sem editor comercial obrigatório.
 
-## Continuidade entre conversas
-- [Prompt 01](prompts/01-integration.md): integração inicial Codex, uma vez.
-- [Prompt 02](prompts/02-execution.md): executor Codex, reutilizar a cada ciclo.
-- [Prompt 03](prompts/03-orchestrator.md): nova sessão ChatGPT assume revisão, desenvolvimento ativo e próximas missões; não depende de memória de conversa. Se executor estiver trabalhando, não escrever.
-- [Benchmark audiovisual fixo v1](../Prompt%20para%20testar%20capacidade%20do%20app/PROMPT.md): produção de 5 minutos, motor congelado; **não** é missão de desenvolvimento. Instruções e rubrica na mesma pasta.
-Codex pode atualizar apenas campo Status do CURRENT para a mesma missão; não trocar ID/arquivo. Orquestrador deve confrontar checklist, relatório e CI, reconciliar divergências de status e trocar ponteiro só após aprovação.
+## Continuidade
+- [Prompt 01](prompts/01-integration.md): integração inicial uma vez.
+- [Prompt 02](prompts/02-execution.md): executar ou retomar lote contínuo, uma instrução para todas as missões autorizadas.
+- [Prompt 03](prompts/03-orchestrator.md): ChatGPT revisa, desenvolve e dirige após lote/pausa ou bloqueio; não escreve durante execução.
+- [Roadmap](ROADMAP.md) e [missão ativa](missions/CURRENT.md).
+- [Benchmark água v1](../Prompt%20para%20testar%20capacidade%20do%20app/PROMPT.md) e [Premium-20-v1](benchmarks/PREMIUM-20-V1.md): produção com motor congelado, não manutenção. Sem modificações tracked, bypass ou commit de produção.
+- [Planejamento profissional separado](https://github.com/nestarasup-sys/BareMinimum/tree/planning/professional-architecture/planejamento-profissional): estudo para consultar, não merge/rewrite autorizado.

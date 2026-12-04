@@ -1,18 +1,20 @@
-# Roadmap — ferramenta audiovisual pessoal
-BM-000 a BM-010: fundação inicial e recursos tipográficos/visuais DONE. Três níveis cumulativos: Skill pessoal (workflow validado, discovery independente pendente), Framework audiovisual pessoal (foco atual), Studio local opcional para uso pessoal. Não há metas comerciais; ver PROJECT.md.
+# Roadmap — evolução profissional pessoal até BM-020
+BM-000–010 DONE. BM-011 READY (ponteiro CURRENT). BM-012–020 PLANNED. Titular autorizou sequência contínua 04/12/2026, gates obrigatórios, avanço delegado ao Codex. Ordem fixa por dependência neste lote, não criar BM-021. Atualizar status após gates conforme CONTINUOUS; não modificar escopo para simular conclusão.
 
-| Ciclo | Prioridade | Gate |
-|---|---|---|
-| BM-008 (DONE) | Tipografia avançada, fontes autorizadas, imagens locais | dois desafios criativos, métricas e render/inspeção |
-| BM-009 (DONE) | 3D cinematográfico, materiais, câmera, luzes, pós e GPU opcional | produto de alta qualidade e benchmark real |
-| BM-010 (DONE) | Simulações, visualização de dados/diagramas e mídia | desafios criativos reais |
-| BM-011 | Produção pessoal longa: segmentação, montagem, narração, cache/exportação e revisão | vídeo de 5 min (9000 frames a 30 fps), segmentação/montagem nativa, continuidade global, tempo e reprodutibilidade |
-| Futuro opcional | Studio local para visualizar, revisar e gerenciar produções pessoais | utilidade demonstrada; sem editor tradicional obrigatório |
+| Missão | Estado | Foco | Gate principal |
+|---|---|---|---|
+| BM-011 | READY | Produção longa nativa | 300s/9000f, janelas, áudio/captions global, retoma/QA, CI |
+| [BM-012](missions/BM-012.md) | PLANNED | Qualidade visual, direção artística, legendas editoriais | Premium-20 baseline/after, caption clean/legacy/sidecar e style frames |
+| [BM-013](missions/BM-013.md) | PLANNED | Desempenho, GPU, cache, preview | Profiling e ganho medido, hardware probe, revisão incremental |
+| [BM-014](missions/BM-014.md) | PLANNED | Composição 2D/3D, imagem, tipografia cinética | PNG fixo + 3D + texto no mesmo frame, alpha e transições reais |
+| [BM-015](missions/BM-015.md) | PLANNED | 3D estilizado premium/low-poly | bevel, PBR/env/luzes/sombras, motion de objeto, câmeras distintas |
+| [BM-016](missions/BM-016.md) | PLANNED | Motion design, SDK e motores externos | bake-off, autoria livre, efeitos/transições, recipes e produções |
+| [BM-017](missions/BM-017.md) | PLANNED | Mídia, assets, narração, som e acabamento | vídeo layer, catálogo, fala autorizada, mix estéreo, color/export |
+| [BM-018](missions/BM-018.md) | PLANNED | Studio local I | projetos/revisions, galeria, player, jobs e export real |
+| [BM-019](missions/BM-019.md) | PLANNED | Studio local II e agentes | storyboard, timeline, inspector, revisão seletiva, tools/handoff |
+| [BM-020](missions/BM-020.md) | PLANNED | Consolidação e validação | benchmarks congelados, produções variadas, Studio E2E, QA/CI e guia |
 
-Ordem adaptativa; 60% criatividade, 20% desempenho, 15% estabilidade, 5% docs como orientação, não métrica. Não ampliar JSON indiscriminadamente, usar SDK confiável e manifesto inerte. Sem SaaS, vendas, billing, marketing ou infraestrutura de clientes. Direitos e licença do próprio repo continuam pendentes conforme decisões do titular. Repositório público; não versionar mídia pessoal.
-
-
-Benchmark de produção pessoal v1: [ciclo urbano da água](../Prompt%20para%20testar%20capacidade%20do%20app/README.md), 300 s, prompt congelado, agente de produção sem alterar motor. Rodar em novas sessões quando o titular desejar e comparar resultados honestos; não exigir COMPLETE na BM-010 enquanto montagem longa não estiver validada. Prompt 03 permite continuar a manutenção em novo chat sem memória anterior.
-
-
-Depois de BM-011, avaliar resultados reais do benchmark congelado antes de definir próximos ciclos: qualidade de voz, variedade de composição, mídia temporal, efeitos, desempenho e facilidade de autoria conforme evidência. Galeria local de demonstrações é oportunidade opcional; Studio pessoal só quando útil.
+## Prioridades
+Qualidade visual 50%, desempenho 25%, liberdade criativa 15%, estabilidade 5%, docs 5% como orientação de foco, não pesos de aceitação nem permissão para enfraquecer segurança/estabilidade. Qualidade técnica e gates são obrigatórios. Não limitar tarefas por missão; subtarefas necessárias, evidência e checkpoints.
+Preservar o que funciona, integrar solução externa madura quando melhor em prova, não reconstruir por impulso. Three.js/2D atual podem alcançar low-poly/premium; investigar ferramentas candidatas conforme RESEARCH. Studio local integrado, no SaaS.
+Benchmarks independentes e congelados: [água v1](../Prompt%20para%20testar%20capacidade%20do%20app/README.md), 300s; [Premium-20-v1](benchmarks/PREMIUM-20-V1.md), 20s, tipografia/3D e fixture captions. Agente produtor não altera engine. Resultado honesto, comparação técnica e estética separadas. Após BM-020, parar e apresentar ao titular/revisor; não prometer execução de todas numa noite.
