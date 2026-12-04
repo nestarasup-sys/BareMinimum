@@ -45,3 +45,7 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-031 | P2 | Aberto | Descoberta Skill em sessão nova; teste do titular ou agente separado, sem afirmar descoberta ainda |
 | B-032 | P1 | Fechado | Restauração de sidecar falha injetada: AggregateError lista e preserva o backup; pipeline evita apagar backup preservado, sem alegar transação crash-atomic; regressão BM-007 |
 | B-033 | P2 | Aberto | Ajustar tamanho/hierarquia dos rótulos de apoio no fechamento tipográfico para leitura em telas pequenas; contato BM-007, sem falha de clipping |
+
+| B-034 | P0 | Parcial | Tipografia estilizada, layout estimado e demo isolada; métrica real, fontes autorizadas e integração BM-008 |
+| B-035 | P0 | Aberto | Imagens locais autorizadas e composição segura (sem URL/SVG arbitrário), BM-008 |
+| B-036 | P1 | Aberto | Rótulos pequenos, tipografia Unicode/medição, estilos e direção artística; validar em telas reduzidas |

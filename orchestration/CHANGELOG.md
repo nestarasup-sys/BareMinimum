@@ -74,3 +74,7 @@
 - BM-006 aceita, CI 47235857343 confirmado no SHA entregue.
 - SDK sampleMotion: funções confiáveis → tracks v1 com tolerância e estatísticas, exemplo orbital e teste de integração. Três testes Node isolados passaram; demo isolada 180 frames/6 s, 23 layers, 650 keys. Sem nova dependência.
 - Arquitetura operacional consolidada, leitura mínima por ciclo, roadmap de qualidade criativa e CI base obrigatório. BM-007 READY, integração e novos gates no executor.
+
+## 2026-12-03 — BM-008 / intervenção do orquestrador
+- BM-007 aceita após CI 47242217327 success. Visão pessoal e três níveis formalizados.
+- Tipografia estilizada opcional, layout estimado, multiline, alinhamento, famílias genéricas, peso/tracking/lineHeight, teste e fixture editorial. 3 testes Node isolados verdes; render isolado 180 frames/6 s, 2 estilos, revisão visual de texto de apoio. Integração pendente.

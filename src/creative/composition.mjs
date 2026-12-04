@@ -1,5 +1,6 @@
 // Deterministic, closed SVG composition primitives. Manifest values never become markup.
 import {escapeXml, fitTextSize, validateSafeText} from "../render/text.mjs";
+import {validateTypography,renderTypography} from "./typography.mjs";
 
 const LIMITS = Object.freeze({x:[-1,2],y:[-1,2],scale:[0,4],rotation:[-1440,1440],opacity:[0,1]});
 const EASINGS = Object.freeze(["linear","ease-in","ease-out","ease-in-out","hold","sine-in-out","back-out","cubic-bezier"]);
@@ -55,7 +56,7 @@ function validateLayerFields(layer,duration,depth,state){
     if(!Array.isArray(layer.layers)||layer.layers.length<1||layer.layers.length>MAX_LAYERS)throw new RangeError("Group requires 1-96 layers");
     layer.layers.forEach(child=>validateLayer(child,duration,depth+1,state));
   } else {
-    object(layer,[...common,...BASE_TYPES[layer.type]],["id","type",...BASE_TYPES[layer.type]],"layer");
+    object(layer,[...common,...BASE_TYPES[layer.type],...(layer.type==="text"?["typography"]:[])],["id","type",...BASE_TYPES[layer.type]],"layer");
     const type=layer.type;
     if(type!=="particles"&& !Object.hasOwn(layer,"fill")&&!Object.hasOwn(layer,"gradient"))throw new TypeError("Shape requires fill or gradient");
     if(type==="rect"){range(layer.width,.001,2,"width");range(layer.height,.001,2,"height");range(layer.radius,0,.5,"radius")}
@@ -63,7 +64,8 @@ function validateLayerFields(layer,duration,depth,state){
     if(type==="ellipse"){range(layer.radiusX,.001,1,"radiusX");range(layer.radiusY,.001,1,"radiusY")}
     if(type==="line"){range(layer.length,.001,2,"length");range(layer.strokeWidth,.001,.1,"strokeWidth")}
     if(type==="text"){
-      validateSafeText(layer.text,"composition text",100);
+      validateSafeText(layer.text,"composition text",Object.hasOwn(layer,"typography")?240:100);
+      if(Object.hasOwn(layer,"typography"))validateTypography(layer.text,layer.typography);
       if(!layer.text.trim())throw new TypeError("Composition text cannot be blank");range(layer.size,.01,.25,"size");
     }
     if(type==="polygon"){
@@ -116,6 +118,7 @@ function shapeMarkup(layer,width,height,frame,defs,prefix,duration){
   else if(layer.type==="ellipse")mark=`<ellipse rx="${n(layer.radiusX*size)}" ry="${n(layer.radiusY*size)}" fill="${fill}"/>`;
   else if(layer.type==="line")mark=`<line x1="${n(-layer.length*size/2)}" x2="${n(layer.length*size/2)}" stroke="${fill}" stroke-width="${n(layer.strokeWidth*size)}" stroke-linecap="round"/>`;
   else if(layer.type==="polygon")mark=`<polygon points="${layer.points.map(([x,y])=>`${n(x*size)} ${n(y*size)}`).join(" ")}" fill="${fill}"/>`;
+  else if(layer.type==="text"&&Object.hasOwn(layer,"typography"))mark=renderTypography(layer,width,height,fill);
   else if(layer.type==="text"){const font=fitTextSize(layer.text,Math.min(width*.86,layer.size*size*10),layer.size*size);mark=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="700" font-size="${n(font)}" fill="${fill}">${escapeXml(layer.text)}</text>`}
   else if(layer.type==="particles"){
     const p=duration<=1?0:frame/(duration-1), colorValue=layer.fill??"#ffffff";

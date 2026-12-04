@@ -57,7 +57,9 @@
     "build:programmatic-brand": "node scripts/generate-programmatic-challenges.mjs wordmark",
     "build:programmatic-product": "node scripts/generate-programmatic-challenges.mjs product",
     "smoke:programmatic": "node scripts/smoke-programmatic.mjs",
-    "smoke:transitions-webgl": "node src/render/smoke-webgl.mjs examples/transitions-webgl-smoke.json"
+    "smoke:transitions-webgl": "node src/render/smoke-webgl.mjs examples/transitions-webgl-smoke.json",
+    "preview:type": "node src/render/preview.mjs examples/typography-editorial.json out/type-preview.png",
+    "render:type": "node src/render/render.mjs examples/typography-editorial.json out/type.mp4"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

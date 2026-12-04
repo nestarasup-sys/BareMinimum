@@ -1,0 +1,606 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "editorial",
+      "kind": "composition",
+      "durationInFrames": 90,
+      "props": {
+        "background": "#ece7dc",
+        "layers": [
+          {
+            "id": "frame",
+            "type": "rect",
+            "fill": "#ece7dc",
+            "width": 0.8277777777777777,
+            "height": 0.884375,
+            "radius": 0,
+            "stroke": {
+              "color": "#555b55",
+              "width": 0.001
+            },
+            "transform": {
+              "opacity": 0.35
+            }
+          },
+          {
+            "id": "rule-0",
+            "type": "line",
+            "length": 0.7333333333333333,
+            "strokeWidth": 0.001,
+            "fill": "#555b55",
+            "transform": {
+              "y": 0.1953125,
+              "opacity": 0.55
+            }
+          },
+          {
+            "id": "rule-1",
+            "type": "line",
+            "length": 0.7333333333333333,
+            "strokeWidth": 0.001,
+            "fill": "#555b55",
+            "transform": {
+              "y": 0.7578125,
+              "opacity": 0.55
+            }
+          },
+          {
+            "id": "eyebrow",
+            "type": "text",
+            "text": "BAREMINIMUM / 008",
+            "size": 0.029,
+            "typography": {
+              "family": "mono",
+              "weight": 500,
+              "align": "left",
+              "tracking": 0.08,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#555b55",
+            "transform": {
+              "x": 0.5,
+              "y": 0.15
+            }
+          },
+          {
+            "id": "section",
+            "type": "text",
+            "text": "01 / EDITORIAL",
+            "size": 0.03,
+            "typography": {
+              "family": "mono",
+              "weight": 500,
+              "align": "left",
+              "tracking": 0.07,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#a84928",
+            "transform": {
+              "x": 0.5,
+              "y": 0.25
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.269,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 0.25
+                }
+              ]
+            }
+          },
+          {
+            "id": "headline",
+            "type": "text",
+            "text": "Forma.\nRitmo.",
+            "size": 0.23,
+            "typography": {
+              "family": "serif",
+              "weight": 400,
+              "align": "left",
+              "tracking": -0.015,
+              "maxWidth": 0.72,
+              "maxHeight": 0.42,
+              "maxLines": 2,
+              "lineHeight": 1.16
+            },
+            "fill": "#252928",
+            "transform": {
+              "x": 0.5,
+              "y": 0.46
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.47900000000000004,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 0.46
+                }
+              ]
+            }
+          },
+          {
+            "id": "description",
+            "type": "text",
+            "text": "Tipografia com intenção, espaço e personalidade.",
+            "size": 0.055,
+            "typography": {
+              "family": "sans",
+              "weight": 400,
+              "align": "left",
+              "tracking": 0,
+              "maxWidth": 0.72,
+              "maxHeight": 0.14,
+              "maxLines": 3,
+              "lineHeight": 1.16
+            },
+            "fill": "#555b55",
+            "transform": {
+              "x": 0.5,
+              "y": 0.68
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 15,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.6990000000000001
+                },
+                {
+                  "frame": 15,
+                  "value": 0.6990000000000001,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 0.68
+                }
+              ]
+            }
+          },
+          {
+            "id": "footer",
+            "type": "text",
+            "text": "TYPE / SPACE / MOTION",
+            "size": 0.028,
+            "typography": {
+              "family": "mono",
+              "weight": 600,
+              "align": "left",
+              "tracking": 0.065,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#a84928",
+            "transform": {
+              "x": 0.5,
+              "y": 0.84
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 15,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.859
+                },
+                {
+                  "frame": 15,
+                  "value": 0.859,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 0.84
+                }
+              ]
+            }
+          },
+          {
+            "id": "progress",
+            "type": "rect",
+            "fill": "#a84928",
+            "width": 0.7333333333333333,
+            "height": 0.00390625,
+            "radius": 0,
+            "transform": {
+              "y": 0.869140625
+            },
+            "tracks": {
+              "scale": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 70,
+                  "value": 1
+                }
+              ],
+              "x": [
+                {
+                  "frame": 0,
+                  "value": 0.13333333333333333,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 70,
+                  "value": 0.5
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "system",
+      "kind": "composition",
+      "durationInFrames": 90,
+      "props": {
+        "background": "#151b29",
+        "layers": [
+          {
+            "id": "frame",
+            "type": "rect",
+            "fill": "#151b29",
+            "width": 0.8277777777777777,
+            "height": 0.884375,
+            "radius": 0,
+            "stroke": {
+              "color": "#abb8cd",
+              "width": 0.001
+            },
+            "transform": {
+              "opacity": 0.35
+            }
+          },
+          {
+            "id": "rule-0",
+            "type": "line",
+            "length": 0.7333333333333333,
+            "strokeWidth": 0.001,
+            "fill": "#abb8cd",
+            "transform": {
+              "y": 0.1953125,
+              "opacity": 0.55
+            }
+          },
+          {
+            "id": "rule-1",
+            "type": "line",
+            "length": 0.7333333333333333,
+            "strokeWidth": 0.001,
+            "fill": "#abb8cd",
+            "transform": {
+              "y": 0.7578125,
+              "opacity": 0.55
+            }
+          },
+          {
+            "id": "eyebrow",
+            "type": "text",
+            "text": "BAREMINIMUM / 008",
+            "size": 0.029,
+            "typography": {
+              "family": "mono",
+              "weight": 500,
+              "align": "left",
+              "tracking": 0.08,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#abb8cd",
+            "transform": {
+              "x": 0.5,
+              "y": 0.15
+            }
+          },
+          {
+            "id": "section",
+            "type": "text",
+            "text": "02 / SYSTEM",
+            "size": 0.03,
+            "typography": {
+              "family": "mono",
+              "weight": 500,
+              "align": "left",
+              "tracking": 0.07,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#bbf28a",
+            "transform": {
+              "x": 0.5,
+              "y": 0.25
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.269,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 0.25
+                }
+              ]
+            }
+          },
+          {
+            "id": "headline",
+            "type": "text",
+            "text": "Design\nin motion.",
+            "size": 0.23,
+            "typography": {
+              "family": "sans",
+              "weight": 800,
+              "align": "left",
+              "tracking": -0.025,
+              "maxWidth": 0.72,
+              "maxHeight": 0.42,
+              "maxLines": 2,
+              "lineHeight": 1.16
+            },
+            "fill": "#e8eef6",
+            "transform": {
+              "x": 0.5,
+              "y": 0.46
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.47900000000000004,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 24,
+                  "value": 0.46
+                }
+              ]
+            }
+          },
+          {
+            "id": "description",
+            "type": "text",
+            "text": "Uma linguagem visual que se move.",
+            "size": 0.055,
+            "typography": {
+              "family": "sans",
+              "weight": 400,
+              "align": "left",
+              "tracking": 0,
+              "maxWidth": 0.72,
+              "maxHeight": 0.14,
+              "maxLines": 3,
+              "lineHeight": 1.16
+            },
+            "fill": "#abb8cd",
+            "transform": {
+              "x": 0.5,
+              "y": 0.68
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 15,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.6990000000000001
+                },
+                {
+                  "frame": 15,
+                  "value": 0.6990000000000001,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 0.68
+                }
+              ]
+            }
+          },
+          {
+            "id": "footer",
+            "type": "text",
+            "text": "TYPE / SPACE / MOTION",
+            "size": 0.028,
+            "typography": {
+              "family": "mono",
+              "weight": 600,
+              "align": "left",
+              "tracking": 0.065,
+              "maxWidth": 0.72,
+              "maxHeight": 0.08,
+              "maxLines": 1,
+              "lineHeight": 1.16
+            },
+            "fill": "#bbf28a",
+            "transform": {
+              "x": 0.5,
+              "y": 0.84
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 15,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.859
+                },
+                {
+                  "frame": 15,
+                  "value": 0.859,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 39,
+                  "value": 0.84
+                }
+              ]
+            }
+          },
+          {
+            "id": "progress",
+            "type": "rect",
+            "fill": "#bbf28a",
+            "width": 0.7333333333333333,
+            "height": 0.00390625,
+            "radius": 0,
+            "transform": {
+              "y": 0.869140625
+            },
+            "tracks": {
+              "scale": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 70,
+                  "value": 1
+                }
+              ],
+              "x": [
+                {
+                  "frame": 0,
+                  "value": 0.13333333333333333,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 70,
+                  "value": 0.5
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

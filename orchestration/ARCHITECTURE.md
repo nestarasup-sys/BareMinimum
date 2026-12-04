@@ -1,4 +1,4 @@
-# Arquitetura atual — BM-007 (referência operacional)
+# Arquitetura atual — BM-008 (referência operacional)
 Histórico: Git, DECISIONS.md, CHANGELOG.md e relatórios das missões. Este arquivo descreve o estado atual, não repete cronologia.
 
 ## Fluxo
@@ -27,3 +27,6 @@ Manter dois caminhos: manifesto declarativo para dados não confiáveis e autori
 
 ## Próximos passos
 BM-007: autoria procedural, transições CPU/WebGL, rollback de sidecars, smoke procedural e produções com direção artística independente. Preview permanece CPU e descreve essa limitação em cada execução. Discovery da Skill em sessão nova permanece sem validação. BM-008+ guiadas por limitações visuais observadas (tipografia, assets, 3D, composição, performance). Ver ROADMAP.md.
+
+## Tipografia BM-008
+Campo opcional typography em layer text: estilo fechado, wrap de palavras, linhas explícitas, largura/altura e quantidade de linhas limitadas, ajuste estimado, famílias genéricas. src/creative/typography.mjs; legado inalterado. Sem métricas reais, fontes locais cadastradas ou imagem externa ainda. Testes isolados aprovados e integração pendente. Framework pessoal; Studio local opcional, sem infraestrutura comercial.

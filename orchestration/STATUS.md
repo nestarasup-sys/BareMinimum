@@ -1,2 +1,2 @@
-# Estado atual — BM-007
-main, 2026-12-03. BM-006 DONE e CI verde. BM-007 IN_PROGRESS sobre base `30804460a9fcab31a0e35f7756efd1abbfe73ac9`; CI da base 47237510389 verde. Implementação, renderizações, QA e suite local (78/78) prontas; smokes locais, inclusive WebGL 2D→3D→2D, passaram. Desafios/contatos e limitações em `reports/BM-007.md`. A06 aguarda publicação não-forçada e CI real do commit; discovery da Skill em sessão nova permanece B-031.
+# Estado atual — BM-008
+main, 2026-12-03. BM-007 DONE, entrega fe4007886748ea7fdf119dc8e39b12672dd8a4e7, CI 47242217327 success confirmado. Uso pessoal, sem metas comerciais. Orquestrador implementou typography opcional e demo editorial, 3 testes isolados aprovados, vídeo de 6 s isolado e quadros inspecionados. Integração pendente. BM-008 READY: validar CI base, layout medido, fontes/imagens autorizadas, 2 desafios criativos, QA e regressões. Relatório reports/BM-008-orchestrator.md. Sem novas dependências.

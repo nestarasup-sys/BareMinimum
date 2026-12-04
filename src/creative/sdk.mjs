@@ -54,3 +54,5 @@ export const text = Object.freeze({
     });
   },
 });
+
+export {layoutTypography} from "./typography.mjs";
