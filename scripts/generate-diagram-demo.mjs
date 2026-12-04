@@ -1,0 +1,10 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+import {buildDiagramDemo} from '../examples/diagram-flow.mjs';
+import {validateProject} from '../src/production/project.mjs';
+const output=resolve(process.argv[2]??'out/diagram-flow/manifest.json');
+const {manifest,stats}=buildDiagramDemo();
+validateProject(manifest);
+await mkdir(dirname(output),{recursive:true});
+await writeFile(output,JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({output,stats}));

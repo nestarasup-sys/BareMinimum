@@ -101,3 +101,8 @@
 - BM-008 aprovada, CI 47256194179 success no HEAD entregue; 90/90 reportados, recuperação concluída.
 - CameraRig compartilhado CPU/WebGL com percurso e FOV keyframed, SDK e exemplo. Cinco testes Node isolados passaram, estudo CPU de 6 s renderizado e seis quadros inspecionados; WebGL e integração pendentes.
 - Roadmap explicita produção de vídeos pessoais de 3 min por segmentos em BM-011, sem aumentar hard limits sem evidência. BM-009 READY.
+
+## 2026-12-04 — BM-010 / orquestrador
+- BM-009 aprovada, CI final 47266101327 verde; 101 testes reportados, composição 3D e preview WebGL; hardware opcional timeout.
+- SDK de diagramas (createMotionPath/routeFlow), exemplo de 37 layers/235 keys, 3 testes isolados e estudo de 6 s renderizado; integração pendente.
+- Prompt 03 permanente para novo ChatGPT; benchmark-agua-v1 de 5 min com motor congelado em pasta solicitada, instruções, rubrica. BM-011 passa a validar 300 s/9000 frames por segmentos e montagem nativos. BM-010 READY. Sem dependências novas.

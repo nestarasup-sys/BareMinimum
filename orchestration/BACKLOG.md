@@ -56,3 +56,10 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-039 | P0 | Fechado | Objetos 3D declarativos limitados, materiais/luzes/look e dois desafios renderizados e inspecionados; reports/BM-009.md |
 | B-040 | P1 | Parcial | Renderer AMD RX 7600 identificado, modo hardware experimental; startup excedeu 120 s e SwiftShader permanece fallback/default. Repetir apenas quando contexto/driver headless estiver disponível |
 | B-041 | P0 | Aberto | Vídeos pessoais de 3 min ou mais por segmentação e montagem global, preservando áudio, legendas, transições e revisão; BM-011 |
+
+| B-042 | P0 | Parcial | Diagrama e fluxos reutilizáveis com trajetória em pixels/packets v1; testes isolados, integração e desafios BM-010 pendentes |
+| B-043 | P0 | Aberto | Benchmark-agua-v1 fixo criado; execução independente com motor congelado, 300 s e avaliação comparável; suporte de produção longa BM-011 |
+| B-044 | P1 | Aberto | Simulações determinísticas, dados, composição científica, mídia autorizada se viável; BM-010 |
+| B-045 | P2 | Aberto | CI teve dois timeouts de apt-get FFmpeg antes de testes (retries verdes); investigar opção segura/portátil sem alterar lockfile desnecessariamente |
+
+B-041 atualizado: alvo de produção longa agora 5 min/9000 frames (inclui o antigo objetivo de 3 min). B-038/B-039 encerrados com BM-009, B-040 parcial (hardware timeout). Discovery B-031 permanece aberto; Prompt 03 criado, mas não substitui teste de Skill independente.

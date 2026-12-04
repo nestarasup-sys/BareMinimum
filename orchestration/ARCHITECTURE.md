@@ -1,4 +1,4 @@
-# Arquitetura atual — BM-009 (referência operacional)
+# Arquitetura atual — BM-010 (referência operacional)
 Histórico: Git, DECISIONS.md, CHANGELOG.md e relatórios das missões. Este arquivo descreve o estado atual, não repete cronologia.
 
 ## Fluxo
@@ -26,7 +26,7 @@ Composition: 9 primitives, 96 layers agregadas, 2048 keyframes, 64 por track, 30
 Manter dois caminhos: manifesto declarativo para dados não confiáveis e autoria JS/TS confiável, executada explicitamente pelo operador em ambiente isolado. SDK gera dados, nunca carrega callback do manifesto. O código confiável tem privilégios do runtime, não é sandbox. Testar determinismo, segurança, orçamento, compatibilidade e vídeo real. Sem rede automática, licença comercial presumida ou serviço pago. Manter pipeline e validação compartilhados. Priorizar qualidade visual por desafios reais, não expandir JSON por conveniência. Não duplicar renderizadores nem adotar GUI sem necessidade.
 
 ## Próximos passos
-BM-009 REVIEW. Extensão declarativa limitada com geometria/material/parenting e look por cena; CPU rejeita explicitamente recursos exclusivos WebGL. Prévia WebGL partilha o compositor raster e escala opcional. SwiftShader continua padrão portátil; hardware AMD não inicializou dentro de 120 s neste host. Consulte reports/BM-009.md. BM-011 continua dedicado a produção pessoal longa por segmentos; não elevar limites de render para contornar o orçamento.
+BM-009 DONE. Extensão declarativa limitada com geometria/material/parenting e look por cena; CPU rejeita explicitamente recursos exclusivos WebGL. Prévia WebGL partilha o compositor raster e escala opcional. SwiftShader continua padrão portátil; hardware AMD não inicializou dentro de 120 s neste host. Consulte reports/BM-009.md. BM-010 desenvolve simulações/diagramas; BM-011 passa a validar vídeo pessoal de 5 minutos (9000 frames a 30 fps) com montagem global e QA, sem elevar hard limits para contornar orçamento.
 
 ## Tipografia e imagem BM-008
 Campo opcional typography em layer text: estilo fechado, wrap de palavras, linhas explícitas, width/height/lines limitados. A API síncrona `layoutTypography` mantém estimativa para autoria; o renderer prepara métricas Pango reais e PNG do texto antes de frames, via Sharp/Pango e cache de layout limitado. `fontFamily` é nome seguro de família local; `fontId` referencia somente TTF/OTF em `assetRoot/fonts/<id>`, com contenção realpath, assinatura e limites. Sem URL, CSS, instalação ou download. Fontes não são versionadas.
@@ -35,3 +35,6 @@ Image layers aceitam PNG/JPEG/WebP estático, recorte contain/cover/foco, transf
 
 ## 3D reutilizável e CameraRig (BM-009)
 `scene-model.mjs` valida geometrias fechadas, IDs, transforms, parenting ordenado/profundidade, materiais PBR simples e controles look. Limites por cena e agregados de malhas/triângulos protegem o projeto; browser deduplica geometria e libera recursos únicos ao trocar cena. Nenhum código ou shader vem do manifesto. CPU preserva presets legados e falha com indicação quando recebe composição/look exclusivos WebGL. `cameraRig` mantém 2–16 keys normalizadas com easing e spin opcional; posição/alvo/FOV são compartilhados entre adaptadores, mas geometria/iluminação CPU não é visualmente equivalente a WebGL. Preview WebGL usa compositor e captions compartilhados e fecha renderer em `finally`.
+
+## Diagramas (BM-010 experimental)
+`src/creative/diagram.mjs` é SDK puro confiável: trajetórias com distância por pixel e routeFlow para compilar conectores/partículas finitas a layers/tracks v1. Reusa sampleMotion e orçamento existente; não modifica renderer, não é dinâmica de fluidos, não executa código de JSON. Exemplo de duas rotas, 37 layers, 235 keys. Testes isolados verdes e integração pendente. Benchmark v1 usa somente recursos da versão congelada, sem correção de motor durante produção.
