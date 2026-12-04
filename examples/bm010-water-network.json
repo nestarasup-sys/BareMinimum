@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {
+      "id": "water-intro",
+      "kind": "composition",
+      "durationInFrames": 60,
+      "props": {
+        "background": "#07151e",
+        "layers": [
+          {
+            "id": "intro-title",
+            "type": "text",
+            "text": "ÁGUA EM REDE",
+            "size": 0.095,
+            "fill": "#f3fbfc",
+            "transform": {
+              "x": 0.5,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "intro-sub",
+            "type": "text",
+            "text": "DA CAPTAÇÃO À CIDADE — E DE VOLTA AO TRATAMENTO",
+            "size": 0.032,
+            "fill": "#9fc2ce",
+            "transform": {
+              "x": 0.5,
+              "y": 0.53
+            }
+          },
+          {
+            "id": "intro-orbit",
+            "type": "ellipse",
+            "radiusX": 0.18,
+            "radiusY": 0.026,
+            "fill": "#164050",
+            "transform": {
+              "x": 0.5,
+              "y": 0.67,
+              "rotation": -12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "water-network",
+      "kind": "composition",
+      "durationInFrames": 330,
+      "props": {
+        "background": "#091923",
+        "layers": [
+          {
+            "id": "section",
+            "type": "text",
+            "text": "DOIS CAMINHOS DA ÁGUA",
+            "size": 0.052,
+            "fill": "#f1f8fa",
+            "transform": {
+              "x": 0.5,
+              "y": 0.12
+            }
+          },
+          {
+            "id": "disclaimer",
+            "type": "text",
+            "text": "ESQUEMA CONCEITUAL  /  PROCESSOS VARIAM POR SISTEMA",
+            "size": 0.031,
+            "fill": "#96b6c1",
+            "transform": {
+              "x": 0.5,
+              "y": 0.19
+            }
+          },
+          {
+            "id": "supply-line-0",
+            "type": "line",
+            "fill": "#28667a",
+            "length": 0.6044444444444443,
+            "strokeWidth": 0.009,
+            "transform": {
+              "x": 0.33,
+              "y": 0.36,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "supply-line-1",
+            "type": "line",
+            "fill": "#28667a",
+            "length": 0.6044444444444443,
+            "strokeWidth": 0.009,
+            "transform": {
+              "x": 0.6699999999999999,
+              "y": 0.36,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "return-line-0",
+            "type": "line",
+            "fill": "#715634",
+            "length": 0.6044444444444443,
+            "strokeWidth": 0.009,
+            "transform": {
+              "x": 0.6699999999999999,
+              "y": 0.61,
+              "rotation": 180
+            }
+          },
+          {
+            "id": "return-line-1",
+            "type": "line",
+            "fill": "#715634",
+            "length": 0.6044444444444443,
+            "strokeWidth": 0.009,
+            "transform": {
+              "x": 0.33,
+              "y": 0.61,
+              "rotation": 180
+            }
+          },
+          {
+            "id": "river-in",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#12364a",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.16,
+              "y": 0.36
+            }
+          },
+          {
+            "id": "eta",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#183743",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.5,
+              "y": 0.36
+            }
+          },
+          {
+            "id": "home",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#193344",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.84,
+              "y": 0.36
+            }
+          },
+          {
+            "id": "drain",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#403222",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.84,
+              "y": 0.61
+            }
+          },
+          {
+            "id": "ete",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#3e3224",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.5,
+              "y": 0.61
+            }
+          },
+          {
+            "id": "river-out",
+            "type": "circle",
+            "radius": 0.043,
+            "fill": "#12364a",
+            "stroke": {
+              "color": "#a7cad2",
+              "width": 0.003
+            },
+            "transform": {
+              "x": 0.16,
+              "y": 0.61
+            }
+          },
+          {
+            "id": "source",
+            "type": "text",
+            "text": "RIO / CAPTAÇÃO",
+            "size": 0.04,
+            "fill": "#d8e8ed",
+            "transform": {
+              "x": 0.16,
+              "y": 0.46
+            }
+          },
+          {
+            "id": "supply-stage-a",
+            "type": "text",
+            "text": "COAGULA · DECANTA",
+            "size": 0.036,
+            "fill": "#a8d5df",
+            "transform": {
+              "x": 0.38,
+              "y": 0.46
+            }
+          },
+          {
+            "id": "supply-stage-b",
+            "type": "text",
+            "text": "FILTRA · DESINFETA",
+            "size": 0.036,
+            "fill": "#a8d5df",
+            "transform": {
+              "x": 0.64,
+              "y": 0.46
+            }
+          },
+          {
+            "id": "destination",
+            "type": "text",
+            "text": "DISTRIBUIÇÃO",
+            "size": 0.04,
+            "fill": "#d8e8ed",
+            "transform": {
+              "x": 0.84,
+              "y": 0.46
+            }
+          },
+          {
+            "id": "drain-label",
+            "type": "text",
+            "text": "CASA / RALO",
+            "size": 0.04,
+            "fill": "#d8e8ed",
+            "transform": {
+              "x": 0.84,
+              "y": 0.7
+            }
+          },
+          {
+            "id": "sewer-stages",
+            "type": "text",
+            "text": "COLETA · TRATAMENTO",
+            "size": 0.036,
+            "fill": "#e6c58f",
+            "transform": {
+              "x": 0.5,
+              "y": 0.7
+            }
+          },
+          {
+            "id": "river-label",
+            "type": "text",
+            "text": "DESTINO FINAL",
+            "size": 0.04,
+            "fill": "#d8e8ed",
+            "transform": {
+              "x": 0.16,
+              "y": 0.7
+            }
+          },
+          {
+            "id": "supply-dot-0",
+            "type": "circle",
+            "fill": "#67e8f9",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 4,
+                  "value": 0.16
+                },
+                {
+                  "frame": 153,
+                  "value": 0.84
+                }
+              ],
+              "y": [
+                {
+                  "frame": 4,
+                  "value": 0.36
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 4,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 154,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "supply-dot-1",
+            "type": "circle",
+            "fill": "#67e8f9",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 32,
+                  "value": 0.16
+                },
+                {
+                  "frame": 181,
+                  "value": 0.84
+                }
+              ],
+              "y": [
+                {
+                  "frame": 32,
+                  "value": 0.36
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 32,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 182,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "supply-dot-2",
+            "type": "circle",
+            "fill": "#67e8f9",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 60,
+                  "value": 0.16
+                },
+                {
+                  "frame": 209,
+                  "value": 0.84
+                }
+              ],
+              "y": [
+                {
+                  "frame": 60,
+                  "value": 0.36
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 60,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 210,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "supply-dot-3",
+            "type": "circle",
+            "fill": "#67e8f9",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 88,
+                  "value": 0.16
+                },
+                {
+                  "frame": 237,
+                  "value": 0.84
+                }
+              ],
+              "y": [
+                {
+                  "frame": 88,
+                  "value": 0.36
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 88,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 238,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "return-dot-0",
+            "type": "circle",
+            "fill": "#ffd080",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 96,
+                  "value": 0.84
+                },
+                {
+                  "frame": 245,
+                  "value": 0.16
+                }
+              ],
+              "y": [
+                {
+                  "frame": 96,
+                  "value": 0.61
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 96,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 246,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "return-dot-1",
+            "type": "circle",
+            "fill": "#ffd080",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 124,
+                  "value": 0.84
+                },
+                {
+                  "frame": 273,
+                  "value": 0.16
+                }
+              ],
+              "y": [
+                {
+                  "frame": 124,
+                  "value": 0.61
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 124,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 274,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "return-dot-2",
+            "type": "circle",
+            "fill": "#ffd080",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 152,
+                  "value": 0.84
+                },
+                {
+                  "frame": 301,
+                  "value": 0.16
+                }
+              ],
+              "y": [
+                {
+                  "frame": 152,
+                  "value": 0.61
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 152,
+                  "value": 1,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 302,
+                  "value": 0
+                }
+              ]
+            }
+          },
+          {
+            "id": "return-dot-3",
+            "type": "circle",
+            "fill": "#ffd080",
+            "radius": 0.015,
+            "tracks": {
+              "x": [
+                {
+                  "frame": 180,
+                  "value": 0.84
+                },
+                {
+                  "frame": 329,
+                  "value": 0.16
+                }
+              ],
+              "y": [
+                {
+                  "frame": 180,
+                  "value": 0.61
+                }
+              ],
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0,
+                  "ease": "hold"
+                },
+                {
+                  "frame": 180,
+                  "value": 1,
+                  "ease": "hold"
+                }
+              ]
+            }
+          },
+          {
+            "id": "direction-supply",
+            "type": "text",
+            "text": "ABASTECIMENTO  →",
+            "size": 0.034,
+            "fill": "#76dcec",
+            "transform": {
+              "x": 0.31,
+              "y": 0.25
+            }
+          },
+          {
+            "id": "direction-sewer",
+            "type": "text",
+            "text": "←  ESGOTAMENTO",
+            "size": 0.034,
+            "fill": "#f2c676",
+            "transform": {
+              "x": 0.69,
+              "y": 0.25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "water-close",
+      "kind": "composition",
+      "durationInFrames": 60,
+      "props": {
+        "background": "#0d202a",
+        "layers": [
+          {
+            "id": "close-title",
+            "type": "text",
+            "text": "A REDE CONECTA ETAPAS",
+            "size": 0.061,
+            "fill": "#f1f8fa",
+            "transform": {
+              "x": 0.5,
+              "y": 0.38
+            }
+          },
+          {
+            "id": "close-note",
+            "type": "text",
+            "text": "O ESQUEMA NÃO REPRESENTA UMA ESTAÇÃO ESPECÍFICA",
+            "size": 0.03,
+            "fill": "#a9c0c8",
+            "transform": {
+              "x": 0.5,
+              "y": 0.51
+            }
+          },
+          {
+            "id": "close-sign",
+            "type": "text",
+            "text": "ABASTECIMENTO  /  ESGOTAMENTO",
+            "size": 0.032,
+            "fill": "#70ddeb",
+            "transform": {
+              "x": 0.5,
+              "y": 0.7
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "audio": {
+    "cues": [
+      {
+        "effect": "sweep",
+        "startFrame": 0,
+        "durationInFrames": 34,
+        "gain": 0.14
+      },
+      {
+        "effect": "pulse",
+        "startFrame": 63,
+        "durationInFrames": 18,
+        "gain": 0.18
+      },
+      {
+        "effect": "chime",
+        "startFrame": 250,
+        "durationInFrames": 26,
+        "gain": 0.15
+      },
+      {
+        "effect": "sweep",
+        "startFrame": 407,
+        "durationInFrames": 30,
+        "gain": 0.12
+      }
+    ]
+  },
+  "captions": [
+    {
+      "startFrame": 0,
+      "endFrame": 60,
+      "text": "Na cidade, a água percorre redes diferentes."
+    },
+    {
+      "startFrame": 60,
+      "endFrame": 246,
+      "text": "ETAs podem coagular, decantar, filtrar e desinfetar a água."
+    },
+    {
+      "startFrame": 246,
+      "endFrame": 390,
+      "text": "Depois do uso, a rede coletora encaminha o esgoto a uma ETE."
+    },
+    {
+      "startFrame": 390,
+      "endFrame": 450,
+      "text": "Efluente tratado segue a um destino autorizado."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMotionPath,routeFlow} from '../src/creative/diagram.mjs';
+import {createMotionPath,dataChart,routeFlow} from '../src/creative/diagram.mjs';
 const points=[[.1,.2],[.7,.2],[.7,.8],[.9,.8]];
 const opts={width:1280,height:720,durationInFrames:180,travelFrames:100,count:6,spacingFrames:12,startFrame:5};
 const value=(keys,f)=>{if(f<=keys[0].frame)return keys[0].value;for(let i=1;i<keys.length;i++)if(f<keys[i].frame){const a=keys[i-1],b=keys[i];return a.ease==='hold'?a.value:a.value+(b.value-a.value)*(f-a.frame)/(b.frame-a.frame);}return keys.at(-1).value;};
@@ -25,4 +25,19 @@ test('reject invalid geometry, timing, styles and overlong routes',()=>{
   for(const p of [[],[[0,0],[0,0]],[[0,0],[2,0]],[[0,0],[NaN,0]],[[0,0],[,0]]])assert.throws(()=>createMotionPath(p,opts));
   for(const bad of [{count:13},{travelFrames:180},{startFrame:-1},{markerColor:'url(x)'},{idPrefix:'a/b'},{tolerance:NaN},{script:'x'}])assert.throws(()=>routeFlow(points,{...opts,...bad}));
   assert.throws(()=>routeFlow([[0,0],[1,0]],{...opts,width:4096,height:16}),/line primitive/);assert.throws(()=>createMotionPath(points,opts).at(1.1));
+});
+test('dataChart maps bounded synthetic values into labeled scalable v1 layers',()=>{
+  const chart=dataChart([12,24,30,19],{width:720,height:1280,minValue:0,maxValue:40,units:'u.a.',seriesLabel:'Índice sintético',minLabel:'t0',maxLabel:'t3'});
+  assert.deepEqual(chart.stats,{points:4,segments:3,layers:17,domain:[0,40]});
+  assert.equal(chart.layers.filter(l=>l.type==='line').length,8);
+  assert.deepEqual(chart,dataChart([12,24,30,19],{width:720,height:1280,minValue:0,maxValue:40,units:'u.a.',seriesLabel:'Índice sintético',minLabel:'t0',maxLabel:'t3'}));
+  for(const bad of [[1],[0,Number.NaN],[2,3,4,11]])assert.throws(()=>dataChart(bad,{minValue:0,maxValue:10}));
+  const base={width:720,height:1280};
+  assert.throws(()=>dataChart([1,2],{...base,minValue:4,maxValue:4}),/increasing/);
+  assert.throws(()=>dataChart([1,2],{...base,x:.9,chartWidth:.2}),/bounds/);
+  assert.throws(()=>dataChart([1,2],{...base,units:'\n<bad>'}),/units/);
+  assert.throws(()=>dataChart([1,2],{...base,seriesLabel:'A very long label that cannot fit above a narrow plot',chartWidth:.3}),/series label/);
+  assert.throws(()=>dataChart([1,2],{...base,x:.08,chartWidth:.68,minValue:-1000000,maxValue:1000000}),/left margin/);
+  assert.throws(()=>dataChart([1,2],{...base,minLabel:'endpoint label that exceeds its canvas margin'}),/endpoint labels/);
+  assert.throws(()=>dataChart([1,2],{...base,unknown:true}),/options/);
 });

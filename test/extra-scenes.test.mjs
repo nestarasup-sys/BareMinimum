@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {validateExtraProps,renderExtraScene} from "../src/render/extra-scenes.mjs";
-import {sampleFrames} from "../src/render/qa.mjs";
+import {compareDecodedFrames,sampleFrames} from "../src/render/qa.mjs";
 import {prepareVideo,renderFrameSvg} from "../src/render/scenes.mjs";
 const product={name:"Orbit",headline:"Um conceito & infinitas ideias",features:["Design", "Controle"]};
 const education={title:"Ciclo da água",steps:[{label:"Evaporação",detail:"A água aquece"},{label:"Condensação",detail:"O vapor forma nuvens"},{label:"Precipitação",detail:"A água retorna"}]};
@@ -24,6 +24,12 @@ test("QA samples boundaries and midpoint of arbitrary scenes, deduplicates and c
   const plan={timeline:Array.from({length:100},(_,i)=>({startFrame:i*10,endFrameExclusive:i*10+10}))};
   const frames=sampleFrames(plan,12); assert.equal(frames.length,12); assert.equal(frames[0],0); assert.equal(frames.at(-1),999); assert.equal(new Set(frames).size,12);
   assert.throws(()=>sampleFrames(plan,1));
+});
+
+test("decoded H.264 repeat comparison reports mean and maximum RGB error",()=>{
+  assert.deepEqual(compareDecodedFrames(Buffer.from([10,20,30]),Buffer.from([12,18,30])),{meanAbsoluteError:4/3,maxAbsoluteError:2,differentChannels:2,channels:3});
+  assert.throws(()=>compareDecodedFrames(Buffer.alloc(0),Buffer.alloc(0)),/non-empty buffers/);
+  assert.throws(()=>compareDecodedFrames(Buffer.from([1]),Buffer.from([1,2])),/equal length/);
 });
 test("new kinds and optional brand integrate with the public renderer",()=>{
   const plan=prepareVideo({version:1,width:720,height:1280,fps:30,scenes:[{id:"p",kind:"product",durationInFrames:90,props:product},{id:"e",kind:"education",durationInFrames:90,props:education},{id:"l",kind:"logo",durationInFrames:60,props:{text:"O",brandName:"Orbit & Co"}}]});

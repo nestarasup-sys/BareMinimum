@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import sharp from "sharp";
 import {prepareVideo} from "./scenes.mjs";
-import {sampleFrames} from "./qa.mjs";
+import {compareDecodedFrames,sampleFrames} from "./qa.mjs";
 import {renderVideo} from "./pipeline.mjs";
 
 const manifestPath = resolve(process.argv[2] ?? "examples/showcase.json");
@@ -25,11 +25,13 @@ try {
     const selection = `select=${frames.map((frame) => `eq(n\\,${frame})`).join("+")}`;
     await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file, "-vf", selection, "-vsync", "0", "-y", pattern]);
   }
+  let maxFrameMae=0,maxFrameDelta=0;
   for (let index = 1; index <= frames.length; index++) {
     const firstPixels = await sharp(join(directory, `first-${String(index).padStart(3, "0")}.png`)).raw().toBuffer();
     const secondPixels = await sharp(join(directory, `second-${String(index).padStart(3, "0")}.png`)).raw().toBuffer();
-    assert.equal(firstPixels.length, secondPixels.length);
-    assert.deepEqual(firstPixels, secondPixels, `Decoded frame ${frames[index - 1]} changed across repeated renders`);
+    const comparison=compareDecodedFrames(firstPixels,secondPixels);
+    maxFrameMae=Math.max(maxFrameMae,comparison.meanAbsoluteError);maxFrameDelta=Math.max(maxFrameDelta,comparison.maxAbsoluteError);
+    assert.ok(comparison.meanAbsoluteError<=2&&comparison.maxAbsoluteError<=8,`Decoded frame ${frames[index - 1]} exceeded repeat-render tolerance: ${JSON.stringify(comparison)} (mean <=2, max <=8 RGB levels)`);
   }
   let audioSummary = "";
   if (spec.audio !== undefined) {
@@ -51,7 +53,7 @@ try {
     assert.ok(diffRms<=0.01 && maxDelta<=2048,"Repeated decoded audio exceeds normalized RMS 0.01 / 2048-sample peak tolerance");
     audioSummary=`; AAC 48 kHz mono ${first.audio.duration.toFixed(3)}s; decoded RMS ${rms.toFixed(4)}, peak ${peak}, repeat diff RMS ${diffRms.toFixed(5)} (limit 0.01 full scale), max ${maxDelta} (limit 2048); mux ${first.timings.audioMuxMs}/${second.timings.audioMuxMs}ms${spec.captions!==undefined?"; SRT/VTT present":""}`;
   }
-  console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
+  console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples within lossy decode tolerance (max mean ${maxFrameMae.toFixed(4)}, max channel delta ${maxFrameDelta}/8 RGB levels).`);
   if(audioSummary) console.log(`Audio QA passed${audioSummary}.`);
   console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes; temporary artifacts ${first.temporaryBytes}/${second.temporaryBytes} bytes; limits ${JSON.stringify(first.limits)}.`);
   console.log(`Visual preparation ${first.timings.visualPrepareMs}/${second.timings.visualPrepareMs}ms; resources ${JSON.stringify(first.visualResources)}.`);

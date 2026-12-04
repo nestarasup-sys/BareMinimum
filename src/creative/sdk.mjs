@@ -82,4 +82,5 @@ export const threeD=Object.freeze({
   material:specification=>copyData(specification),
 });
 
-export {createMotionPath,routeFlow} from "./diagram.mjs";
+export {createMotionPath,routeFlow,dataChart} from "./diagram.mjs";
+export {simulateParticleField} from "./simulation.mjs";

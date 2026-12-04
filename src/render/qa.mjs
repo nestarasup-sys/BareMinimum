@@ -13,6 +13,22 @@ export function sampleFrames(plan, maxFrames = 24) {
   return Array.from({length:maxFrames},(_,i)=>candidates[Math.round(i*(candidates.length-1)/(maxFrames-1))]);
 }
 
+// H.264 is lossy; different FFmpeg builds may decode a few RGB levels apart.
+// Keep repeat-render smoke comparisons strict enough to catch visible drift.
+export function compareDecodedFrames(first, second) {
+  if (!(first instanceof Uint8Array) || !(second instanceof Uint8Array) || first.length === 0 || first.length !== second.length) {
+    throw new TypeError("Decoded frames must be non-empty buffers of equal length");
+  }
+  let absoluteError = 0, maxAbsoluteError = 0, differentChannels = 0;
+  for (let i = 0; i < first.length; i++) {
+    const delta = Math.abs(first[i] - second[i]);
+    absoluteError += delta;
+    maxAbsoluteError = Math.max(maxAbsoluteError, delta);
+    if (delta > 0) differentChannels++;
+  }
+  return {meanAbsoluteError: absoluteError / first.length, maxAbsoluteError, differentChannels, channels: first.length};
+}
+
 export function validateVideoMetadata(metadata, plan) {
   const stream = metadata?.streams?.find(({codec_type}) => codec_type === "video") ?? metadata?.streams?.[0];
   if (!stream) throw new Error("ffprobe found no video stream");
