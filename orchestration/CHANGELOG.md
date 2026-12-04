@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 2026-12-04 — BM-011 encerramento técnico delegado
+- Candidato de código `d7db0a595814652ccf0b50783d8312bd7da85bdf`; CI GitHub `47298861552` success. BM-011 DONE e BM-012 READY por autorização contínua do titular; a CI do commit docs-only de encerramento ainda deve passar antes da implementação seguinte.
+
 ## 2026-12-04 — BM-011 (executor; candidato local, CI pendente)
 - Modo longo opt-in até 300 s/600 janelas/900 quadros por janela, sem elevar limites curtos; CLI validate/preflight/preview/render e orçamento de mix/armazenamento global.
 - Segmentos H.264 silenciosos com timebase comum, concat demuxer interno `safe=1` por stream-copy, uma mix PCM/AAC global, sidecars SRT/VTT, journal/fingerprint de inputs e retomada apenas de segmentos hash/ffprobe/decode/sample verificados.
