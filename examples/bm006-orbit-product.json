@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "ORBIT — estudo de forma 3D",
+  "audience": "Direção de arte de produto",
+  "objective": "Apresentar um objeto conceitual em duas vistas sem alegações comerciais",
+  "direction": "Estúdio escuro, ciano e âmbar; geometria procedural com órbita de câmera explícita",
+  "format": "portrait",
+  "fps": 30,
+  "beats": [
+    {"id":"hero","kind":"three-d","durationMs":3000,"intent":"Revelar a forma e o nome conceitual","props":{"title":"ORBIT / FORMA","shape":"octahedron","material":"cyan","turns":0.5,"camera":"hero"},"caption":"Estudo visual conceitual."},
+    {"id":"orbit","kind":"three-d","durationMs":3000,"intent":"Girar a câmera em torno da geometria","props":{"title":"ORBIT / VOLUME","shape":"cube","material":"gold","turns":0.75,"camera":"orbit"},"caption":"Geometria procedural; não representa produto real."}
+  ]
+}

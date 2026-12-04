@@ -50,7 +50,9 @@
     "preview:creative-square": "node src/render/preview.mjs examples/creative-showcase-square.json out/creative-showcase-square-preview.png",
     "contacts:creative": "node scripts/create-creative-contact-sheets.mjs",
     "brief:compile": "node src/production/cli.mjs compile",
-    "project:validate": "node src/production/cli.mjs validate"
+    "project:validate": "node src/production/cli.mjs validate",
+    "project:preflight": "node src/production/cli.mjs preflight",
+    "project:qa": "node src/production/cli.mjs qa"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

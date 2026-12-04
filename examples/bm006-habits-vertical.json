@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "title": "Ciclo — hábitos em foco (conceito fictício)",
+  "audience": "Pessoas que querem estruturar uma rotina flexível",
+  "objective": "Apresentar um app conceitual sem promessas de resultado",
+  "direction": "Vertical, azul profundo, menta e âmbar; interface editorial com movimento contido",
+  "format": "portrait",
+  "fps": 30,
+  "beats": [
+    {
+      "id": "hook",
+      "kind": "composition",
+      "durationMs": 3000,
+      "intent": "Introduzir foco como escolha diária",
+      "props": {
+        "background": "#0c1724",
+        "layers": [
+          {
+            "id": "halo",
+            "type": "ellipse",
+            "radiusX": 0.32,
+            "radiusY": 0.18,
+            "fill": "#123849",
+            "glow": 8,
+            "transform": {
+              "y": 0.32
+            },
+            "tracks": {
+              "scale": [
+                {
+                  "frame": 0,
+                  "value": 0.7,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 53,
+                  "value": 1.05
+                }
+              ]
+            }
+          },
+          {
+            "id": "headline",
+            "type": "text",
+            "fill": "#f2eee4",
+            "text": "UM PASSO\nDE CADA VEZ",
+            "size": 0.09,
+            "transform": {
+              "y": 0.35
+            },
+            "tracks": {
+              "opacity": [
+                {
+                  "frame": 0,
+                  "value": 0
+                },
+                {
+                  "frame": 16,
+                  "value": 1
+                }
+              ],
+              "y": [
+                {
+                  "frame": 0,
+                  "value": 0.42,
+                  "ease": "ease-out"
+                },
+                {
+                  "frame": 20,
+                  "value": 0.35
+                }
+              ]
+            }
+          },
+          {
+            "id": "label",
+            "type": "text",
+            "fill": "#63dfcf",
+            "text": "CICLO / CONCEITO",
+            "size": 0.03,
+            "transform": {
+              "y": 0.58
+            }
+          }
+        ]
+      },
+      "caption": "Uma rotina começa com um passo.",
+      "sfx": [
+        {
+          "effect": "sweep",
+          "offsetMs": 0,
+          "durationMs": 500,
+          "gain": 0.2
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "kind": "product",
+      "durationMs": 4500,
+      "intent": "Mostrar a interface conceitual e opções sem alegações",
+      "props": {
+        "name": "CICLO",
+        "headline": "Seu ritmo, sua rotina",
+        "features": [
+          "Escolha um foco",
+          "Faça uma pausa",
+          "Registre o dia"
+        ]
+      },
+      "transition": {
+        "type": "crossfade",
+        "durationMs": 300
+      },
+      "caption": "Organize o dia no seu próprio ritmo.",
+      "sfx": [
+        {
+          "effect": "chime",
+          "offsetMs": 150,
+          "durationMs": 450,
+          "gain": 0.2
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "kind": "logo",
+      "durationMs": 2500,
+      "intent": "Encerrar com assinatura claramente conceitual",
+      "props": {
+        "text": "C",
+        "brandName": "CICLO"
+      },
+      "transition": {
+        "type": "wipe",
+        "durationMs": 300
+      },
+      "caption": "Demonstração fictícia.",
+      "sfx": [
+        {
+          "effect": "pulse",
+          "offsetMs": 0,
+          "durationMs": 450,
+          "gain": 0.18
+        }
+      ]
+    }
+  ]
+}

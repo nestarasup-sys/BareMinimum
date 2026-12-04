@@ -27,7 +27,8 @@ export function compileBrief(brief){
   let elapsed=0;
   const ids=new Set(),scenes=[],captions=[],cues=[],shots=[];
   for(const beat of brief.beats){
-    record(beat,["id","kind","durationMs","intent","props"],["caption","transition","sfx"],"beat");
+    try{
+    record(beat,["id","kind","durationMs","intent","props"],["caption","transition","sfx"],`beat ${typeof beat?.id==="string"?beat.id:"<unknown>"}`);
     if(typeof beat.id!=="string"||!/^[a-z][a-z0-9-]{0,63}$/.test(beat.id)||ids.has(beat.id))throw new TypeError("Invalid or duplicate beat id");
     ids.add(beat.id);
     if(!SCENE_KINDS.includes(beat.kind))throw new RangeError("Unsupported beat kind");
@@ -64,6 +65,7 @@ export function compileBrief(brief){
     scenes.push(scene);
     shots.push({id:beat.id,kind:beat.kind,intent:beat.intent,requestedStartMs:startMs,requestedEndMs:endMs,startFrame,endFrame,actualStartMs:startFrame*1000/fps,actualEndMs:endFrame*1000/fps,...(scene.transitionIn?{transitionIn:scene.transitionIn}:{}),...(Object.hasOwn(beat,"caption")?{caption:beat.caption}:{})});
     elapsed=endMs;
+    }catch(error){const id=typeof beat?.id==="string"?beat.id:"<unknown>";if(error.message.startsWith(`Beat ${id}:`))throw error;throw new Error(`Beat ${id}: ${error.message}`,{cause:error});}
   }
   const manifest={version:1,width,height,fps,theme,scenes,...(cues.length?{audio:{cues}}:{}),...(captions.length?{captions}:{})};
   const storyboard={version:1,title:brief.title,audience:brief.audience,objective:brief.objective,direction:brief.direction,format:brief.format,fps,width,height,requestedDurationMs:elapsed,durationInFrames:frameAt(elapsed),actualDurationMs:frameAt(elapsed)*1000/fps,shots};

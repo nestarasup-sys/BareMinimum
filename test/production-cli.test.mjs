@@ -8,17 +8,23 @@ const run=(...args)=>spawnSync(process.execPath,["src/production/cli.mjs",...arg
 test("production CLI validates, writes a new bundle, and never overwrites an existing project",async()=>{
   const dir=await mkdtemp(join(tmpdir(),"bm-production-"));
   try {
-    const target=join(dir,"new project");
+    const target=join(dir,"revisão nova 🎬");
     const result=run("compile","examples/brief-launch.json",target);
     assert.equal(result.status,0,result.stderr);
-    assert.deepEqual((await readdir(target)).sort(),["manifest.json","storyboard.json","validation.json"]);
+    assert.deepEqual((await readdir(target)).sort(),["manifest.json","sourceBrief.json","storyboard.json","validation.json"]);
+    assert.equal(JSON.parse(await readFile(join(target,"sourceBrief.json"),"utf8")).title,"NOVA / lançamento conceitual");
     const original=await readFile(join(target,"manifest.json"));
     assert.equal(run("validate",join(target,"manifest.json")).status,0);
     assert.equal(run("validate",join(target,"manifest.json"),"--backend=webgl").status,1);
+    const webgl=run("preflight",join(target,"manifest.json"),"--backend=webgl");
+    assert.equal(webgl.status,1);assert.match(webgl.stdout,/"selected": "webgl"/);
     assert.equal(run("compile","examples/brief-launch.json",target).status,1);
     assert.deepEqual(await readFile(join(target,"manifest.json")),original);
     const invalid=join(dir,"invalid.json");await writeFile(invalid,'{"version":1}');
     assert.equal(run("compile",invalid,join(dir,"bad")).status,1);
     assert.ok(!(await readdir(dir)).includes("bad"));
+    const huge=join(dir,"oversized.json");await writeFile(huge," ".repeat(2*1024*1024+1));
+    const oversized=run("compile",huge,join(dir,"oversized-output"));
+    assert.equal(oversized.status,1);assert.match(oversized.stderr,/<=2 MiB/);assert.ok(!(await readdir(dir)).includes("oversized-output"));
   } finally {await rm(dir,{recursive:true,force:true});}
 });

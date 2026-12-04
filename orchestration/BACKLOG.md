@@ -27,14 +27,14 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 
 | B-017 | P0 | Fechado | Áudio opcional com SFX, faixas locais contidas e limitadas, ducking/fades, AAC e captions SRT/VTT overlay validados em BM-004; evidência no relatório |
 | B-018 | P1 | Fechado | Deadline cobre startup WebGL, preparo, encode e mux; regressões confirmam timeout/abort/cleanup e preservação; smoke WebGL áudio e memória agregada Node/Chrome/FFmpeg medidos. Linux root `--no-sandbox` documentado com recomendação não-root/isolamento |
-| B-019 | P1 | Parcial | SDK confiável de primitives e helpers entregue em BM-005; Skill/editor permanecem planejados para BM-006/BM-007 |
+| B-019 | P1 | Parcial | SDK confiável e Skill local entregues BM-005/BM-006; editor visual permanece no roadmap |
 
 | B-020 | P0 | Fechado | Kind composition integrado com primitives limitadas, timeline, efeitos determinísticos, transições CPU e showcase; evidência reports/BM-005.md |
 | B-021 | P1 | Fechado | SRT/VTT escapam markup e flatten quebras/tabs; overlay XML-safe e teste de rollback sidecars; crash entre renames não é atômico |
 | B-022 | P1 | Fechado | Limites agregados de 96 layers, 2.048 keys e 300 partículas; preview real, smoke com efeitos/transições e benchmark em BM-005 |
 | B-023 | P2 | Aberto | TTS multiplataforma com licença clara e qualidade auditiva; BM-006+ |
-| B-024 | P1 | Aberto | Transições de cena no backend WebGL; combinação atual é rejeitada claramente; suportar após implementar composição entre frames CPU/WebGL em BM-006+ |
+| B-024 | P1 | Aberto | Transições de cena no backend WebGL seguem rejeitadas no preflight/render; smoke confirmou o backend sem transições. Manter explícito até haver composição raster verificável; adiado para BM-007 por escopo |
 
-| B-025 | P0 | Parcial | Skill local e compiler/CLI implementados; integração, descoberta real, avaliações e render ponta a ponta BM-006 |
-| B-026 | P1 | Aberto | CLI valida contrato, mas não assets/executáveis; adicionar diagnóstico/preflight sem render, QA report e testes de falha BM-006 |
-| B-027 | P1 | Aberto | Compatibilidade de transições WebGL e liberdade criativa adicional, sem alterar offsets; tratar conforme prioridade BM-006/BM-007 |
+| B-025 | P0 | Fechado | Skill local, source brief preservado, compiler/CLI, três avaliações com render e revisão independente do arquivo original; descoberta em sessão nova não verificada por limitação do host. Relatório BM-006 |
+| B-026 | P1 | Fechado | Preflight verifica runtime/ferramentas/libx264/backend/orçamento/assets autorizados; QA valida mídia/sidecars e decodifica frames; ausência, asset inválido, timeout e mídia inválida cobertos em testes BM-006 |
+| B-027 | P1 | Aberto | Acompanhar transições WebGL: suporte requer composição CPU/WebGL isolada e determinística; hoje o preflight rejeita a combinação. Reavaliar em BM-007 |

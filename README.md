@@ -139,13 +139,22 @@ O `npm run smoke:audio` roda em CI sem voz/modelo: sintetiza cues, decodifica AA
 
 ## Skill audiovisual e produção por brief (BM-006 experimental)
 
-A Skill de projeto está em [.agents/skills/bareminimum-video/SKILL.md](.agents/skills/bareminimum-video/SKILL.md). Codex pode descobri-la em uma sessão nova aberta no clone; a descoberta/ativação real ainda será testada na BM-006. Para Claude Code, a documentação oficial indica .claude/skills/; copiar a pasta completa para esse diretório no projeto somente se desejar usar esse agente, mantendo uma fonte canônica. Não é plugin publicado nem instalação no ChatGPT. Requer agente com shell e acesso ao clone.
+A Skill de projeto está em [.agents/skills/bareminimum-video/SKILL.md](.agents/skills/bareminimum-video/SKILL.md); este ciclo validou o workflow manualmente, mas não ofereceu um mecanismo para abrir uma sessão nova e observar descoberta/ativação, que permanece não verificada. Codex usa `.agents/skills/`; Claude Code usa `.claude/skills/`, então a cópia pode ser feita para `.claude/skills/bareminimum-video/` se desejado, mantendo `.agents/skills/bareminimum-video/` como fonte canônica. Consultar [Skills do Codex](https://developers.openai.com/api/reference/cli) e [Agent Skills do Claude](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview). Não é plugin publicado nem instalação no ChatGPT. Requer agente com shell e acesso ao clone.
+
+Para ativar no Claude Code apenas neste clone, copie a pasta completa (não instale globalmente):
+
+```sh
+mkdir -p .claude/skills
+cp -R .agents/skills/bareminimum-video .claude/skills/bareminimum-video
+```
 
 ```sh
 npm run brief:compile -- examples/brief-launch.json out/nova-project
 npm run project:validate -- out/nova-project/manifest.json
+npm run project:preflight -- out/nova-project/manifest.json
 node src/render/preview.mjs out/nova-project/manifest.json out/nova-project/preview.png
 node src/render/render.mjs out/nova-project/manifest.json out/nova-project/final.mp4
+npm run project:qa -- out/nova-project/manifest.json out/nova-project/final.mp4 out/nova-project/qa
 ```
 
-O compiler transforma brief JSON v1 em manifesto, storyboard e relatório de validação em pasta nova (não sobrescreve existente). O agente interpreta linguagem natural e escolhe os props; não há LLM embutido. Formatos portrait/landscape/square 720p, 24/25/30/50/60 fps, 1–24 beats, até 30 s e 900 frames. Arredondamento cumulativo para frames, transições e SFX relativos à cena; caption cobre cena inteira. Props são validados pelo renderer no comando compile; validação não verifica arquivos de assets nem renderiza. Para projetos avançados usar manifesto direto. O fixture NOVA (produto fictício) tem 252 frames, 8,4 s. Compiler puro verificado no ambiente JS do orquestrador; testes Node de integração/CLI e render do fixture pendentes no clone. Consulte a missão BM-006.
+O compiler transforma brief JSON v1 em `sourceBrief.json`, manifesto, storyboard e relatório de validação em pasta nova (não sobrescreve existente). O agente interpreta linguagem natural e escolhe os props; não há LLM embutido. Formatos portrait/landscape/square 720p, 24/25/30/50/60 fps, 1–24 beats, até 30 s e 900 frames. Arredondamento cumulativo para frames, transições e SFX relativos à cena; caption cobre o beat inteiro e começa no início da transição de entrada. O schema em `.agents/skills/bareminimum-video/references/brief.schema.json` descreve o formato, mas o compiler/renderer são a validação autoritativa. Para captions parciais e tracks de áudio locais use manifesto direto e raiz local autorizada. `project:preflight` lista runtime, ferramentas, compatibilidade, orçamento e assets declarados sem executar briefs; `project:qa` exige uma renderização existente, valida ffprobe/sidecars e decodifica amostras em uma contact sheet, sem alegar inspeção visual automática. Fixture NOVA: 252 frames, 8,4 s. Três avaliações manuais e render real constam em `orchestration/reports/BM-006.md`; discovery de Skill em sessão nova permanece não verificado.

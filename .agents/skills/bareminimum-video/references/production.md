@@ -8,17 +8,18 @@
 - Render budget default: <=4 Mpx/frame, <=900 frames, <=30 s, concurrency 4. Longer durations require explicit supported limits. Use smaller previews and intentional pacing.
 - Formats: portrait 720x1280, landscape 1280x720, square 720x720 in the brief compiler; direct manifest supports other valid even dimensions.
 
-## Brief compiler
-examples/brief-launch.json is a working-contract fixture pending integrated verification. Required metadata: version=1, title, audience, objective, direction, format, fps, beats. Each beat: id, kind, durationMs, intent, props; optional caption, transition {type,durationMs}, sfx [{effect,offsetMs,durationMs,gain}]. Props are the normal renderer props; composition keyframes stay local integer frames. Timing uses rounded cumulative boundaries to avoid per-shot drift. Caption is whole shot, not inferred speech alignment. SFX offsets are relative to shot start. For finer caption intervals, local tracks or custom sizes use direct manifest. Storyboard preserves requested times, frame boundaries and actual times. Full validator is separate from the pure compiler.
+## Brief compiler and diagnostics
+`examples/brief-launch.json` is an integrated fixture. Required metadata: version=1, title, audience, objective, direction, format, fps, beats. Each beat: id, kind, durationMs, intent, props; optional caption, transition {type,durationMs}, sfx [{effect,offsetMs,durationMs,gain}]. The machine-readable authoring shape is `references/brief.schema.json`; semantic props remain compiler/renderer validated. Props use normal renderer contracts; composition keyframes stay local integer frames. Timing uses rounded cumulative boundaries to avoid per-shot drift. Caption is whole beat (including incoming transition), not inferred speech alignment. SFX offsets are relative to beat start. For partial caption intervals, local audio tracks or custom sizes use direct manifest. Storyboard preserves requested times and actual frame boundaries.
 
 ## Commands (from repo root)
 npm run brief:compile -- examples/brief-launch.json out/nova-project
 npm run project:validate -- out/nova-project/manifest.json
+npm run project:preflight -- out/nova-project/manifest.json
 node src/render/preview.mjs out/nova-project/manifest.json out/nova-project/preview.png
 node src/render/render.mjs out/nova-project/manifest.json out/nova-project/final.mp4
-ffprobe -v error -show_streams -show_format -of json out/nova-project/final.mp4
+npm run project:qa -- out/nova-project/manifest.json out/nova-project/final.mp4 out/nova-project/qa
 
-Compile output must be a new directory; use a new revision directory for iteration. Do not overwrite a user's existing work. Validation reports manifest-only status, not file/media availability.
+Compile output and QA report directory must be new directories; use a new revision directory for iteration. Do not overwrite a user's existing work. Preflight reports `manifest-valid` separately from `renderApproved`, checks Node/Sharp/FFmpeg/ffprobe/libx264, optional Chrome, backend compatibility, render budget and declared local assets. It does not download or execute briefs/assets, prove WebGL context startup or render media. QA uses ffprobe, verifies video/audio timing and expected SRT/VTT contents, decodes representative frames and writes a JSON report plus contact sheet (<=500 KiB). Inspect the sheet yourself; the tool does not make an automated visual-quality claim. Output validation is not proof of factual accuracy or audio listening.
 
 ## Creative checklist
 Story first: hook, progression, payoff. Establish palette, typographic scale, safe areas and rhythm; vary composition by shot. Prefer a deliberate motion vocabulary and restrained effects. Check actual rendered frames, not only SVG. Respect rights and privacy. If adapting a project, preserve original and only modify requested elements.

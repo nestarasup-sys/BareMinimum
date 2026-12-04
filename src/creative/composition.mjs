@@ -42,6 +42,10 @@ function validateTracks(tracks,duration,state){
   }
 }
 function validateLayer(layer,duration,depth,state){
+  try{validateLayerFields(layer,duration,depth,state);}
+  catch(error){throw new Error(`Layer ${typeof layer?.id==="string"?layer.id:"<unknown>"}: ${error.message}`,{cause:error});}
+}
+function validateLayerFields(layer,duration,depth,state){
   state.layers++;if(state.layers>MAX_LAYERS)throw new RangeError(`Composition complexity exceeds ${MAX_LAYERS} layers`);
   if(typeof layer?.type!=="string"||!(["group",...Object.keys(BASE_TYPES)].includes(layer.type)))throw new TypeError("Unknown layer type; type must be a string");
   const common=["id","type","fill","gradient","stroke","transform","tracks","reveal","glow"];

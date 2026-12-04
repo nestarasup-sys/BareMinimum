@@ -57,3 +57,9 @@
 - BM-005 aceita, CI 47227599764 confirmado.
 - Skill local bareminimum-video com workflow, referências e casos de avaliação; compiler de brief com storyboard, arredondamento cumulativo, SFX/captions/transições e validação reutilizada; CLI de produção, fixture NOVA e testes.
 - 29 verificações do compiler puro executadas no ambiente JS; integração Node/CLI, descoberta da Skill e render do fixture ainda pendentes. Sem dependências novas.
+
+## 2026-12-03 — BM-006 / execução do Codex
+- Integração local concluída: 66/66 testes; quickstart brief→manifest→preflight→preview→render→QA; smokes short/audio/creative e WebGL aprovados. Fixture NOVA: 720×1280, 30 fps, 252 frames/8,4 s, áudio AAC e três legendas.
+- Adicionados preflight (runtime, FFmpeg/libx264, ffprobe, Chrome opcional, orçamento/asset paths) e QA real com ffprobe, validação de sidecars/áudio, decode amostras, JSON e contact sheet <=500 KiB. Brief source é preservado e erros indicam beat/layer.
+- Três pedidos originais renderizados (vertical SaaS 10 s, educação paisagem 8 s, produto 3D WebGL 6 s); dois estilos de authoring, revisão sem sobrescrever e folhas leves inspecionadas. Descoberta da Skill em sessão separada não verificada; transições WebGL continuam explicitamente rejeitadas e B-027 fica para BM-007.
+- O workflow CI existente executará a suíte acima no commit de `main`; nenhuma dependência nova.

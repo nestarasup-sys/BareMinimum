@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "Evaporação em três ideias",
+  "audience": "Estudantes iniciantes de ciências",
+  "objective": "Explicar em linguagem simples como ocorre a evaporação",
+  "direction": "Paisagem clara, azul-marinho e ciano; metáforas visuais simples, sem dados inventados",
+  "format": "landscape",
+  "fps": 30,
+  "theme": "light",
+  "beats": [
+    {"id":"question","kind":"typography","durationMs":2000,"intent":"Apresentar a pergunta central","props":{"text":"PARA ONDE VAI\nA ÁGUA?"},"caption":"Para onde vai a água líquida?"},
+    {"id":"process","kind":"education","durationMs":3600,"intent":"Explicar a passagem de moléculas da superfície ao ar","props":{"title":"Evaporação","steps":[{"label":"Energia","detail":"A água recebe energia do ambiente"},{"label":"Superfície","detail":"Moléculas escapam para o ar"},{"label":"Vapor","detail":"A água passa ao estado gasoso"}]},"transition":{"type":"crossfade","durationMs":300},"caption":"Com energia, moléculas da superfície passam ao ar como vapor."},
+    {"id":"summary","kind":"infographic","durationMs":2400,"intent":"Resumir a mudança de estado","props":{"title":"Líquido → vapor","values":[1,2,3]},"transition":{"type":"wipe","durationMs":300},"caption":"Isso é evaporação; ela pode ocorrer abaixo do ponto de ebulição."}
+  ]
+}

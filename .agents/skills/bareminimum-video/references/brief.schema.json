@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nestarasup-sys/BareMinimum/blob/main/.agents/skills/bareminimum-video/references/brief.schema.json",
+  "title": "BareMinimum structured production brief v1",
+  "description": "Authoring shape for the deterministic compiler. The compiler and renderer remain authoritative for semantic and scene-prop validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "audience", "objective", "direction", "format", "fps", "beats"],
+  "properties": {
+    "version": {"const": 1},
+    "title": {"type": "string", "minLength": 1, "maxLength": 100},
+    "audience": {"type": "string", "minLength": 1, "maxLength": 160},
+    "objective": {"type": "string", "minLength": 1, "maxLength": 300},
+    "direction": {"type": "string", "minLength": 1, "maxLength": 400},
+    "format": {"enum": ["portrait", "landscape", "square"]},
+    "fps": {"enum": [24, 25, 30, 50, 60]},
+    "theme": {"enum": ["dark", "light"]},
+    "beats": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"$ref": "#/$defs/beat"}}
+  },
+  "$defs": {
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "durationMs", "intent", "props"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+        "kind": {"enum": ["typography", "logo", "infographic", "product", "education", "three-d", "composition"]},
+        "durationMs": {"type": "integer", "minimum": 100, "maximum": 30000},
+        "intent": {"type": "string", "minLength": 1, "maxLength": 300},
+        "props": {"type": "object", "description": "Scene-specific renderer props; validated by the compiler/renderer, not closed by this descriptive schema."},
+        "caption": {"type": "string", "minLength": 1, "maxLength": 240},
+        "transition": {"type": "object", "additionalProperties": false, "required": ["type", "durationMs"], "properties": {"type": {"enum": ["crossfade", "wipe"]}, "durationMs": {"type": "integer", "minimum": 1}}},
+        "sfx": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["effect", "offsetMs", "durationMs", "gain"], "properties": {"effect": {"enum": ["pulse", "chime", "sweep"]}, "offsetMs": {"type": "integer", "minimum": 0}, "durationMs": {"type": "integer", "minimum": 1, "maximum": 2000}, "gain": {"type": "number", "minimum": 0, "maximum": 1}}}}
+      }
+    }
+  }
+}

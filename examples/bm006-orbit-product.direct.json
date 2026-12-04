@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {"id":"orbit-hero","kind":"three-d","durationInFrames":90,"props":{"title":"ORBIT / FORMA","shape":"octahedron","material":"cyan","turns":0.5,"camera":"hero"}},
+    {"id":"orbit-view","kind":"three-d","durationInFrames":90,"props":{"title":"ORBIT / VOLUME","shape":"cube","material":"gold","turns":0.75,"camera":"orbit"}}
+  ],
+  "captions": [
+    {"startFrame":0,"endFrame":90,"text":"Estudo visual conceitual."},
+    {"startFrame":90,"endFrame":180,"text":"Geometria procedural; não representa produto real."}
+  ]
+}

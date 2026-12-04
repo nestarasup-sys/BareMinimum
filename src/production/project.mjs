@@ -14,6 +14,12 @@ export function validateProject(manifest, options = {}) {
 
 export function prepareProduction(brief,options={}) {
   const result = compileBrief(brief);
-  const validation = validateProject(result.manifest,options);
-  return {...result,validation};
+  let validation;
+  try{validation=validateProject(result.manifest,options);}
+  catch(error){
+    const scene=result.manifest.scenes.find(item=>error.message.includes(item.id));
+    if(scene)throw new Error(`Beat ${scene.id} (${scene.kind}): ${error.message}`,{cause:error});
+    throw error;
+  }
+  return {...result,sourceBrief:brief,validation};
 }

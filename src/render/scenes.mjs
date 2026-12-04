@@ -22,7 +22,7 @@ export function prepareVideo(spec) {
   paletteFor(theme);
   for (const scene of plan.timeline) {
     if (scene.kind === "composition") {
-      validateComposition(scene.props,scene.durationInFrames);
+      try{validateComposition(scene.props,scene.durationInFrames);}catch(error){throw new Error(`Scene ${scene.id}: ${error.message}`,{cause:error});}
       continue;
     }
     if (scene.kind === "three-d") {
