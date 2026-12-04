@@ -5,7 +5,7 @@ import {createReadStream} from 'node:fs';
 import {basename, dirname, extname, isAbsolute, relative, resolve, sep} from 'node:path';
 import sharp from 'sharp';
 import {mixAudioWav} from '../audio/media.mjs';
-import {captionAtFrame, captionSvg, exportCaptions} from '../audio/captions.mjs';
+import {captionAtFrame, exportCaptions} from '../audio/captions.mjs';
 import {prepareVideo, renderFrameSvg} from './scenes.mjs';
 import {prepareVisualResources, getVisualResources, validateVisualResourceBudget} from './visual-resources.mjs';
 import {composeTransitionFrame} from './transition-compositor.mjs';
@@ -23,7 +23,7 @@ const SOURCE_FILES = [
   'src/render/visual-resources.mjs','src/render/qa.mjs','src/render/budget.mjs',
   'src/render/extra-scenes.mjs','src/render/motion.mjs','src/render/palette.mjs','src/render/text.mjs',
   'src/render/3d/webgl.mjs','src/render/3d/three-d.mjs','src/render/3d/scene-model.mjs','src/render/3d/camera-rig.mjs',
-  'src/audio/cues.mjs','src/audio/media.mjs','src/audio/captions.mjs',
+  'src/creative/typography.mjs','src/audio/cues.mjs','src/audio/media.mjs','src/audio/captions.mjs',
   'src/render/long-pipeline.mjs','src/render/long.mjs'
 ];
 
@@ -87,11 +87,11 @@ export async function renderLongVideo(spec, outputLocation, options = {}) {
   let frameRenderer;
   try {
     let phase = performance.now();
-    planWithResources = await prepareVisualResources(plan, {assetRoot:options.assetRoot,signal});
+    planWithResources = await prepareVisualResources(plan, {assetRoot:options.assetRoot,signal,captionMode});
     const resources = getVisualResources(planWithResources).stats;
     const budget = {concurrency:2,estimatedWorkingBytes:pixels*4*2+(plan.timeline.some(s=>s.transitionIn)?pixels*12:0)};
     validateVisualResourceBudget(budget, resources);
-    const visualWorkingBytes=budget.estimatedWorkingBytes+resources.embeddedBytes*(budget.concurrency+2)+resources.decodedPixels*4+resources.fontBytes+resources.measurementCacheBytes;
+    const visualWorkingBytes=budget.estimatedWorkingBytes+resources.embeddedBytes*(budget.concurrency+2)+resources.decodedPixels*4+resources.fontBytes+resources.measurementCacheBytes+resources.captionOverlayBytes;
     if(visualWorkingBytes>MAX_LONG_VISUAL_BYTES)throw new RangeError(`Long render visual resources need ${visualWorkingBytes} bytes; budget is ${MAX_LONG_VISUAL_BYTES}`);
     const audioWorkingBytes=spec.audio===undefined?0:(spec.audio.tracks?.length?310*MIB:96*MIB);
     if(visualWorkingBytes+audioWorkingBytes>512*MIB)throw new RangeError(`Long render combined visual/audio budget needs ${visualWorkingBytes+audioWorkingBytes} bytes; budget is ${512*MIB}`);
@@ -203,7 +203,7 @@ async function encodeSegment({plan,window,path,ffmpegPath,timeoutMs,signal,frame
   const child=spawn(ffmpegPath,['-hide_banner','-loglevel','error','-nostdin','-y','-f','image2pipe','-vcodec','png','-framerate',String(plan.fps),'-i','pipe:0','-frames:v',String(window.frames),'-an','-c:v','libx264','-preset','medium','-crf','14','-pix_fmt','yuv420p','-g',String(plan.fps*2),'-sc_threshold','0','-video_track_timescale','90000','-movflags','+faststart','-f','mp4',path],{windowsHide:true,stdio:['pipe','ignore','pipe']});
   const state=monitor(child,timeoutMs,signal);
   const renderBase=async frame=>frameRenderer?await frameRenderer(frame):await sharp(Buffer.from(renderFrameSvg(plan,frame,{transitions:false}))).png({compressionLevel:1,effort:1}).toBuffer();
-  const overlay=async(png,frame)=>{if(captionMode==='sidecar')return png;const caption=captionSvg(captionAtFrame(plan.captions,frame),plan.width,plan.height);return caption?sharp(png).composite([{input:caption}]).png().toBuffer():png;};
+  const overlay=async(png,frame)=>{if(captionMode==='sidecar')return png;const cue=captionAtFrame(plan.captions,frame),caption=cue?getVisualResources(plan).caption(cue):undefined;return caption?sharp(png).composite([caption]).png().toBuffer():png;};
   try {
     for await(const {frame,png} of renderFrameWindow(plan,{...window,concurrency:2,signal,renderBase,compose:composeTransitionFrame,overlay})) {
       const sample=expectedSamples.find(item=>item.frame===frame);if(sample)await writeFile(sample.path,png,{flag:'w'});

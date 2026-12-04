@@ -2,7 +2,7 @@ import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
 import {getVisualResources} from "./visual-resources.mjs";
 import {validateComposition,renderComposition} from "../creative/composition.mjs";
 import {prepareAudio} from "../audio/cues.mjs";
-import {prepareCaptions} from "../audio/captions.mjs";
+import {prepareCaptions,prepareCaptionStyle} from "../audio/captions.mjs";
 import {validateThreeDProps,renderThreeD} from "./3d/three-d.mjs";
 import {threeDComplexity} from "./3d/scene-model.mjs";
 import {EXTRA_PROPS, validateExtraProps, renderExtraScene} from "./extra-scenes.mjs";
@@ -20,9 +20,10 @@ export function prepareVideo(spec, {long = false} = {}) {
   const plan = planVideo(spec);
   if (long && plan.durationInFrames / plan.fps > 300) throw new RangeError('Long render exceeds 300 seconds');
   prepareAudio(spec.audio, plan, long ? {maxDurationSeconds: 300, maxTracks: 2} : undefined);
-  const captions = prepareCaptions(spec.captions, plan, long ? {maxCaptions: 600} : undefined);
   const theme = Object.hasOwn(spec, "theme") ? spec.theme : "dark";
   paletteFor(theme);
+  const captionStyle=prepareCaptionStyle(spec.captionStyle,theme);
+  const captions = prepareCaptions(spec.captions, plan, {...(long?{maxCaptions:600}:{}),captionStyle});
   for (const scene of plan.timeline) {
     if (scene.kind === "composition") {
       try{validateComposition(scene.props,scene.durationInFrames);}catch(error){throw new Error(`Scene ${scene.id}: ${error.message}`,{cause:error});}
@@ -65,7 +66,7 @@ export function prepareVideo(spec, {long = false} = {}) {
   }
   if(meshCount>512)throw new RangeError('Project exceeds the 512 custom 3D mesh budget');
   if(triangleCount>250_000)throw new RangeError('Project exceeds the 250000 custom 3D triangle budget');
-  return {...plan, theme, captions};
+  return {...plan, theme, captionStyle, captions};
 }
 
 export function sceneForFrame(plan, frame) {

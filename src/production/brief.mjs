@@ -1,5 +1,7 @@
 // Structured authoring input -> manifest and storyboard. Not a natural-language model.
 import {SCENE_KINDS} from "../core/timeline.mjs";
+import {prepareCaptionStyle} from "../audio/captions.mjs";
+import {createStyleBible} from "../creative/art-direction.mjs";
 const FORMATS=Object.freeze({"portrait":[720,1280],"landscape":[1280,720],"square":[720,720]});
 function record(value,required,optional,label){
   if(!value||typeof value!=="object"||Array.isArray(value)||required.some(k=>!Object.hasOwn(value,k))||Object.keys(value).some(k=>!required.includes(k)&&!optional.includes(k)))throw new TypeError("Invalid "+label+" fields");
@@ -14,13 +16,15 @@ function ms(value,min,max,label){
 }
 
 export function compileBrief(brief){
-  record(brief,["version","title","audience","objective","direction","format","fps","beats"],["theme"],"brief");
+  record(brief,["version","title","audience","objective","direction","format","fps","beats"],["theme","captionStyle","artDirection"],"brief");
   if(brief.version!==1)throw new RangeError("Unsupported brief version");
   for(const [field,limit] of [["title",100],["audience",160],["objective",300],["direction",400]])note(brief[field],limit,field);
   if(typeof brief.format!=="string"||!Object.hasOwn(FORMATS,brief.format))throw new RangeError("Unknown format");
   if(![24,25,30,50,60].includes(brief.fps))throw new RangeError("Unsupported fps");
   const theme=Object.hasOwn(brief,"theme")?brief.theme:"dark";
   if(!["dark","light"].includes(theme))throw new RangeError("Unsupported theme");
+  const captionStyle=Object.hasOwn(brief,"captionStyle")?prepareCaptionStyle(brief.captionStyle,theme):prepareCaptionStyle({version:1,preset:"clean",output:"burn-in"},theme);
+  const artDirection=createStyleBible({...brief.artDirection,theme});
   if(!Array.isArray(brief.beats)||brief.beats.length<1||brief.beats.length>24)throw new RangeError("Expected 1-24 beats");
   const [width,height]=FORMATS[brief.format],fps=brief.fps;
   const frameAt=t=>Math.round(t*fps/1000);
@@ -67,7 +71,7 @@ export function compileBrief(brief){
     elapsed=endMs;
     }catch(error){const id=typeof beat?.id==="string"?beat.id:"<unknown>";if(error.message.startsWith(`Beat ${id}:`))throw error;throw new Error(`Beat ${id}: ${error.message}`,{cause:error});}
   }
-  const manifest={version:1,width,height,fps,theme,scenes,...(cues.length?{audio:{cues}}:{}),...(captions.length?{captions}:{})};
-  const storyboard={version:1,title:brief.title,audience:brief.audience,objective:brief.objective,direction:brief.direction,format:brief.format,fps,width,height,requestedDurationMs:elapsed,durationInFrames:frameAt(elapsed),actualDurationMs:frameAt(elapsed)*1000/fps,shots};
+  const manifest={version:1,width,height,fps,theme,captionStyle,scenes,...(cues.length?{audio:{cues}}:{}),...(captions.length?{captions}:{})};
+  const storyboard={version:1,title:brief.title,audience:brief.audience,objective:brief.objective,direction:brief.direction,format:brief.format,fps,width,height,artDirection,requestedDurationMs:elapsed,durationInFrames:frameAt(elapsed),actualDurationMs:frameAt(elapsed)*1000/fps,shots};
   return {manifest,storyboard};
 }

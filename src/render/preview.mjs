@@ -2,7 +2,7 @@ import {mkdir, readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import sharp from "sharp";
 import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
-import {captionAtFrame,captionSvg} from "../audio/captions.mjs";
+import {captionAtFrame} from "../audio/captions.mjs";
 import {sampleFrames} from "./qa.mjs";
 import {prepareVisualResources,getVisualResources,validateVisualResourceBudget} from "./visual-resources.mjs";
 import {validateRenderBudget} from "./budget.mjs";
@@ -19,20 +19,23 @@ for(const arg of process.argv.slice(2)){
     if(name==="--asset-root")options.assetRoot=value;
     else if(name==="--backend")options.backend=value;
     else if(name==="--webgl-device")options.webglDevice=value;
+    else if(name==="--captions")options.captionMode=value;
     else if(name==="--scale")options.scale=Number(value);
     else throw new TypeError("Unknown preview option: "+name);
   }
 }
-if(positional.length>2)throw new TypeError("Usage: preview [manifest.json] [output.png] [--backend=cpu|webgl] [--webgl-device=software|hardware] [--scale=0.5..1] [--asset-root=DIR]");
+if(positional.length>2)throw new TypeError("Usage: preview [manifest.json] [output.png] [--backend=cpu|webgl] [--webgl-device=software|hardware] [--captions=burn-in|sidecar] [--scale=0.5..1] [--asset-root=DIR]");
 if(!["cpu","webgl"].includes(options.backend))throw new TypeError("preview backend must be cpu or webgl");
 if(!["software","hardware"].includes(options.webglDevice)||options.webglDevice==="hardware"&&options.backend!=="webgl")throw new TypeError("webgl-device hardware requires backend=webgl");
+if(options.captionMode!==undefined&&!['burn-in','sidecar'].includes(options.captionMode))throw new TypeError("captions must be burn-in or sidecar");
 if(!Number.isFinite(options.scale)||options.scale<.25||options.scale>1)throw new RangeError("preview scale must be in [.25,1]");
 const manifestPath = resolve(positional[0] ?? "examples/showcase.json");
 const validated=prepareVideo(JSON.parse(await readFile(manifestPath,"utf8")));
 const previewSize=n=>Math.max(16,Math.floor(n*options.scale/2)*2);
 const resized={...validated,width:previewSize(validated.width),height:previewSize(validated.height)};
 const budget=validateRenderBudget(resized);
-const plan=await prepareVisualResources(resized,options);
+const captionMode=options.captionMode??resized.captionStyle.output;
+const plan=await prepareVisualResources(resized,{...options,captionMode});
 validateVisualResourceBudget(budget,getVisualResources(plan).stats);
 const frames = sampleFrames(plan);
 const samples=new Set(frames),needed=new Set(frames);
@@ -59,8 +62,9 @@ try{
     if(next?.transitionIn)previousFrameCache={frame,png:base};
     if(transitionState&&frame+1>=plan.timeline.find(item=>item.id===transitionState.sceneId).startFrame+plan.timeline.find(item=>item.id===transitionState.sceneId).transitionIn.durationInFrames)transitionState=null;
     if(samples.has(frame)){
-      const caption=captionSvg(captionAtFrame(plan.captions,frame),plan.width,plan.height);
-      rendered.set(frame,caption?await sharp(base).composite([{input:caption}]).png().toBuffer():base);
+      const cue=captionMode==='burn-in'?captionAtFrame(plan.captions,frame):undefined;
+      const caption=cue?getVisualResources(plan).caption(cue):undefined;
+      rendered.set(frame,caption?await sharp(base).composite([caption]).png().toBuffer():base);
     }
   }
 }finally{await frameRenderer?.close?.();}

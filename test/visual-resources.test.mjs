@@ -7,11 +7,26 @@ import sharp from 'sharp';
 import {imageFormat,validateImageLayer,renderImageLayer} from '../src/creative/image-layer.mjs';
 import {layoutTypographyMeasured,validateTypography} from '../src/creative/typography.mjs';
 import {prepareVisualResources,getVisualResources} from '../src/render/visual-resources.mjs';
+import {prepareCaptionStyle} from '../src/audio/captions.mjs';
 const image={id:'photo',type:'image',path:'photo.png',width:.5,height:.5,fit:'cover',focus:{x:1,y:.5}};
 const text={id:'label',type:'text',text:'Forma & ritmo',size:.12,typography:{family:'serif'}};
 const plan=layers=>({width:160,height:160,timeline:[{id:'one',kind:'composition',props:{layers}}]});
 async function fixture(fn){const dir=await mkdtemp(join(tmpdir(),'bm-visual-'));try{const root=join(dir,'root');await mkdir(root);await sharp({create:{width:120,height:60,channels:4,background:{r:230,g:40,b:50,alpha:1}}}).png().toFile(join(root,'photo.png'));await fn(root,dir);}finally{await rm(dir,{recursive:true,force:true});}}
 test('strict image contract and crop',()=>{validateImageLayer(image);for(const path of ['../x.png','/x.png','C:/x.png','https://x.png','x\\y.png','x.svg','a//x.png','NUL.png','x?.png'])assert.throws(()=>imageFormat(path));assert.throws(()=>validateImageLayer({...image,focus:{x:2,y:0}}));assert.throws(()=>validateImageLayer({...image,fit:'contain'}));assert.throws(()=>renderImageLayer(image,160,160));});
+test('clean captions use measured Unicode ink in a compact positioned overlay',async()=>{
+  const cue={startFrame:0,endFrame:30,text:'Ação 👩🏽‍🚀: texto legível'};
+  const source={...plan([]),durationInFrames:30,fps:30,captions:[cue],captionStyle:prepareCaptionStyle({version:1,preset:'clean'},'dark')};
+  const prepared=await prepareVisualResources(source),ctx=getVisualResources(prepared),overlay=ctx.caption(cue),meta=await sharp(overlay.input).metadata();
+  assert.equal(ctx.stats.captionOverlays,1);assert.ok(meta.width<source.width*.82);assert.ok(meta.height<source.height*.2);assert.ok(overlay.left>=source.width*.05);assert.ok(overlay.top>=source.height*.7);assert.ok(meta.width*meta.height>0);
+});
+test('sidecar-only captions skip font measurement and produce no raster overlay unless explicitly overridden',async()=>{
+  const cue={startFrame:0,endFrame:30,text:'Legenda sem alterar a imagem'};
+  const source={...plan([]),durationInFrames:30,fps:30,captions:[cue],captionStyle:prepareCaptionStyle({version:1,preset:'clean',output:'sidecar'},'dark')};
+  const sidecar=await prepareVisualResources(source),sidecarCtx=getVisualResources(sidecar);
+  assert.equal(sidecarCtx.stats.captionOverlays,0);assert.equal(sidecarCtx.caption(cue),undefined);
+  const burnIn=await prepareVisualResources(source,{captionMode:'burn-in'}),overlay=getVisualResources(burnIn).caption(cue);
+  assert.ok(overlay?.input);assert.ok(getVisualResources(burnIn).stats.captionOverlays===1);
+});
 test('prepare once, deduplicate, cache layout, render after source removed',()=>fixture(async root=>{
   const source=plan([text,{id:'g',type:'group',layers:[image,{...image,id:'photo2'}]}]);const prepared=await prepareVisualResources(source,{assetRoot:root});const ctx=getVisualResources(prepared);
   assert.equal(getVisualResources(source),undefined);assert.equal(ctx.stats.imageLayers,2);assert.equal(ctx.stats.uniqueImages,1);assert.equal(ctx.stats.styledLayers,1);assert.equal(ctx.image('one','photo'),ctx.image('one','photo2'));assert.ok(ctx.layout('one','label').fontSize>0);assert.ok(ctx.layout('one','label').lineWidths.every(width=>width<=ctx.layout('one','label').maxWidth));assert.equal(ctx.layout('one','label').estimated,false);assert.equal(ctx.layout('one','label').measurement,'sharp-pango-pixel-layout');assert.match(ctx.layout('one','label').renderUri,/^data:image\/png;base64,/);assert.equal(JSON.stringify(prepared),JSON.stringify(source));

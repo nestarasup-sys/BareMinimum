@@ -17,6 +17,14 @@ test("brief compiles to exact contiguous scenes and timed media",()=>{
   assert.deepEqual(result,prepareProduction(brief));
  assert.equal(validateProject(result.manifest,{backend:"webgl"}).backend,"webgl");
 });
+test("new briefs default to clean burn-in captions and allow explicit sidecar-only output",()=>{
+  const compiled=compileBrief({...brief,beats:[{...beat(1000,"single"),caption:"Ação: ideia clara."}]});
+  assert.deepEqual(compiled.manifest.captionStyle,{version:1,preset:"clean",output:"burn-in",position:"bottom",align:"center",family:"sans",fontFamily:null,fontId:null,weight:500,tracking:0,lineHeight:1.18,maxWidth:.82,maxHeight:.2,maxLines:2,safeMargin:.055,size:.035,treatment:"outline",color:"#f5f4ef",locale:"pt-BR"});
+  assert.equal(compiled.manifest.captions[0].text,"Ação: ideia clara.");
+  const sidecar=compileBrief({...brief,captionStyle:{version:1,preset:"clean",output:"sidecar"},beats:[{...beat(1000,"single"),caption:"Uma legenda"}]});
+  assert.equal(sidecar.manifest.captionStyle.output,"sidecar");
+  assert.throws(()=>compileBrief({...brief,captionStyle:{version:1,preset:"clean",style:"<svg/>"}}),/unsupported fields/);
+});
 test("cumulative time rounding across all supported fps",()=>{
   for(const fps of [24,25,30,50,60]){
     const r=compileBrief({...brief,fps,beats:[beat(333,"a"),beat(334,"b"),beat(335,"c")]});

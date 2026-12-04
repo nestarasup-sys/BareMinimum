@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareCaptions,captionAtFrame,captionSvg,exportCaptions} from '../src/audio/captions.mjs';
+import {prepareCaptions,prepareCaptionStyle,captionAtFrame,captionSvg,exportCaptions} from '../src/audio/captions.mjs';
 const plan={durationInFrames:60,fps:30,width:720,height:1280};
 const captions=[{startFrame:0,endFrame:15,text:'Olá, criação local!'}, {startFrame:15,endFrame:60,text:'Áudio e imagem em sincronia.'}];
 
@@ -27,4 +27,10 @@ test('caption exports keep markup literal and prevent line-based cue injection',
  assert.match(files.srt,/&lt;b&gt;Olá &amp; "mundo"&lt;\/b&gt; 00:00:00,000 --&gt; 99:99:99,999 próxima linha/);
  assert.match(files.vtt,/&lt;b&gt;/);assert.doesNotMatch(files.srt,/<b>|^00:00:00,000 --> 99:99:99,999$/m);
  assert.match(captionSvg(prepareCaptions(source,plan)[0],plan.width,plan.height).toString(),/&lt;b&gt;Olá/);
+});
+test('clean caption bounds fit their safe margins and reject impossible overlay sizes',()=>{
+  const style=prepareCaptionStyle({version:1,preset:'clean',maxWidth:.9,maxHeight:.8,safeMargin:.04},'light');
+  assert.equal(style.color,'#202321');
+  assert.throws(()=>prepareCaptionStyle({version:1,preset:'clean',maxWidth:.95,safeMargin:.04},'dark'),/safe margins/);
+  assert.throws(()=>prepareCaptionStyle({version:1,preset:'clean',maxHeight:.81,safeMargin:.1},'dark'),/safe margins/);
 });

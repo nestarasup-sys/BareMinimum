@@ -3,7 +3,7 @@ import {prepareVisualResources,getVisualResources,validateVisualResourceBudget} 
 import {mkdir, rm, stat, writeFile} from "node:fs/promises";
 import {mixAudioWav} from "../audio/media.mjs";
 import {validateAudioMetadata} from "../audio/cues.mjs";
-import {captionAtFrame, captionSvg, exportCaptions} from "../audio/captions.mjs";
+import {captionAtFrame, exportCaptions} from "../audio/captions.mjs";
 import {basename, dirname, extname, resolve} from "node:path";
 import {randomUUID} from "node:crypto";
 import sharp from "sharp";
@@ -40,6 +40,8 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   const audioPath = `${temporaryPath}.wav`;
   const muxedPath = `${temporaryPath}.audio.mp4`;
   const captionFiles = plan.captions.length ? exportCaptions(plan.captions, plan.fps) : null;
+  const captionMode=options.captionMode??plan.captionStyle.output;
+  if(!['burn-in','sidecar'].includes(captionMode))throw new TypeError('captionMode must be burn-in or sidecar');
   const captionSrtPath = `${outputPath.slice(0, -4)}.srt`, captionVttPath = `${outputPath.slice(0, -4)}.vtt`;
   const captionSrtTemp = `${temporaryPath}.srt`, captionVttTemp = `${temporaryPath}.vtt`;
   const captionSrtBackup = `${temporaryPath}.previous.srt`, captionVttBackup = `${temporaryPath}.previous.vtt`;
@@ -64,7 +66,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   try {
     throwIfAborted(controller.signal);
     let phaseStarted = performance.now();
-    plan=await prepareVisualResources(plan,{assetRoot:options.assetRoot,signal:controller.signal});
+    plan=await prepareVisualResources(plan,{assetRoot:options.assetRoot,signal:controller.signal,captionMode});
     visualResourcesStats=getVisualResources(plan).stats;
     validateVisualResourceBudget(budgets,visualResourcesStats);
     timings.visualPrepareMs=Math.round(performance.now()-phaseStarted);
@@ -98,8 +100,9 @@ export async function renderVideo(spec, outputLocation, options = {}) {
         return png;
       };
       const overlay=async (png,frame)=>{
-        const caption=captionSvg(captionAtFrame(plan.captions,frame),plan.width,plan.height);
-        return caption?await sharp(png).composite([{input:caption}]).png().toBuffer():png;
+        if(captionMode==='sidecar')return png;
+        const cue=captionAtFrame(plan.captions,frame),caption=cue?getVisualResources(plan).caption(cue):undefined;
+        return caption?await sharp(png).composite([caption]).png().toBuffer():png;
       };
       for await (const {png} of renderFrameWindow(plan,{concurrency:budgets.concurrency,signal:controller.signal,renderBase,compose:composeTransitionFrame,overlay})){
         throwIfAborted(controller.signal);

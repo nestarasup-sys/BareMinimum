@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import sharp from 'sharp';
 import {prepareVideo, renderFrameSvg, sceneForFrame} from './scenes.mjs';
 import {prepareVisualResources, getVisualResources} from './visual-resources.mjs';
-import {captionAtFrame, captionSvg} from '../audio/captions.mjs';
+import {captionAtFrame} from '../audio/captions.mjs';
 import {composeTransitionFrame} from './transition-compositor.mjs';
 import {renderLongVideo} from './long-pipeline.mjs';
 import {preflightAudioTracks} from '../audio/media.mjs';
@@ -36,7 +36,7 @@ if(command==='help'){
   if(command==='validate'){
     console.log(JSON.stringify({status:'valid',rendered:false,width:plan.width,height:plan.height,fps:plan.fps,durationInFrames:plan.durationInFrames,durationSeconds:plan.durationInFrames/plan.fps,sceneCount:plan.timeline.length,captions:plan.captions.length,captionMode:options.captionMode,audio:spec.audio!==undefined,backend:options.backend},null,2));
   } else if(command==='preflight'){
-    const prepared=await prepareVisualResources(plan,{assetRoot:options.assetRoot});
+    const prepared=await prepareVisualResources(plan,{assetRoot:options.assetRoot,captionMode:options.captionMode});
     const resources=getVisualResources(prepared).stats;
     const audio=await preflightAudioTracks(spec.audio,plan,{assetRoot:options.assetRoot,ffprobePath:options.ffprobePath??'ffprobe',long:true});
     const ffmpeg=await version(options.ffmpegPath??'ffmpeg'),ffprobe=await version(options.ffprobePath??'ffprobe');
@@ -50,7 +50,7 @@ if(command==='help'){
     if(!outputArg)throw new TypeError('Preview requires a new output directory');
     const directory=resolve(outputArg);
     try{await lstat(directory);throw new Error('Preview output directory already exists; choose a new directory');}catch(error){if(error.code!=='ENOENT')throw error;}
-    const prepared=await prepareVisualResources(plan,{assetRoot:options.assetRoot});
+    const prepared=await prepareVisualResources(plan,{assetRoot:options.assetRoot,captionMode:options.captionMode});
     const frameRenderer=options.backend==='webgl'?await (await import('./3d/webgl.mjs')).createWebGLFrameRenderer({plan:prepared,device:options.webglDevice}):null;
     try{await mkdir(directory,{recursive:true});await createStyleFrames(prepared,directory,frameRenderer,options.captionMode);}finally{await frameRenderer?.close?.();}
   } else {
@@ -71,8 +71,9 @@ async function createStyleFrames(plan,directory,frameRenderer,captionMode){
       const outgoing=await renderBase(scene.startFrame-1);
       png=await composeTransitionFrame(outgoing,png,{type:scene.transitionIn.type,progress:(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames,width:plan.width,height:plan.height});
     }
-    const caption=captionMode==='burn-in'?captionSvg(captionAtFrame(plan.captions,frame),plan.width,plan.height):undefined;
-    if(caption)png=await sharp(png).composite([{input:caption}]).png().toBuffer();
+    const cue=captionMode==='burn-in'?captionAtFrame(plan.captions,frame):undefined;
+    const caption=cue?getVisualResources(plan).caption(cue):undefined;
+    if(caption)png=await sharp(png).composite([caption]).png().toBuffer();
     const file=resolve(directory,`style-frame-${String(i+1).padStart(2,'0')}-f${frame}.png`);
     await writeFile(file,png,{flag:'wx'});
     const thumb=await sharp(png).resize(360,202,{fit:'contain',background:'#111827'}).png().toBuffer();

@@ -4,10 +4,11 @@ import {resolve,relative,isAbsolute,sep} from 'node:path';
 import sharp from 'sharp';
 import {imageFormat} from '../creative/image-layer.mjs';
 import {layoutTypographyMeasured} from '../creative/typography.mjs';
+import {captionOverlay,captionStyleForCue} from '../audio/captions.mjs';
 const contexts=new WeakMap();
-const MAX_FILE=8*1024*1024,MAX_PIXELS=4_000_000,MAX_TOTAL_PIXELS=16_000_000,MAX_URI=2*1024*1024,MAX_EMBEDDED=8*1024*1024,MAX_IMAGES=16,MAX_STYLED=512,MAX_FONTS=8,MAX_FONT_BYTES=32*1024*1024;
+const MAX_FILE=8*1024*1024,MAX_PIXELS=4_000_000,MAX_TOTAL_PIXELS=16_000_000,MAX_URI=2*1024*1024,MAX_EMBEDDED=8*1024*1024,MAX_CAPTION_OVERLAYS=8*1024*1024,MAX_IMAGES=16,MAX_STYLED=512,MAX_FONTS=8,MAX_FONT_BYTES=32*1024*1024;
 const abort=signal=>{if(signal?.aborted)throw signal.reason??new Error('Visual preparation aborted');};
-export function validateVisualResourceBudget(budget,stats){if(budget.estimatedWorkingBytes+stats.embeddedBytes*(budget.concurrency+2)+stats.decodedPixels*4+stats.fontBytes+stats.measurementCacheBytes>512*1024*1024)throw new RangeError('Combined frame and visual resource budget exceeded');}
+export function validateVisualResourceBudget(budget,stats){if(budget.estimatedWorkingBytes+stats.embeddedBytes*(budget.concurrency+2)+stats.decodedPixels*4+stats.fontBytes+stats.measurementCacheBytes+stats.captionOverlayBytes>512*1024*1024)throw new RangeError('Combined frame and visual resource budget exceeded');}
 function contained(root,path){const rel=relative(root,path);return rel!==''&&rel!=='..'&&!rel.startsWith('..'+sep)&&!isAbsolute(rel);}
 async function readBounded(path,signal){
   if(!(await stat(path)).isFile())throw new Error('Image must be a regular file');
@@ -21,10 +22,10 @@ async function readBounded(path,signal){
   }finally{await file.close();}
 }
 export function getVisualResources(plan){return contexts.get(plan);}
-export async function prepareVisualResources(plan,{assetRoot,signal}={}){
+export async function prepareVisualResources(plan,{assetRoot,signal,captionMode}={}){
   abort(signal);
-  const prepared={...plan};const images=new Map(),layouts=new Map(),byPath=new Map(),fontPaths=new Map();
-  let root,totalPixels=0,embeddedBytes=0,imageCount=0,styledCount=0,fontBytes=0;
+  const prepared={...plan};const images=new Map(),layouts=new Map(),captions=new Map(),byPath=new Map(),fontPaths=new Map();
+  let root,totalPixels=0,embeddedBytes=0,captionOverlayBytes=0,imageCount=0,styledCount=0,fontBytes=0;
   const measureCache=new Map();
   const key=(scene,id)=>scene+'/'+id;
   async function authorizedRoot(){if(!assetRoot)throw new Error('Visual layers with local assets require an explicit assetRoot');if(!root){root=await realpath(resolve(assetRoot));if(!(await stat(root)).isDirectory())throw new Error('assetRoot must be a directory');}return root;}
@@ -83,7 +84,25 @@ export async function prepareVisualResources(plan,{assetRoot,signal}={}){
     }
   }
   for(const scene of plan.timeline)if(scene.kind==='composition')await visit(scene.id,scene.props.layers);
+  const cueList=(captionMode??plan.captionStyle?.output??'burn-in')==='sidecar'?[]:(plan.captions??[]),captionStyle=plan.captionStyle??{version:1,preset:'legacy',output:'burn-in'};
+  if(cueList.length>600)throw new RangeError('Caption layout preparation exceeds 600 cues');
+  for(const cue of cueList){
+    abort(signal);
+    if(captionStyle.preset==='legacy'){
+      const overlay=captionOverlay(cue,plan.width,plan.height,captionStyle);
+      captionOverlayBytes+=overlay.input.length;if(captionOverlayBytes>MAX_CAPTION_OVERLAYS)throw new RangeError('Caption overlay budget exceeds 8 MiB');
+      captions.set(cue,Object.freeze(overlay));continue;
+    }
+    const style=captionStyleForCue(captionStyle,cue),typography={family:style.family,fontFamily:style.fontFamily,fontId:style.fontId,locale:style.locale,weight:style.weight,align:style.align,tracking:style.tracking,lineHeight:style.lineHeight,maxWidth:style.maxWidth,maxHeight:style.maxHeight,maxLines:style.maxLines};
+    const fontfile=await fontFile(style),text=cue.text.replace(/[\t\r\n\u2028\u2029]+/gu,' ').replace(/\s+/gu,' ').trim();
+    try{
+      const layout=await layoutTypographyMeasured(text,typography,style.size,plan.width,plan.height,measureCache,{fontfile,fill:style.color,rasterize:true,wrapMode:'word-char'});
+      const overlay=captionOverlay(cue,plan.width,plan.height,style,layout);
+      captionOverlayBytes+=overlay.input.length;if(captionOverlayBytes>MAX_CAPTION_OVERLAYS)throw new RangeError('Caption overlay budget exceeds 8 MiB');
+      captions.set(cue,Object.freeze(overlay));
+    }catch(error){throw new Error(`Caption at frame ${cue.startFrame} cannot be laid out: ${error.message}`,{cause:error});}
+  }
   abort(signal);
-  contexts.set(prepared,Object.freeze({image:(scene,id)=>images.get(key(scene,id)),layout:(scene,id)=>layouts.get(key(scene,id)),stats:Object.freeze({imageLayers:imageCount,uniqueImages:byPath.size,styledLayers:styledCount,fontFiles:fontPaths.size,fontBytes,measurementCacheEntries:measureCache.size,measurementCacheBytes:measureCache.bytes??0,decodedPixels:totalPixels,embeddedBytes})}));
+  contexts.set(prepared,Object.freeze({image:(scene,id)=>images.get(key(scene,id)),layout:(scene,id)=>layouts.get(key(scene,id)),caption:cue=>captions.get(cue),stats:Object.freeze({imageLayers:imageCount,uniqueImages:byPath.size,styledLayers:styledCount,captionOverlays:captions.size,captionOverlayBytes,fontFiles:fontPaths.size,fontBytes,measurementCacheEntries:measureCache.size,measurementCacheBytes:measureCache.bytes??0,decodedPixels:totalPixels,embeddedBytes})}));
   return prepared;
 }
