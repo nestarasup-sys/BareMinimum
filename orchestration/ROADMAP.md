@@ -1,9 +1,9 @@
 # Roadmap — evolução profissional pessoal até BM-020
-BM-000–010 DONE. BM-011 READY (ponteiro CURRENT). BM-012–020 PLANNED. Titular autorizou sequência contínua 04/12/2026, gates obrigatórios, avanço delegado ao Codex. Ordem fixa por dependência neste lote, não criar BM-021. Atualizar status após gates conforme CONTINUOUS; não modificar escopo para simular conclusão.
+BM-000–010 DONE. BM-011 REVIEW (ponteiro CURRENT; CI candidata pendente). BM-012–020 PLANNED. Titular autorizou sequência contínua 04/12/2026, gates obrigatórios, avanço delegado ao Codex. Ordem fixa por dependência neste lote, não criar BM-021. Atualizar status após gates conforme CONTINUOUS; não modificar escopo para simular conclusão.
 
 | Missão | Estado | Foco | Gate principal |
 |---|---|---|---|
-| BM-011 | READY | Produção longa nativa | 300s/9000f, janelas, áudio/captions global, retoma/QA, CI |
+| BM-011 | IN_PROGRESS | Produção longa nativa | 300s/9000f, janelas, áudio/captions global, retoma/QA, CI |
 | [BM-012](missions/BM-012.md) | PLANNED | Qualidade visual, direção artística, legendas editoriais | Premium-20 baseline/after, caption clean/legacy/sidecar e style frames |
 | [BM-013](missions/BM-013.md) | PLANNED | Desempenho, GPU, cache, preview | Profiling e ganho medido, hardware probe, revisão incremental |
 | [BM-014](missions/BM-014.md) | PLANNED | Composição 2D/3D, imagem, tipografia cinética | PNG fixo + 3D + texto no mesmo frame, alpha e transições reais |

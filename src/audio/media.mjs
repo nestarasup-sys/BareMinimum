@@ -1,23 +1,52 @@
 import {spawn} from "node:child_process";
 import {realpath, stat} from "node:fs/promises";
 import {isAbsolute, relative, resolve, sep, extname} from "node:path";
-import {SAMPLE_RATE, synthesizeWav} from "./cues.mjs";
+import {SAMPLE_RATE, prepareAudio, synthesizeWav} from "./cues.mjs";
 
-const MAX_TRACKS = 8, MAX_ASSET_BYTES = 30 * 1024 * 1024, MAX_DECODE_BYTES = 120 * SAMPLE_RATE * 2;
+const MAX_TRACKS = 8, MAX_LONG_TRACKS = 2, MAX_ASSET_BYTES = 30 * 1024 * 1024;
 const FORMATS = new Set([".wav", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac"]);
 
-export async function mixAudioWav(audio, plan, {assetRoot, ffmpegPath = "ffmpeg", ffprobePath = "ffprobe", timeoutMs = 120_000, signal} = {}) {
+export async function preflightAudioTracks(audio,plan,{assetRoot,ffprobePath='ffprobe',timeoutMs=120_000,signal,long=false}={}){
+  const maxTracks=long?MAX_LONG_TRACKS:MAX_TRACKS,maxDurationSeconds=long?300:120;
+  prepareAudio(audio,plan,long?{maxDurationSeconds,maxTracks}:undefined);
+  const tracks=audio?.tracks??[];
+  if(!tracks.length)return {tracks:0,decoded:false,localAssets:[]};
+  if(typeof assetRoot!=='string'||!assetRoot)throw new TypeError('Local audio tracks require an explicit --asset-root directory');
+  const root=await realpath(resolve(assetRoot)),localAssets=[];
+  for(let index=0;index<tracks.length;index++){
+    const track=tracks[index],keys=['path','role','startFrame','gain','durationInFrames','trimStartSeconds','fadeInFrames','fadeOutFrames'];
+    if(!track||typeof track!=='object'||Array.isArray(track)||Object.keys(track).some(key=>!keys.includes(key))||!['path','role','startFrame','gain'].every(key=>Object.hasOwn(track,key)))throw new TypeError(`Invalid local audio track ${index}`);
+    if(typeof track.path!=='string'||!track.path||isAbsolute(track.path)||track.path.split(/[\\/]/).includes('..')||!FORMATS.has(extname(track.path).toLowerCase()))throw new TypeError(`Track ${index} path must be a relative supported audio file`);
+    if(!['narration','music','ambience'].includes(track.role)||!Number.isSafeInteger(track.startFrame)||track.startFrame<0||track.startFrame>=plan.durationInFrames||!Number.isFinite(track.gain)||track.gain<0||track.gain>1)throw new RangeError(`Invalid timing, gain or role for track ${index}`);
+    const trim=track.trimStartSeconds??0,durationFrames=track.durationInFrames??plan.durationInFrames-track.startFrame,fadeIn=track.fadeInFrames??0,fadeOut=track.fadeOutFrames??0;
+    if(!Number.isSafeInteger(durationFrames)||durationFrames<1||durationFrames>plan.durationInFrames-track.startFrame||!Number.isFinite(trim)||trim<0||trim>maxDurationSeconds||!Number.isSafeInteger(fadeIn)||fadeIn<0||fadeIn>durationFrames||!Number.isSafeInteger(fadeOut)||fadeOut<0||fadeOut>durationFrames)throw new RangeError(`Invalid duration, trim or fade for track ${index}`);
+    const path=await realpath(resolve(root,track.path)),rel=relative(root,path);
+    if(!rel||rel==='..'||rel.startsWith(`..${sep}`)||isAbsolute(rel))throw new TypeError(`Track ${index} resolves outside authorized asset root`);
+    const info=await stat(path);
+    if(!info.isFile()||info.size<1||info.size>MAX_ASSET_BYTES)throw new RangeError(`Track ${index} must be a regular file no larger than 30 MiB`);
+    const result=await capture(ffprobePath,['-v','error','-protocol_whitelist','file,pipe','-select_streams','a:0','-show_entries','stream=codec_type,duration,sample_rate,channels:format=duration,size','-of','json',path],{timeoutMs,signal});
+    if(result.code!==0)throw new Error(`Audio asset ${index} ffprobe failed: ${result.stderr.trim()}`);
+    const metadata=JSON.parse(result.stdout),stream=metadata.streams?.[0],sourceDuration=Number(stream?.duration??metadata.format?.duration);
+    if(stream?.codec_type!=='audio'||!Number.isFinite(sourceDuration)||sourceDuration<=trim||sourceDuration>maxDurationSeconds)throw new RangeError(`Audio asset ${index} must contain audio lasting 0-${maxDurationSeconds} s and exceed its trim point`);
+    localAssets.push({path:track.path,role:track.role,bytes:info.size,durationSeconds:sourceDuration,sampleRate:Number(stream.sample_rate),channels:Number(stream.channels),decoded:false});
+  }
+  return {tracks:tracks.length,decoded:false,localAssets};
+}
+
+export async function mixAudioWav(audio, plan, {assetRoot, ffmpegPath = "ffmpeg", ffprobePath = "ffprobe", timeoutMs = 120_000, signal, long = false} = {}) {
   const hasCues = Array.isArray(audio?.cues) && audio.cues.length > 0;
   const tracks = audio?.tracks ?? [];
-  if (tracks.length === 0) return synthesizeWav(audio, plan);
-  if (tracks.length > MAX_TRACKS) throw new RangeError(`audio supports at most ${MAX_TRACKS} local tracks`);
+  const maxTracks = long ? MAX_LONG_TRACKS : MAX_TRACKS;
+  const maxDurationSeconds = long ? 300 : 120;
+  if (tracks.length === 0) return synthesizeWav(audio, plan, long ? {maxDurationSeconds, maxTracks} : undefined);
+  if (tracks.length > maxTracks) throw new RangeError(`audio supports at most ${maxTracks} local tracks in this render mode`);
   const totalSamples = plan.durationInFrames * (SAMPLE_RATE / plan.fps);
   const mixed = new Float32Array(totalSamples);
   if (tracks.length) {
     if (typeof assetRoot !== "string" || !assetRoot) throw new TypeError("Local audio tracks require an explicit --asset-root directory");
     const root = await realpath(resolve(assetRoot));
     const loaded = [];
-    for (let index = 0; index < tracks.length; index++) loaded.push(await decodeTrack(tracks[index], index, root, plan, {ffmpegPath, ffprobePath, timeoutMs, signal}));
+    for (let index = 0; index < tracks.length; index++) loaded.push(await decodeTrack(tracks[index], index, root, plan, {ffmpegPath, ffprobePath, timeoutMs, signal, maxDurationSeconds}));
     const narration = loaded.filter(t => t.role === "narration");
     const background = loaded.filter(t => t.role === "music" || t.role === "ambience");
     const voiceActive = new Uint8Array(totalSamples);
@@ -42,7 +71,7 @@ export async function mixAudioWav(audio, plan, {assetRoot, ffmpegPath = "ffmpeg"
     }
     // Cues are mixed last, remaining independent from narration ducking.
     if (hasCues) {
-      const wav = synthesizeWav({cues: audio.cues}, plan);
+      const wav = synthesizeWav({cues: audio.cues}, plan, {maxDurationSeconds, maxTracks});
       for (let i = 0; i < totalSamples; i++) mixed[i] += wav.readInt16LE(44 + i * 2) / 32768;
     }
   }
@@ -66,7 +95,7 @@ async function decodeTrack(track, index, root, plan, tools) {
   if (!Number.isSafeInteger(track.startFrame) || track.startFrame < 0 || track.startFrame >= plan.durationInFrames || !Number.isFinite(track.gain) || track.gain < 0 || track.gain > 1) throw new RangeError(`Invalid timing or gain for track ${index}`);
   const trim = track.trimStartSeconds ?? 0, fadeIn = track.fadeInFrames ?? 0, fadeOut = track.fadeOutFrames ?? 0;
   const requestedFrames = track.durationInFrames ?? (plan.durationInFrames - track.startFrame);
-  if (!Number.isSafeInteger(requestedFrames) || requestedFrames < 1 || requestedFrames > plan.durationInFrames - track.startFrame || !Number.isFinite(trim) || trim < 0 || trim > 120 || !Number.isSafeInteger(fadeIn) || fadeIn < 0 || fadeIn > requestedFrames || !Number.isSafeInteger(fadeOut) || fadeOut < 0 || fadeOut > requestedFrames) throw new RangeError(`Invalid duration, trim or fade for track ${index}`);
+  if (!Number.isSafeInteger(requestedFrames) || requestedFrames < 1 || requestedFrames > plan.durationInFrames - track.startFrame || !Number.isFinite(trim) || trim < 0 || trim > tools.maxDurationSeconds || !Number.isSafeInteger(fadeIn) || fadeIn < 0 || fadeIn > requestedFrames || !Number.isSafeInteger(fadeOut) || fadeOut < 0 || fadeOut > requestedFrames) throw new RangeError(`Invalid duration, trim or fade for track ${index}`);
   const file = await realpath(resolve(root, track.path));
   const rel = relative(root, file);
   if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new TypeError(`Track ${index} resolves outside authorized asset root`);
@@ -75,11 +104,11 @@ async function decodeTrack(track, index, root, plan, tools) {
   const probe = await capture(tools.ffprobePath, ["-v","error","-protocol_whitelist","file,pipe","-select_streams","a:0","-show_entries","stream=codec_type,duration,sample_rate,channels:format=duration,size","-of","json",file], tools);
   if (probe.code !== 0) throw new Error(`Audio asset ${index} ffprobe failed: ${probe.stderr.trim()}`);
   const metadata = JSON.parse(probe.stdout), stream = metadata.streams?.[0], duration = Number(stream?.duration ?? metadata.format?.duration);
-  if (stream?.codec_type !== "audio" || !Number.isFinite(duration) || duration <= trim || duration > 120) throw new RangeError(`Audio asset ${index} must contain audio lasting 0-120 s and exceed its trim point`);
+  if (stream?.codec_type !== "audio" || !Number.isFinite(duration) || duration <= trim || duration > tools.maxDurationSeconds) throw new RangeError(`Audio asset ${index} must contain audio lasting 0-${tools.maxDurationSeconds} s and exceed its trim point`);
   const limit = Math.min(requestedFrames / plan.fps, duration - trim);
-  const decoded = await capture(tools.ffmpegPath, ["-hide_banner","-loglevel","error","-nostdin","-protocol_whitelist","file,pipe","-i",file,"-ss",String(trim),"-t",String(limit),"-vn","-ac","1","-ar",String(SAMPLE_RATE),"-f","s16le","pipe:1"], {...tools, maxStdout: MAX_DECODE_BYTES});
+  const decoded = await capture(tools.ffmpegPath, ["-hide_banner","-loglevel","error","-nostdin","-protocol_whitelist","file,pipe","-i",file,"-ss",String(trim),"-t",String(limit),"-vn","-ac","1","-ar",String(SAMPLE_RATE),"-f","s16le","pipe:1"], {...tools, maxStdout: tools.maxDurationSeconds * SAMPLE_RATE * 2});
   if (decoded.code !== 0) throw new Error(`Audio asset ${index} decode failed: ${decoded.stderr.trim()}`);
-  const usable = Math.min(decoded.stdoutBuffer.length & ~1, Math.floor(limit * SAMPLE_RATE) * 2, MAX_DECODE_BYTES);
+  const usable = Math.min(decoded.stdoutBuffer.length & ~1, Math.floor(limit * SAMPLE_RATE) * 2, tools.maxDurationSeconds * SAMPLE_RATE * 2);
   const samples = new Float32Array(usable / 2);
   const fadeInSamples = fadeIn * SAMPLE_RATE / plan.fps, fadeOutSamples = fadeOut * SAMPLE_RATE / plan.fps;
   for (let i = 0; i < samples.length; i++) {
@@ -107,7 +136,7 @@ function capture(command, args, {timeoutMs = 120_000, signal, maxStdout = 1_000_
       clearTimeout(timer); signal?.removeEventListener("abort",abort);
       if (signal?.aborted) return reject(signal.reason ?? new Error("Operation aborted"));
       if (timedOut) return reject(new Error(`${command} timed out after ${timeoutMs} ms`));
-      if (overflow) return reject(new RangeError("Decoded audio exceeds the 120-second PCM budget"));
+      if (overflow) return reject(new RangeError("Decoded audio exceeds the configured PCM budget"));
       const stdoutBuffer = Buffer.concat(stdout);
       resolvePromise({code,signal:signalName,stdoutBuffer,stdout:stdoutBuffer.toString("utf8"),stderr:Buffer.concat(stderr).toString("utf8")});
     });

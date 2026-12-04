@@ -40,7 +40,7 @@ export function compileBrief(brief){
     const scene={id:beat.id,kind:beat.kind,durationInFrames,props:beat.props};
     if(Object.hasOwn(beat,"transition")){
       record(beat.transition,["type","durationMs"],[],"transition");
-      if(scenes.length===0||!["crossfade","wipe"].includes(beat.transition.type))throw new RangeError("Invalid incoming transition");
+      if(scenes.length===0||!["crossfade","wipe","dip"].includes(beat.transition.type))throw new RangeError("Invalid incoming transition");
       ms(beat.transition.durationMs,1,beat.durationMs-1,"transition duration");
       const frames=frameAt(startMs+beat.transition.durationMs)-startFrame;
       if(frames<2||frames>=durationInFrames)throw new RangeError("Transition must occupy 2+ frames but not the whole scene");

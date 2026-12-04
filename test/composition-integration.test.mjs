@@ -14,7 +14,7 @@ test('composition kind integrates with the shared timeline and frame renderer',(
 });
 
 test('incoming crossfade and wipe hold the outgoing final frame and preserve global frame numbering',()=>{
- for(const type of ['crossfade','wipe']){
+ for(const type of ['crossfade','wipe','dip']){
   const manifest={version:1,width:160,height:160,fps:24,scenes:[
    {id:'from',kind:'composition',durationInFrames:12,props:{background:'#001122',layers:[{id:'a',type:'rect',fill:'#ffffff',width:.4,height:.4,radius:0}]}},
    {id:'to',kind:'composition',durationInFrames:12,transitionIn:{type,durationInFrames:4},props:{background:'#223344',layers:[{id:'b',type:'ellipse',fill:'#ffcc00',radiusX:.2,radiusY:.3}]}}
@@ -22,7 +22,8 @@ test('incoming crossfade and wipe hold the outgoing final frame and preserve glo
   const plan=prepareVideo(manifest);
   assert.equal(plan.durationInFrames,24);assert.equal(plan.timeline[1].startFrame,12);
   const first=renderFrameSvg(plan,12),last=renderFrameSvg(plan,15),after=renderFrameSvg(plan,16);
-  assert.match(first,/#001122/);assert.match(first,/#223344/);assert.match(last,/#223344/);assert.match(after,/#223344/);
+  if(type==='dip')assert.match(first,/fill="#000000"/);else{assert.match(first,/#001122/);assert.match(first,/#223344/);}
+  assert.match(last,type==='dip'?/fill="#000000"/:/#223344/);assert.match(after,/#223344/);
   assert.match(first,type==='wipe'?/transition-wipe/:/opacity=/);
   assert.doesNotMatch(after,/transition-wipe/);
  }

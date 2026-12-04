@@ -16,10 +16,11 @@ const allowed = Object.freeze({
   infographic: ["title", "values"],
 });
 
-export function prepareVideo(spec) {
+export function prepareVideo(spec, {long = false} = {}) {
   const plan = planVideo(spec);
-  prepareAudio(spec.audio, plan);
-  const captions = prepareCaptions(spec.captions, plan);
+  if (long && plan.durationInFrames / plan.fps > 300) throw new RangeError('Long render exceeds 300 seconds');
+  prepareAudio(spec.audio, plan, long ? {maxDurationSeconds: 300, maxTracks: 2} : undefined);
+  const captions = prepareCaptions(spec.captions, plan, long ? {maxCaptions: 600} : undefined);
   const theme = Object.hasOwn(spec, "theme") ? spec.theme : "dark";
   paletteFor(theme);
   for (const scene of plan.timeline) {
@@ -80,15 +81,15 @@ export function renderFrameSvg(plan, frame, {transitions = true} = {}) {
     const progress=Math.max(0,Math.min(1,(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames));
     const oldContent=renderSceneContent(plan,outgoing),newContent=renderSceneContent(plan,scene);
     const wipe=scene.transitionIn.type==="wipe"?`<clipPath id="transition-wipe"><rect x="0" y="0" width="${round(plan.width*progress)}" height="${plan.height}"/></clipPath>`:"";
-    const layer=scene.transitionIn.type==="crossfade"?`<g>${oldContent}</g><g opacity="${round(progress)}">${newContent}</g>`:`<g>${oldContent}</g><g clip-path="url(#transition-wipe)">${newContent}</g>`;
-    return wrapFrame(plan,scene,`${wipe?`<defs>${wipe}</defs>`:""}${layer}`);
+    const layer=scene.transitionIn.type==="crossfade"?`<g>${oldContent}</g><g opacity="${round(progress)}">${newContent}</g>`:scene.transitionIn.type==="dip"?`<g opacity="${round(progress<.5?1-progress*2:0)}">${oldContent}</g><g opacity="${round(progress>.5?(progress-.5)*2:0)}">${newContent}</g>`:`<g>${oldContent}</g><g clip-path="url(#transition-wipe)">${newContent}</g>`;
+    return wrapFrame(plan,scene,`${wipe?`<defs>${wipe}</defs>`:""}${layer}`,scene.transitionIn.type==="dip");
   }
   return wrapFrame(plan,scene,renderSceneContent(plan,scene));
 }
 
-function wrapFrame(plan,scene,content){
+function wrapFrame(plan,scene,content,dip=false){
   const {width,height}=plan,palette=paletteFor(plan.theme);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${palette.backgroundStart}"/><stop offset="1" stop-color="${palette.backgroundEnd}"/></linearGradient><linearGradient id="accent"><stop stop-color="${palette.accent}"/><stop offset="1" stop-color="${palette.accentAlt}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#bg)"/>${content}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${palette.backgroundStart}"/><stop offset="1" stop-color="${palette.backgroundEnd}"/></linearGradient><linearGradient id="accent"><stop stop-color="${palette.accent}"/><stop offset="1" stop-color="${palette.accentAlt}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="${dip?"#000000":"url(#bg)"}"/>${content}</svg>`;
 }
 
 function renderSceneContent(plan,scene){

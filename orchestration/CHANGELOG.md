@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-04 — BM-011 (executor; candidato local, CI pendente)
+- Modo longo opt-in até 300 s/600 janelas/900 quadros por janela, sem elevar limites curtos; CLI validate/preflight/preview/render e orçamento de mix/armazenamento global.
+- Segmentos H.264 silenciosos com timebase comum, concat demuxer interno `safe=1` por stream-copy, uma mix PCM/AAC global, sidecars SRT/VTT, journal/fingerprint de inputs e retomada apenas de segmentos hash/ffprobe/decode/sample verificados.
+- QA longa inclui decode integral, 9000 timestamps contínuos, 43 amostras de fronteira, comparação pixel-a-pixel pós-concat, áudio 48 kHz com tolerância explícita, contact sheet real e métricas por fase. CI adiciona `smoke:long`; dip-through-black disponível junto de crossfade/wipe.
+- Produção técnica local original 1280×720/30 fps/9000 frames/300 s criada com voz pt-BR local e trilha procedural não redistribuíveis, 26 captions SRT/VTT; dois renders completos após corrigir títulos sobrepostos; mídia fica ignorada em `out/`. Report: `reports/BM-011.md`.
+
 ## 2026-12-04 — BM-009
 - CameraRig integrado em preview/render CPU e WebGL; extensão 3D declarativa de geometrias fechadas, materiais físicos simples, parenting, orçamento agregado e look por cena; SDK gera dados sem executar código do manifesto.
 - Preview WebGL compõe transições e captions pelo caminho compartilhado, suporta escala reduzida e fecha renderer em falha. CPU informa incompatibilidade para features exclusivamente WebGL.

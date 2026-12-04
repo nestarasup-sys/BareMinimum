@@ -16,5 +16,8 @@ test("crossfade and wipe compose arbitrary backend frames with deterministic bou
  assert.deepEqual(await pixel(wipe,1),[0,0,255]);assert.deepEqual(await pixel(wipe,6),[255,0,0]);
  assert.deepEqual(await pixel(await composeTransitionFrame(oldFrame,newFrame,{type:"wipe",progress:0,width:8,height:8})),[255,0,0]);
  assert.deepEqual(await pixel(await composeTransitionFrame(oldFrame,newFrame,{type:"wipe",progress:1,width:8,height:8})),[0,0,255]);
+ assert.deepEqual(await pixel(await composeTransitionFrame(oldFrame,newFrame,{type:"dip",progress:.5,width:8,height:8})),[0,0,0]);
+ assert.deepEqual(await pixel(await composeTransitionFrame(oldFrame,newFrame,{type:"dip",progress:0,width:8,height:8})),[255,0,0]);
+ assert.deepEqual(await pixel(await composeTransitionFrame(oldFrame,newFrame,{type:"dip",progress:1,width:8,height:8})),[0,0,255]);
  await assert.rejects(composeTransitionFrame(oldFrame,newFrame,{type:"wipe",progress:2,width:8,height:8}),/options/);
 });

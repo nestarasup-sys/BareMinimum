@@ -2,9 +2,9 @@ import {escapeXml} from "../render/text.mjs";
 
 const MAX_CAPTIONS = 80;
 
-export function prepareCaptions(captions, plan) {
+export function prepareCaptions(captions, plan, {maxCaptions = MAX_CAPTIONS} = {}) {
   if (captions === undefined) return [];
-  if (!Array.isArray(captions) || captions.length < 1 || captions.length > MAX_CAPTIONS) throw new TypeError(`captions must contain 1-${MAX_CAPTIONS} entries`);
+  if (!Number.isSafeInteger(maxCaptions) || maxCaptions < MAX_CAPTIONS || maxCaptions > 600 || !Array.isArray(captions) || captions.length < 1 || captions.length > maxCaptions) throw new TypeError(`captions must contain 1-${maxCaptions} entries`);
   const result = captions.map((caption, index) => {
     if (!caption || typeof caption !== "object" || Array.isArray(caption) || Object.keys(caption).length !== 3 || !["startFrame", "endFrame", "text"].every(key => Object.hasOwn(caption, key))) throw new TypeError(`Invalid caption ${index}`);
     const {startFrame, endFrame, text} = caption;

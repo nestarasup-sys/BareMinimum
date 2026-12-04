@@ -8,6 +8,12 @@
   },
   "scripts": {
     "test": "node --test",
+    "render:long": "node src/render/long.mjs render",
+    "build:bm011-long": "node scripts/build-bm011-long.mjs",
+    "smoke:long": "node scripts/smoke-long.mjs",
+    "validate:long": "node src/render/long.mjs validate",
+    "preflight:long": "node src/render/long.mjs preflight",
+    "preview:long": "node src/render/long.mjs preview",
     "plan:demo": "node src/cli.mjs examples/showcase.json",
     "preview:demo": "node src/render/preview.mjs examples/showcase.json",
     "render:demo": "node src/render/render.mjs examples/showcase.json",

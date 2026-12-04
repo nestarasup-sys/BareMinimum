@@ -2,14 +2,14 @@
 export const SAMPLE_RATE = 48000;
 const EFFECTS = Object.freeze(['pulse','chime','sweep']);
 const MAX_CUES = 64;
-export function prepareAudio(audio, plan) {
+export function prepareAudio(audio, plan, {maxDurationSeconds = 120, maxTracks = 8} = {}) {
   if (audio === undefined) return undefined;
   if (!audio || typeof audio !== 'object' || Array.isArray(audio) || Object.keys(audio).some(key => !['cues','tracks'].includes(key)) || !Object.keys(audio).length) throw new TypeError('audio accepts only cues and tracks');
   if (audio.cues === undefined && audio.tracks === undefined) throw new TypeError('audio requires cues or tracks');
   if (audio.cues !== undefined && (!Array.isArray(audio.cues) || audio.cues.length > MAX_CUES || (audio.cues.length < 1 && !Array.isArray(audio.tracks)))) throw new TypeError('audio cues must contain 1-64 entries when provided');
-  if (audio.tracks !== undefined && (!Array.isArray(audio.tracks) || audio.tracks.length > 8 || (audio.tracks.length < 1 && (!audio.cues || audio.cues.length < 1)))) throw new TypeError('audio tracks must contain 1-8 entries when provided');
+  if (audio.tracks !== undefined && (!Array.isArray(audio.tracks) || audio.tracks.length > maxTracks || (audio.tracks.length < 1 && (!audio.cues || audio.cues.length < 1)))) throw new TypeError(`audio tracks must contain 1-${maxTracks} entries when provided`);
   const cuesInput = audio.cues ?? [];
-  if (!Number.isInteger(plan.fps) || SAMPLE_RATE % plan.fps !== 0 || !Number.isSafeInteger(plan.durationInFrames) || plan.durationInFrames < 1 || plan.durationInFrames / plan.fps > 120) throw new RangeError('Invalid audio timeline (max 120 s)');
+  if (!Number.isFinite(maxDurationSeconds) || maxDurationSeconds < 1 || maxDurationSeconds > 300 || !Number.isInteger(plan.fps) || SAMPLE_RATE % plan.fps !== 0 || !Number.isSafeInteger(plan.durationInFrames) || plan.durationInFrames < 1 || plan.durationInFrames / plan.fps > maxDurationSeconds) throw new RangeError(`Invalid audio timeline (max ${maxDurationSeconds} s)`);
   const samplesPerFrame = SAMPLE_RATE / plan.fps;
   const cues = cuesInput.map((cue,i) => {
     const keys = ['effect','startFrame','durationInFrames','gain'];
@@ -28,8 +28,8 @@ function wave(effect,t,d) {
   if (effect === 'chime') return (Math.sin(tau*660*t)*0.65 + Math.sin(tau*990*t)*0.25 + Math.sin(tau*1320*t)*0.10) * Math.exp(-4*t/d);
   return Math.sin(tau*(180*t+0.5*700*t*t/d)) * Math.sin(Math.PI*t/d);
 }
-export function synthesizeWav(audio, plan) {
-  const prepared = prepareAudio(audio, plan);
+export function synthesizeWav(audio, plan, options = {}) {
+  const prepared = prepareAudio(audio, plan, options);
   if (!prepared) throw new TypeError('Audio is required');
   const mix = new Float32Array(prepared.totalSamples);
   for (const cue of prepared.cues) {
