@@ -10,14 +10,15 @@ import {renderVideo} from "./pipeline.mjs";
 import {createWebGLFrameRenderer} from "./3d/webgl.mjs";
 
 const manifestPath=resolve(process.argv[2]??"examples/three-d-webgl.json");
-if(process.argv.length>3)throw new Error("Usage: node src/render/smoke-webgl.mjs [manifest.json]");
+const options={};
+for(const arg of process.argv.slice(3))if(arg.startsWith("--asset-root=")&&arg.length>13&&!Object.hasOwn(options,"assetRoot"))options.assetRoot=arg.slice(13);else throw new Error("Usage: node src/render/smoke-webgl.mjs [manifest.json] [--asset-root=DIR]");
 const spec=JSON.parse(await readFile(manifestPath,"utf8"));
 const frames=sampleFrames(prepareVideo(spec),24);
 const directory=await mkdtemp(join(tmpdir(),"bareminimum-webgl-smoke-"));
 const files=[join(directory,"first.mp4"),join(directory,"second.mp4")];
 try{
- const first=await renderVideo(spec,files[0],{createFrameRenderer:createWebGLFrameRenderer});
- const second=await renderVideo(spec,files[1],{createFrameRenderer:createWebGLFrameRenderer});
+ const first=await renderVideo(spec,files[0],{...options,createFrameRenderer:createWebGLFrameRenderer});
+ const second=await renderVideo(spec,files[1],{...options,createFrameRenderer:createWebGLFrameRenderer});
  if(spec.audio!==undefined){assert.ok(first.audio&&second.audio,"WebGL smoke must preserve requested AAC audio");if(spec.captions!==undefined)for(const result of [first,second]){assert.match(await readFile(result.captions.srt,"utf8"),/ --> /);assert.match(await readFile(result.captions.vtt,"utf8"),/^WEBVTT/m)}}
  for(let runIndex=0;runIndex<files.length;runIndex++){
   const pattern=join(directory,`${runIndex+1}-%03d.png`);
@@ -31,6 +32,7 @@ try{
  }
  console.log(`WebGL smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} decoded samples identical.`);
  console.log(`Backend ${first.backend}; render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes,second.peakRssBytes)} bytes; temporary artifacts ${first.temporaryBytes}/${second.temporaryBytes} bytes; limits ${JSON.stringify(first.limits)}.`);
+ console.log(`Visual preparation ${first.timings.visualPrepareMs}/${second.timings.visualPrepareMs}ms; resources ${JSON.stringify(first.visualResources)}.`);
  if(first.audio)console.log(`AAC ${first.audio.sampleRate} Hz mono ${first.audio.duration.toFixed(3)}s${spec.captions!==undefined?"; caption SRT/VTT present":""}.`);
 }finally{await rm(directory,{recursive:true,force:true})}
 

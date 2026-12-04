@@ -9,7 +9,7 @@ import {sampleFrames} from "./qa.mjs";
 import {renderVideo} from "./pipeline.mjs";
 
 const manifestPath = resolve(process.argv[2] ?? "examples/showcase.json");
-if (process.argv.length > 3) throw new Error("Usage: node src/render/smoke.mjs [manifest.json]");
+const options={};for(const arg of process.argv.slice(3))if(arg.startsWith("--asset-root=")&&arg.length>13&&!Object.hasOwn(options,"assetRoot"))options.assetRoot=arg.slice(13);else throw new Error("Usage: node src/render/smoke.mjs [manifest.json] [--asset-root=DIR]");
 const spec = JSON.parse(await readFile(manifestPath, "utf8"));
 const plan = prepareVideo(spec);
 const frames = sampleFrames(plan, 24);
@@ -18,8 +18,8 @@ const firstPath = join(directory, "first render.mp4");
 const secondPath = join(directory, "second render.mp4");
 
 try {
-  const first = await renderVideo(spec, firstPath);
-  const second = await renderVideo(spec, secondPath);
+  const first = await renderVideo(spec, firstPath,options);
+  const second = await renderVideo(spec, secondPath,options);
   for (const file of [firstPath, secondPath]) {
     const pattern = join(directory, `${file === firstPath ? "first" : "second"}-%03d.png`);
     const selection = `select=${frames.map((frame) => `eq(n\\,${frame})`).join("+")}`;
@@ -54,6 +54,7 @@ try {
   console.log(`Smoke passed: ${first.metadata.codec}/${first.metadata.pixelFormat}, ${first.metadata.width}x${first.metadata.height}, ${first.metadata.fps}fps, ${first.metadata.frames} frames, ${first.metadata.duration.toFixed(3)}s; ${frames.length} arbitrary timeline samples identical.`);
   if(audioSummary) console.log(`Audio QA passed${audioSummary}.`);
   console.log(`Render times ${first.elapsedMs}ms / ${second.elapsedMs}ms; peak Node RSS ${Math.max(first.peakRssBytes, second.peakRssBytes)} bytes; temporary artifacts ${first.temporaryBytes}/${second.temporaryBytes} bytes; limits ${JSON.stringify(first.limits)}.`);
+  console.log(`Visual preparation ${first.timings.visualPrepareMs}/${second.timings.visualPrepareMs}ms; resources ${JSON.stringify(first.visualResources)}.`);
 } finally {
   await rm(directory, {recursive: true, force: true});
 }

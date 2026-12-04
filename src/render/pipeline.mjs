@@ -1,5 +1,5 @@
 import {spawn} from "node:child_process";
-import {prepareVisualResources,getVisualResources} from "./visual-resources.mjs";
+import {prepareVisualResources,getVisualResources,validateVisualResourceBudget} from "./visual-resources.mjs";
 import {mkdir, rm, stat, writeFile} from "node:fs/promises";
 import {mixAudioWav} from "../audio/media.mjs";
 import {validateAudioMetadata} from "../audio/cues.mjs";
@@ -57,6 +57,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   let peakRssBytes = process.memoryUsage.rss();
   let encodedMetadata;
   let audioMetadata;
+  let visualResourcesStats;
   let preservedBackupPaths=[];
   const timings = {};
 
@@ -64,8 +65,8 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     throwIfAborted(controller.signal);
     let phaseStarted = performance.now();
     plan=await prepareVisualResources(plan,{assetRoot:options.assetRoot,signal:controller.signal});
-    const visual=getVisualResources(plan).stats;
-    if(budgets.estimatedWorkingBytes+visual.embeddedBytes*(budgets.concurrency+2)+visual.decodedPixels*4>512*1024*1024)throw new RangeError("Combined frame and visual resource budget exceeded");
+    visualResourcesStats=getVisualResources(plan).stats;
+    validateVisualResourceBudget(budgets,visualResourcesStats);
     timings.visualPrepareMs=Math.round(performance.now()-phaseStarted);
     throwIfAborted(controller.signal);
     phaseStarted=performance.now();
@@ -191,7 +192,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     await publishRenderFiles({finalPath,outputPath,captionFiles,captionSrtPath,captionVttPath,captionSrtTemp,captionVttTemp,captionSrtBackup,captionVttBackup});
     return {
       plan, metadata: encodedMetadata, ...(audioMetadata ? {audio: audioMetadata} : {}), ...(captionFiles ? {captions:{srt:captionSrtPath,vtt:captionVttPath}} : {}), outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
-      elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes, timings,
+      elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes, timings, visualResources:visualResourcesStats,
       limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency,transitionOverheadBytes:budgets.transitionOverheadBytes,estimatedWorkingBytes:budgets.estimatedWorkingBytes},
     };
   } catch (error) {

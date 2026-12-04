@@ -59,7 +59,14 @@
     "smoke:programmatic": "node scripts/smoke-programmatic.mjs",
     "smoke:transitions-webgl": "node src/render/smoke-webgl.mjs examples/transitions-webgl-smoke.json",
     "preview:type": "node src/render/preview.mjs examples/typography-editorial.json out/type-preview.png",
-    "render:type": "node src/render/render.mjs examples/typography-editorial.json out/type.mp4"
+    "render:type": "node src/render/render.mjs examples/typography-editorial.json out/type.mp4",
+    "assets:bm008": "node scripts/create-bm008-assets.mjs",
+    "preview:bm008-type": "node src/render/preview.mjs examples/bm008-type-story.json out/bm008-type-preview.png",
+    "render:bm008-type": "node src/render/render.mjs examples/bm008-type-story.json out/bm008-type.mp4",
+    "preview:bm008-image": "node src/render/preview.mjs examples/bm008-image-motion.json out/bm008-image-preview.png --asset-root=out/bm008-assets",
+    "render:bm008-image": "node src/render/render.mjs examples/bm008-image-motion.json out/bm008-image.mp4 --asset-root=out/bm008-assets",
+    "smoke:bm008-webgl": "node src/render/smoke-webgl.mjs examples/bm008-webgl-image-smoke.json --asset-root=out/bm008-assets",
+    "smoke:bm008-image": "node src/render/smoke.mjs examples/bm008-image-motion.json --asset-root=out/bm008-assets"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

@@ -6,8 +6,8 @@ const spec=JSON.parse(await readFile(new URL("../examples/typography-editorial.j
 test("styled text integrates without changing legacy text",()=>{
   const plan=prepareVideo(spec);
   assert.equal(plan.durationInFrames,180);
-  assert.match(renderFrameSvg(plan,40),/font-family="serif"/);
-  assert.match(renderFrameSvg(plan,120),/font-family="sans-serif"/);
+  assert.match(renderFrameSvg(plan,40),/font-family="Georgia"/);
+  assert.match(renderFrameSvg(plan,120),/font-family="Arial"/);
   assert.match(renderFrameSvg(plan,40),/<tspan /);
   assert.notEqual(renderFrameSvg(plan,0),renderFrameSvg(plan,40));
   assert.equal(renderFrameSvg(plan,40),renderFrameSvg(plan,40));

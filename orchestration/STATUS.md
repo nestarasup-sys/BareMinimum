@@ -1,2 +1,2 @@
 # Estado atual — BM-008
-main. Executor reportou BLOCKED no SHA 6002e3f9b97a907deffcf3a09ccb4838fb9e26e8, 82/82 testes e render tipográfico de 6s, sem publicação. Orquestrador desenvolveu preparação assíncrona de recursos + image layer, 3 testes isolados aprovados. BM-008 READY para retomada controlada, leia reports/BM-008-recovery.md. Integração/CI novo, fontes/métricas e produções ainda pendentes. A01–A06 não encerradas. Não iniciar BM-009.
+main. BM-008 retomada no SHA `35641519c5a0b08a9a683ecb4f4b047a3ccfe3f3` após backup externo verificado e fast-forward. Implementação integrada e gates A01–A05 validados localmente; relatório `reports/BM-008.md`. Commit/push e CI final ainda pendentes; A06 permanece aberta. Não iniciar BM-009.

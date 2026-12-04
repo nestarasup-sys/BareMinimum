@@ -4,7 +4,7 @@ import sharp from "sharp";
 import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
 import {captionAtFrame,captionSvg} from "../audio/captions.mjs";
 import {sampleFrames} from "./qa.mjs";
-import {prepareVisualResources} from "./visual-resources.mjs";
+import {prepareVisualResources,getVisualResources,validateVisualResourceBudget} from "./visual-resources.mjs";
 import {validateRenderBudget} from "./budget.mjs";
 
 const positional=[],options={};
@@ -16,8 +16,9 @@ for(const arg of process.argv.slice(2)){
 if(positional.length>2)throw new TypeError("Usage: preview [manifest.json] [output.png] [--asset-root=DIR]");
 const manifestPath = resolve(positional[0] ?? "examples/showcase.json");
 const validated=prepareVideo(JSON.parse(await readFile(manifestPath,"utf8")));
-validateRenderBudget(validated);
+const budget=validateRenderBudget(validated);
 const plan=await prepareVisualResources(validated,options);
+validateVisualResourceBudget(budget,getVisualResources(plan).stats);
 const frames = sampleFrames(plan);
 const tileWidth = 270;
 const tileHeight = Math.max(1, Math.min(480, Math.round(tileWidth * plan.height / plan.width)));

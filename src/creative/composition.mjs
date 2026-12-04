@@ -70,6 +70,7 @@ function validateLayerFields(layer,duration,depth,state){
     if(type==="text"){
       validateSafeText(layer.text,"composition text",Object.hasOwn(layer,"typography")?240:100);
       if(Object.hasOwn(layer,"typography"))validateTypography(layer.text,layer.typography);
+      if(Object.hasOwn(layer,"typography")&&layer.typography.fontId&&(layer.stroke||layer.gradient))throw new TypeError("Custom fontId currently requires text fill without stroke or gradient");
       if(!layer.text.trim())throw new TypeError("Composition text cannot be blank");range(layer.size,.01,.25,"size");
     }
     if(type==="polygon"){
@@ -134,14 +135,15 @@ function shapeMarkup(layer,width,height,frame,defs,prefix,duration,preparedLayou
 }
 function renderLayers(layers,width,height,frame,defs,duration,prefix,local=false,resources,sceneId){
   return layers.map(layer=>{
-    const t=layerTransform(layer,frame,local);let content;
+    const t=layerTransform(layer,frame,local);let content,clip;
     if(layer.type==="group")content=renderLayers(layer.layers,width,height,frame,defs,duration,prefix,true,resources,sceneId);
     else if(layer.type==="image")content=renderImageLayer(layer,width,height,resources?.image(sceneId,layer.id));
     else content=shapeMarkup(layer,width,height,frame,defs,prefix,duration,resources?.layout(sceneId,layer.id));
     if(layer.glow>0&&!defs.some(def=>def.includes(`id="${prefix}-${layer.id}-glow"`)))defs.push(`<filter id="${prefix}-${layer.id}-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${n(layer.glow/2)}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
-    if(layer.reveal){const p=duration<=1?1:frame/(duration-1),start=layer.reveal.start??0,end=layer.reveal.end??1,progress=Math.max(0,Math.min(1,(p-start)/(end-start))),clip=`${prefix}-reveal-${layer.id}`;if(layer.reveal.shape==="wipe")defs.push(`<clipPath id="${clip}"><rect x="0" y="0" width="${n(width*progress)}" height="${height}"/></clipPath>`);else defs.push(`<clipPath id="${clip}"><circle cx="${width/2}" cy="${height/2}" r="${n(Math.hypot(width,height)*progress)}"/></clipPath>`);content=`<g clip-path="url(#${clip})">${content}</g>`;}
+    if(layer.reveal){const p=duration<=1?1:frame/(duration-1),start=layer.reveal.start??0,end=layer.reveal.end??1,progress=Math.max(0,Math.min(1,(p-start)/(end-start)));clip=`${prefix}-reveal-${layer.id}`;if(layer.reveal.shape==="wipe")defs.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="${n(width*progress)}" height="${height}"/></clipPath>`);else defs.push(`<clipPath id="${clip}" clipPathUnits="userSpaceOnUse"><circle cx="${width/2}" cy="${height/2}" r="${n(Math.hypot(width,height)*progress)}"/></clipPath>`);}
     const filter=layer.glow>0?` filter="url(#${prefix}-${layer.id}-glow)"`:"";
-    return `<g opacity="${n(t.opacity)}" transform="translate(${n(t.x*width)} ${n(t.y*height)}) rotate(${n(t.rotation)}) scale(${n(t.scale)})"${filter}>${content}</g>`;
+    const transformed=`<g opacity="${n(t.opacity)}" transform="translate(${n(t.x*width)} ${n(t.y*height)}) rotate(${n(t.rotation)}) scale(${n(t.scale)})"${filter}>${content}</g>`;
+    return clip?`<g clip-path="url(#${clip})">${transformed}</g>`:transformed;
   }).join("");
 }
 export function renderComposition(scene,width,height,prefix=scene.id,resources){const defs=[];const content=renderLayers(scene.props.layers,width,height,scene.localFrame,defs,scene.durationInFrames,prefix,false,resources,scene.id);return`${defs.length?`<defs>${defs.join("")}</defs>`:""}<rect width="${width}" height="${height}" fill="${scene.props.background}"/>${content}`}

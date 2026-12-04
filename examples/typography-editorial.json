@@ -61,7 +61,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#555b55",
             "transform": {
@@ -82,7 +83,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#a84928",
             "transform": {
@@ -127,7 +129,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.42,
               "maxLines": 2,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Georgia"
             },
             "fill": "#252928",
             "transform": {
@@ -172,7 +175,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.14,
               "maxLines": 3,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Arial"
             },
             "fill": "#555b55",
             "transform": {
@@ -225,7 +229,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#a84928",
             "transform": {
@@ -360,7 +365,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#abb8cd",
             "transform": {
@@ -381,7 +387,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#bbf28a",
             "transform": {
@@ -426,7 +433,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.42,
               "maxLines": 2,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Arial"
             },
             "fill": "#e8eef6",
             "transform": {
@@ -471,7 +479,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.14,
               "maxLines": 3,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Arial"
             },
             "fill": "#abb8cd",
             "transform": {
@@ -524,7 +533,8 @@
               "maxWidth": 0.72,
               "maxHeight": 0.08,
               "maxLines": 1,
-              "lineHeight": 1.16
+              "lineHeight": 1.16,
+              "fontFamily": "Consolas"
             },
             "fill": "#bbf28a",
             "transform": {

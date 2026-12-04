@@ -83,3 +83,9 @@
 - Codex reportou BLOCKED no SHA 6002e3f, 82/82 testes e render tipográfico integrado, sem push; relatório local ainda não acessível ao orquestrador.
 - Implementados prepareVisualResources, cache de layout e camada image local, integração experimental CPU/WebGL/preview/preflight e 3 testes isolados verdes; teste integrado novo pendente.
 - Mesma BM-008 permanece READY para retomada controlada, com handoff de docs locais e gates originais preservados.
+
+## 2026-12-03 — BM-008 / retomada e validação do executor
+- Backup externo dos cinco arquivos locais do bloqueio e patch conferido; main fast-forward para 35641519c5a0b08a9a683ecb4f4b047a3ccfe3f3. CI do SHA do orquestrador run 47246497130 success.
+- Pango/Sharp integrado para medidas reais e raster PNG do texto; autorização e limites de fontes/imagens, preparação compartilhada, cache e orçamento. Corrigidos clipping de revelação e colisão da descrição com legenda; adicionados duas produções e fixture sintética gerada localmente.
+- Suíte 90/90, QA de vídeos tipográfico 720×1280/30 fps/10 s e imagem 1280×720/24 fps/12 s, smokes CPU e WebGL/SwiftShader repetíveis com áudio/captions. Relatório `reports/BM-008.md` registra comandos, metadados, revisão visual e limites.
+- A01–A05 validadas localmente. A06 aguarda commit/push e CI do SHA final; missão em IN_PROGRESS. BM-009 não iniciada.

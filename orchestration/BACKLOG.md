@@ -44,10 +44,10 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-030 | P1 | Fechado | Preview declara CPU em cada execução; composição raster compartilhada tem smoke WebGL com transições, áudio e sidecars. Preview WebGL permanece fora do escopo BM-007 |
 | B-031 | P2 | Aberto | Descoberta Skill em sessão nova; teste do titular ou agente separado, sem afirmar descoberta ainda |
 | B-032 | P1 | Fechado | Restauração de sidecar falha injetada: AggregateError lista e preserva o backup; pipeline evita apagar backup preservado, sem alegar transação crash-atomic; regressão BM-007 |
-| B-033 | P2 | Aberto | Ajustar tamanho/hierarquia dos rótulos de apoio no fechamento tipográfico para leitura em telas pequenas; contato BM-007, sem falha de clipping |
+| B-033 | P2 | Fechado | Rótulos auxiliares reposicionados e ajustados para leitura a 360 px na produção tipográfica BM-008; revisão visual no relatório |
 
-| B-034 | P0 | Parcial | Tipografia estilizada, layout estimado e demo isolada; métrica real, fontes autorizadas e integração BM-008 |
-| B-035 | P0 | Aberto | Imagens locais autorizadas e composição segura (sem URL/SVG arbitrário), BM-008 |
-| B-036 | P1 | Aberto | Rótulos pequenos, tipografia Unicode/medição, estilos e direção artística; validar em telas reduzidas |
+| B-034 | P0 | Fechado | Tipografia Pango medida/rasterizada e TTF local autorizado com contenção/limites, integrado a render, preview e preflight; relatório BM-008 |
+| B-035 | P0 | Fechado | PNG/JPEG/WebP local preparado com autorização, realpath, limites, crop/foco e integração CPU/WebGL; relatório BM-008 |
+| B-036 | P1 | Fechado | Unicode/graphemes, medição, hierarquia e direção artística revistos em três proporções e em telas de 360 px; relatório BM-008 |
 
-| B-037 | P0 | Parcial | Bloqueio BM-008: etapa assíncrona e image layer implementadas pelo orquestrador; integração, métricas/fontes, segurança e evidências completas ainda pendentes |
+| B-037 | P0 | Fechado | Recuperação BM-008 integrou preparação assíncrona, segurança, métricas/fontes, assets sintéticos, validação e evidências; relatório BM-008 |
