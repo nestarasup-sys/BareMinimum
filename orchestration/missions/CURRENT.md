@@ -1,7 +1,7 @@
 # Missão atual
 
 ID: BM-010
-Status: IN_PROGRESS
+Status: REVIEW
 Executor: Codex
 Arquivo: [BM-010.md](BM-010.md)
 Relatório esperado: ../reports/BM-010.md

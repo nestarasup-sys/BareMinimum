@@ -107,7 +107,7 @@
 - SDK de diagramas (createMotionPath/routeFlow), exemplo de 37 layers/235 keys, 3 testes isolados e estudo de 6 s renderizado; integração pendente.
 - Prompt 03 permanente para novo ChatGPT; benchmark-agua-v1 de 5 min com motor congelado em pasta solicitada, instruções, rubrica. BM-011 passa a validar 300 s/9000 frames por segmentos e montagem nativos. BM-010 READY. Sem dependências novas.
 
-## 2026-12-04 — BM-010 / execução do Codex (em validação)
+## 2026-12-04 — BM-010 / execução do Codex (REVIEW)
 - Preservado build de diagrama original 6 s/37 layers/235 keys. SDK confiável ampliado com dataChart e simulação seedada qualitativa, além de trajetórias/routeFlow; integrações em produções pessoais 16:9 e 9:16 de 15 s.
 - Dois MP4s H.264/AAC com captions passaram QA; revisão nativa/360 px corrigiu colisão de rótulo na peça de rede. Duas execuções de render comparadas em nove quadros decodificados sem diferenças RGB observadas.
-- CI base encontrou divergência de RGB entre decodes H.264 em plataformas; smoke passou a aplicar limites RGB explícitos, mantendo SDK determinístico exato. Run final ainda pendente; ver `reports/BM-010.md`. Planejamento BM-011 em `plans/BM-011.md`; nenhuma implementação da missão seguinte.
+- CI base encontrou divergência de RGB entre decodes H.264 em plataformas; smoke passou a aplicar limites RGB explícitos, mantendo SDK determinístico exato. CI do commit de implementação 64fec54 verde (47272550757); detalhes em `reports/BM-010.md`. Planejamento BM-011 em `plans/BM-011.md`; nenhuma implementação da missão seguinte.
