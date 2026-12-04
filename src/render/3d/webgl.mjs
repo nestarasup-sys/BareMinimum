@@ -37,6 +37,7 @@ export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_00
   const chrome = await findChromeExecutable();
   const moduleSource = await readFile(THREE_MODULE, "utf8");
   const coreSource = await readFile(THREE_CORE_MODULE, "utf8");
+  const cameraSource = await readFile(new URL("./camera-rig.mjs",import.meta.url),"utf8");
   const server = createServer((request, response) => {
     if (request.url === "/") {
       response.writeHead(200, {"content-type": "text/html; charset=utf-8", "cache-control": "no-store"});
@@ -47,6 +48,9 @@ export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_00
     } else if (request.url === "/three.core.js") {
       response.writeHead(200, {"content-type": "text/javascript; charset=utf-8", "cache-control": "no-store"});
       response.end(coreSource);
+    } else if (request.url === "/camera-rig.mjs") {
+      response.writeHead(200, {"content-type":"text/javascript; charset=utf-8","cache-control":"no-store"});
+      response.end(cameraSource);
     } else {
       response.writeHead(404).end();
     }
@@ -100,6 +104,7 @@ export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_00
 
 const WEBGL_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172c}canvas{display:block}</style></head><body><canvas id="frame"></canvas><script type="module">
 import * as THREE from '/three.module.js';
+import {sampleCameraRig} from '/camera-rig.mjs';
 const canvas=document.querySelector('#frame');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -145,9 +150,17 @@ let activeScene=null;
 window.renderFrame=({frame,scene:data,theme})=>{
  if(activeScene!==data.id){for(const object of [...group.children]){group.remove(object);object.traverse?.(part=>{part.geometry?.dispose();const materials=Array.isArray(part.material)?part.material:[part.material];for(const material of materials){material?.map?.dispose();material?.dispose()}})}addProduct(data.shape,data.material,data.title);activeScene=data.id}
  const lightTheme=theme==='light';scene.background=new THREE.Color(lightTheme?'#eef4ff':'#10172c');floor.material.color.set(lightTheme?0xd8e3f2:0x151e33);
- const p=data.durationInFrames<=1?0:data.localFrame/(data.durationInFrames-1);const phase=p*data.turns*Math.PI*2;
- group.rotation.y=.24+phase*(data.camera==='orbit'?.08:1);group.rotation.x=.035*Math.sin(phase*.5);
- if(data.camera==='orbit'){const angle=.25+phase;camera.position.set(Math.sin(angle)*8.4,1.85+Math.sin(phase*.5)*.3,Math.cos(angle)*8.4)}else{const angle=-.46+p*.92;camera.position.set(Math.sin(angle)*8.0,1.8+Math.sin(phase*.22)*.1,Math.cos(angle)*8.0)}
- camera.lookAt(0,-.08,0);renderer.render(scene,camera);
+ const p=data.durationInFrames<=1?0:data.localFrame/(data.durationInFrames-1);
+ if(data.cameraRig){
+  const pose=sampleCameraRig(data.cameraRig,p);
+  group.rotation.set(0,pose.objectYaw,0);
+  camera.position.set(...pose.position);camera.fov=pose.fov;camera.lookAt(...pose.target);
+ }else{
+  const phase=p*data.turns*Math.PI*2;
+  group.rotation.set(.035*Math.sin(phase*.5),.24+phase*(data.camera==='orbit'?.08:1),0);
+  if(data.camera==='orbit'){const angle=.25+phase;camera.position.set(Math.sin(angle)*8.4,1.85+Math.sin(phase*.5)*.3,Math.cos(angle)*8.4)}else{const angle=-.46+p*.92;camera.position.set(Math.sin(angle)*8.0,1.8+Math.sin(phase*.22)*.1,Math.cos(angle)*8.0)}
+  camera.fov=34;camera.lookAt(0,-.08,0);
+ }
+ camera.updateProjectionMatrix();renderer.render(scene,camera);
 };
 </script></body></html>`;

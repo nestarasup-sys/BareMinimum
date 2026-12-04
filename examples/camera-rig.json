@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "theme": "dark",
+  "scenes": [
+    {
+      "id": "camera-study",
+      "kind": "three-d",
+      "durationInFrames": 180,
+      "props": {
+        "title": "CAMERA / STUDY",
+        "shape": "cube",
+        "material": "gold",
+        "cameraRig": {
+          "spinTurns": 0.1,
+          "keys": [
+            {"at": 0, "azimuth": -35, "elevation": 8, "distance": 10, "fov": 40, "targetY": 0, "ease": "smooth"},
+            {"at": 0.35, "azimuth": 15, "elevation": 30, "distance": 7.5, "fov": 34, "targetY": 0.3, "ease": "smooth"},
+            {"at": 0.7, "azimuth": 90, "elevation": 10, "distance": 9, "fov": 40, "targetY": 0.1, "ease": "smooth"},
+            {"at": 1, "azimuth": 135, "elevation": 0, "distance": 11, "fov": 40, "targetY": 0}
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,24 +1,41 @@
 import {createMesh,visibleFaces,SHAPES} from './mesh.mjs';
 import {fitTextSize,validateSafeText} from '../text.mjs';
+import {validateCameraRig,sampleCameraRig} from './camera-rig.mjs';
 const MATERIALS=Object.freeze({cyan:[86,212,235],gold:[255,185,76],violet:[170,126,255]});
 const rnd=x=>Number(x.toFixed(3));
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 export function validateThreeDProps(props) {
-  const required=['title','shape','material','turns'];
-  const allowed=[...required,'camera'];
-  if(!props||typeof props!=='object'||Array.isArray(props)||required.some(k=>!Object.hasOwn(props,k))||Object.keys(props).some(k=>!allowed.includes(k))) throw new TypeError('three-d requires title, shape, material, turns and optional camera');
+  const required=['title','shape','material'];
+  const allowed=[...required,'turns','camera','cameraRig'];
+  if(!props||typeof props!=='object'||Array.isArray(props)||required.some(k=>!Object.hasOwn(props,k))||Object.keys(props).some(k=>!allowed.includes(k))) throw new TypeError('three-d requires title, shape, material and either turns/optional camera or cameraRig');
   validateSafeText(props.title,'three-d title',48);
   if(!SHAPES.includes(props.shape)||!Object.hasOwn(MATERIALS,props.material)) throw new RangeError('Unsupported three-d shape or material');
-  if(!Number.isFinite(props.turns)||props.turns<0.25||props.turns>3) throw new RangeError('turns must be in [0.25,3]');
-  if(props.camera!==undefined&&!['hero','orbit'].includes(props.camera)) throw new RangeError('camera must be hero or orbit');
+  if(Object.hasOwn(props,'cameraRig')){
+    if(Object.hasOwn(props,'turns')||Object.hasOwn(props,'camera'))throw new TypeError('cameraRig cannot be combined with turns or camera');
+    validateCameraRig(props.cameraRig);
+  }else{
+    if(!Number.isFinite(props.turns)||props.turns<0.25||props.turns>3) throw new RangeError('turns must be in [0.25,3]');
+    if(props.camera!==undefined&&!['hero','orbit'].includes(props.camera)) throw new RangeError('camera must be hero or orbit');
+  }
 }
 export function renderThreeD(scene,width,height,theme='dark') {
-  const {shape,material,title,turns}=scene.props;
+  const {shape,material,title,turns,cameraRig}=scene.props;
   const p=scene.durationInFrames<=1?0:scene.localFrame/(scene.durationInFrames-1);
   const cameraOrbit=scene.props.camera==='orbit';
-  const yaw=0.42+p*turns*Math.PI*2*(cameraOrbit?-1:1),pitch=-0.28+(cameraOrbit?0.12:0.16)*Math.sin(p*Math.PI*2);
-  const faces=visibleFaces(createMesh(shape),{yaw,pitch});
   const size=Math.min(width,height),scale=size*.245,cx=width*.5,cy=height*.50;
+  const mesh=createMesh(shape);
+  let faces;
+  if(cameraRig){
+    const pose=sampleCameraRig(cameraRig,p);
+    // Convex CPU preview only: use the same camera geometry but not the WebGL product mesh or lighting.
+    // Shift projected vertices after visibility calculation so face normals remain centered on the object.
+    const yaw=pose.objectYaw-pose.azimuthRadians,pitch=pose.elevationRadians;
+    const focal=height/(2*scale*Math.tan(pose.fov*Math.PI/360));
+    faces=visibleFaces(mesh,{yaw,pitch,distance:pose.distance,focal,targetY:pose.targetY});
+  }else{
+    const yaw=0.42+p*turns*Math.PI*2*(cameraOrbit?-1:1),pitch=-0.28+(cameraOrbit?0.12:0.16)*Math.sin(p*Math.PI*2);
+    faces=visibleFaces(mesh,{yaw,pitch});
+  }
   const rgb=MATERIALS[material],accent=`rgb(${rgb.join(',')})`,light=theme==='light';
   const text=light?'#0f172a':'#f8fafc',muted=light?'#334155':'#a5b4fc';
   const font=fitTextSize(title,width*.86,size*.079);

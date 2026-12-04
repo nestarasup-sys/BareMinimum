@@ -1,2 +1,2 @@
-# Estado atual — BM-008
-main. BM-008 em REVIEW, aguardando o orquestrador. Base retomada `35641519c5a0b08a9a683ecb4f4b047a3ccfe3f3`; implementação publicada em `9a149fe96afa3d4cab6da620cb0314d0dc7c1921`, CI success (run 47253498887, attempt 2). Evidências, recovery backup, limites e revisão em `reports/BM-008.md`. BM-009 não iniciada.
+# Estado atual — BM-009
+main, 2026-12-04. BM-008 DONE; entrega 434e8bfcf70aa898180125cf37f832604e04dc81, CI 47256194179 success confirmado. 90/90 testes e duas produções reportadas. Orquestrador adicionou CameraRig, teste CPU e wiring WebGL, 5 testes isolados passaram; estudo CPU 180 frames/6 s, WebGL/integrado pendente. BM-009 READY: validar CI base, integrar câmera, avançar materiais/luzes/composição, preview WebGL, qualidade e GPU opcional. Ver reports/BM-009-orchestrator.md. Sem novas dependências; objetivo pessoal. BM-011 explicita vídeos longos de 3 min por segmentos.

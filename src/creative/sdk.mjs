@@ -56,3 +56,5 @@ export const text = Object.freeze({
 });
 
 export {layoutTypography} from "./typography.mjs";
+
+export {validateCameraRig,sampleCameraRig} from "../render/3d/camera-rig.mjs";

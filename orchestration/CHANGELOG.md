@@ -90,3 +90,8 @@
 - Suíte 90/90, QA de vídeos tipográfico 720×1280/30 fps/10 s e imagem 1280×720/24 fps/12 s, smokes CPU e WebGL/SwiftShader repetíveis com áudio/captions. Relatório `reports/BM-008.md` registra comandos, metadados, revisão visual e limites.
 - Primeira tentativa de CI foi cancelada ao limite de 15 min durante apt-get, com mirror Ubuntu baixando pacotes muito lentamente. Retry do mesmo SHA concluiu em 1m26s: npm ci, testes e smokes verdes (run 47253498887, attempt 2).
 - A01–A06 validadas; implementação publicada e missão em REVIEW aguardando orquestrador. BM-009 não iniciada.
+
+## 2026-12-04 — BM-009 / orquestrador
+- BM-008 aprovada, CI 47256194179 success no HEAD entregue; 90/90 reportados, recuperação concluída.
+- CameraRig compartilhado CPU/WebGL com percurso e FOV keyframed, SDK e exemplo. Cinco testes Node isolados passaram, estudo CPU de 6 s renderizado e seis quadros inspecionados; WebGL e integração pendentes.
+- Roadmap explicita produção de vídeos pessoais de 3 min por segmentos em BM-011, sem aumentar hard limits sem evidência. BM-009 READY.

@@ -24,15 +24,17 @@ export function projectPoint([x,y,z],distance,focal) {
   if(!(depth>0.1)) throw new RangeError('Point behind near plane');
   return [focal*x/depth,-focal*y/depth];
 }
-export function visibleFaces(mesh,{yaw,pitch,distance=6,focal=4.5}) {
+export function visibleFaces(mesh,{yaw,pitch,distance=6,focal=4.5,targetY=0}) {
   const vertices=mesh.vertices.map(v=>rotatePoint(v,yaw,pitch));
   const light=unit([-0.5,0.8,1]);
+  const offset=rotatePoint([0,targetY,0],yaw,pitch);
+  const camera=[offset[0],offset[1],distance+offset[2]];
   return mesh.faces.map((indices,index)=>{
     const points=indices.map(i=>vertices[i]),center=mean(points);
     let normal=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));
     if(dot(normal,center)<0) normal=normal.map(v=>-v);
-    const visible=dot(normal,sub([0,0,distance],center))>1e-9;
+    const visible=dot(normal,sub(camera,center))>1e-9;
     const shade=0.24+0.76*Math.max(0,dot(normal,light));
-    return {index,visible,depth:distance-center[2],shade,points:points.map(p=>projectPoint(p,distance,focal))};
+    return {index,visible,depth:camera[2]-center[2],shade,points:points.map(p=>projectPoint(sub(p,offset),distance,focal))};
   }).filter(f=>f.visible).sort((a,b)=>b.depth-a.depth||a.index-b.index);
 }

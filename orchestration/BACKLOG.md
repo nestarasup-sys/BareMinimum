@@ -51,3 +51,8 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-036 | P1 | Fechado | Unicode/graphemes, medição, hierarquia e direção artística revistos em três proporções e em telas de 360 px; relatório BM-008 |
 
 | B-037 | P0 | Fechado | Recuperação BM-008 integrou preparação assíncrona, segurança, métricas/fontes, assets sintéticos, validação e evidências; relatório BM-008 |
+
+| B-038 | P0 | Parcial | CameraRig integrado no código e teste CPU isolado; validar WebGL, continuidade e preview fiel BM-009 |
+| B-039 | P0 | Aberto | Composição 3D reutilizável, materiais fisicamente plausíveis, luzes e pós-processamento; desafios BM-009 |
+| B-040 | P1 | Aberto | Modo GPU físico opcional identificado e medido, comparar SwiftShader; sem alegar aceleração por flag |
+| B-041 | P0 | Aberto | Vídeos pessoais de 3 min ou mais por segmentação e montagem global, preservando áudio, legendas, transições e revisão; BM-011 |
