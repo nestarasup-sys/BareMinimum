@@ -1,4 +1,5 @@
 import {spawn} from "node:child_process";
+import {prepareVisualResources,getVisualResources} from "./visual-resources.mjs";
 import {mkdir, rm, stat, writeFile} from "node:fs/promises";
 import {mixAudioWav} from "../audio/media.mjs";
 import {validateAudioMetadata} from "../audio/cues.mjs";
@@ -14,7 +15,7 @@ import {composeTransitionFrame} from "./transition-compositor.mjs";
 import {sceneForFrame} from "./scenes.mjs";
 
 export async function renderVideo(spec, outputLocation, options = {}) {
-  const plan = prepareVideo(spec);
+  let plan = prepareVideo(spec);
   const budgets = validateRenderBudget(plan, {...RENDER_DEFAULTS, ...options});
   const outputPath = resolve(outputLocation);
   if (extname(outputPath).toLowerCase() !== ".mp4") throw new TypeError("Output file must use the .mp4 extension");
@@ -62,6 +63,12 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   try {
     throwIfAborted(controller.signal);
     let phaseStarted = performance.now();
+    plan=await prepareVisualResources(plan,{assetRoot:options.assetRoot,signal:controller.signal});
+    const visual=getVisualResources(plan).stats;
+    if(budgets.estimatedWorkingBytes+visual.embeddedBytes*(budgets.concurrency+2)+visual.decodedPixels*4>512*1024*1024)throw new RangeError("Combined frame and visual resource budget exceeded");
+    timings.visualPrepareMs=Math.round(performance.now()-phaseStarted);
+    throwIfAborted(controller.signal);
+    phaseStarted=performance.now();
     frameRenderer = options.createFrameRenderer ? await options.createFrameRenderer({plan, signal: controller.signal, timeoutMs: budgets.timeoutMs}) : null;
     timings.backendStartupMs = Math.round(performance.now()-phaseStarted);
     throwIfAborted(controller.signal);

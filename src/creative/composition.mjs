@@ -1,6 +1,7 @@
 // Deterministic, closed SVG composition primitives. Manifest values never become markup.
 import {escapeXml, fitTextSize, validateSafeText} from "../render/text.mjs";
 import {validateTypography,renderTypography} from "./typography.mjs";
+import {validateImageLayer,renderImageLayer} from "./image-layer.mjs";
 
 const LIMITS = Object.freeze({x:[-1,2],y:[-1,2],scale:[0,4],rotation:[-1440,1440],opacity:[0,1]});
 const EASINGS = Object.freeze(["linear","ease-in","ease-out","ease-in-out","hold","sine-in-out","back-out","cubic-bezier"]);
@@ -48,13 +49,16 @@ function validateLayer(layer,duration,depth,state){
 }
 function validateLayerFields(layer,duration,depth,state){
   state.layers++;if(state.layers>MAX_LAYERS)throw new RangeError(`Composition complexity exceeds ${MAX_LAYERS} layers`);
-  if(typeof layer?.type!=="string"||!(["group",...Object.keys(BASE_TYPES)].includes(layer.type)))throw new TypeError("Unknown layer type; type must be a string");
+  if(typeof layer?.type!=="string"||!(["group","image",...Object.keys(BASE_TYPES)].includes(layer.type)))throw new TypeError("Unknown layer type; type must be a string");
   const common=["id","type","fill","gradient","stroke","transform","tracks","reveal","glow"];
   if(layer.type==="group"){
     object(layer,["id","type","layers","transform","tracks","reveal","glow"],["id","type","layers"],"group");
     if(depth>=MAX_DEPTH)throw new RangeError(`Group depth exceeds ${MAX_DEPTH}`);
     if(!Array.isArray(layer.layers)||layer.layers.length<1||layer.layers.length>MAX_LAYERS)throw new RangeError("Group requires 1-96 layers");
     layer.layers.forEach(child=>validateLayer(child,duration,depth+1,state));
+  } else if(layer.type==="image"){
+    object(layer,["id","type","path","width","height","fit","focus","transform","tracks","reveal","glow"],["id","type","path","width","height","fit"],"image layer");
+    validateImageLayer(layer);
   } else {
     object(layer,[...common,...BASE_TYPES[layer.type],...(layer.type==="text"?["typography"]:[])],["id","type",...BASE_TYPES[layer.type]],"layer");
     const type=layer.type;
@@ -110,7 +114,7 @@ export function stagger(count,step=1,start=0){if(!Number.isSafeInteger(count)||c
 export function sequence(durations){if(!Array.isArray(durations)||durations.length>10_000||durations.some(n=>!Number.isSafeInteger(n)||n<1))throw new RangeError("Sequence durations must be positive frame counts");let cursor=0;return durations.map(duration=>{const result={startFrame:cursor,durationInFrames:duration,endFrameExclusive:cursor+duration};cursor+=duration;return result})}
 function stableRandom(seed,index){let x=(seed+Math.imul(index+1,0x9e3779b9))>>>0;x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;return x/4294967296}
 function paint(layer,id){if(layer.gradient){const stops=layer.gradient.stops.map(s=>`<stop offset="${n(s.offset*100)}%" stop-color="${s.color}"/>`).join("");return`url(#${id}-gradient)`}return layer.fill}
-function shapeMarkup(layer,width,height,frame,defs,prefix,duration){
+function shapeMarkup(layer,width,height,frame,defs,prefix,duration,preparedLayout){
   const size=Math.min(width,height),fillId=`${prefix}-${layer.id}`,fill=paint(layer,fillId);if(layer.gradient){const angle=(layer.gradient.angle??0)*Math.PI/180,x=Math.cos(angle),y=Math.sin(angle),stops=layer.gradient.stops.map(s=>`<stop offset="${n(s.offset*100)}%" stop-color="${s.color}"/>`).join("");defs.push(`<linearGradient id="${fillId}-gradient" x1="${n(.5-x/2)}" y1="${n(.5-y/2)}" x2="${n(.5+x/2)}" y2="${n(.5+y/2)}">${stops}</linearGradient>`)}
   let mark="";
   if(layer.type==="rect"){const w=layer.width*width,h=layer.height*height;mark=`<rect x="${n(-w/2)}" y="${n(-h/2)}" width="${n(w)}" height="${n(h)}" rx="${n(Math.min(layer.radius*size,w/2,h/2))}" fill="${fill}"/>`}
@@ -118,7 +122,7 @@ function shapeMarkup(layer,width,height,frame,defs,prefix,duration){
   else if(layer.type==="ellipse")mark=`<ellipse rx="${n(layer.radiusX*size)}" ry="${n(layer.radiusY*size)}" fill="${fill}"/>`;
   else if(layer.type==="line")mark=`<line x1="${n(-layer.length*size/2)}" x2="${n(layer.length*size/2)}" stroke="${fill}" stroke-width="${n(layer.strokeWidth*size)}" stroke-linecap="round"/>`;
   else if(layer.type==="polygon")mark=`<polygon points="${layer.points.map(([x,y])=>`${n(x*size)} ${n(y*size)}`).join(" ")}" fill="${fill}"/>`;
-  else if(layer.type==="text"&&Object.hasOwn(layer,"typography"))mark=renderTypography(layer,width,height,fill);
+  else if(layer.type==="text"&&Object.hasOwn(layer,"typography"))mark=renderTypography(layer,width,height,fill,preparedLayout);
   else if(layer.type==="text"){const font=fitTextSize(layer.text,Math.min(width*.86,layer.size*size*10),layer.size*size);mark=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="700" font-size="${n(font)}" fill="${fill}">${escapeXml(layer.text)}</text>`}
   else if(layer.type==="particles"){
     const p=duration<=1?0:frame/(duration-1), colorValue=layer.fill??"#ffffff";
@@ -128,15 +132,16 @@ function shapeMarkup(layer,width,height,frame,defs,prefix,duration){
   if(layer.glow>0){defs.push(`<filter id="${fillId}-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${n(layer.glow/2)}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`)}
   return mark;
 }
-function renderLayers(layers,width,height,frame,defs,duration,prefix,local=false){
+function renderLayers(layers,width,height,frame,defs,duration,prefix,local=false,resources,sceneId){
   return layers.map(layer=>{
     const t=layerTransform(layer,frame,local);let content;
-    if(layer.type==="group")content=renderLayers(layer.layers,width,height,frame,defs,duration,prefix,true);
-    else content=shapeMarkup(layer,width,height,frame,defs,prefix,duration);
+    if(layer.type==="group")content=renderLayers(layer.layers,width,height,frame,defs,duration,prefix,true,resources,sceneId);
+    else if(layer.type==="image")content=renderImageLayer(layer,width,height,resources?.image(sceneId,layer.id));
+    else content=shapeMarkup(layer,width,height,frame,defs,prefix,duration,resources?.layout(sceneId,layer.id));
     if(layer.glow>0&&!defs.some(def=>def.includes(`id="${prefix}-${layer.id}-glow"`)))defs.push(`<filter id="${prefix}-${layer.id}-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${n(layer.glow/2)}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
     if(layer.reveal){const p=duration<=1?1:frame/(duration-1),start=layer.reveal.start??0,end=layer.reveal.end??1,progress=Math.max(0,Math.min(1,(p-start)/(end-start))),clip=`${prefix}-reveal-${layer.id}`;if(layer.reveal.shape==="wipe")defs.push(`<clipPath id="${clip}"><rect x="0" y="0" width="${n(width*progress)}" height="${height}"/></clipPath>`);else defs.push(`<clipPath id="${clip}"><circle cx="${width/2}" cy="${height/2}" r="${n(Math.hypot(width,height)*progress)}"/></clipPath>`);content=`<g clip-path="url(#${clip})">${content}</g>`;}
     const filter=layer.glow>0?` filter="url(#${prefix}-${layer.id}-glow)"`:"";
     return `<g opacity="${n(t.opacity)}" transform="translate(${n(t.x*width)} ${n(t.y*height)}) rotate(${n(t.rotation)}) scale(${n(t.scale)})"${filter}>${content}</g>`;
   }).join("");
 }
-export function renderComposition(scene,width,height,prefix=scene.id){const defs=[];const content=renderLayers(scene.props.layers,width,height,scene.localFrame,defs,scene.durationInFrames,prefix);return`${defs.length?`<defs>${defs.join("")}</defs>`:""}<rect width="${width}" height="${height}" fill="${scene.props.background}"/>${content}`}
+export function renderComposition(scene,width,height,prefix=scene.id,resources){const defs=[];const content=renderLayers(scene.props.layers,width,height,scene.localFrame,defs,scene.durationInFrames,prefix,false,resources,scene.id);return`${defs.length?`<defs>${defs.join("")}</defs>`:""}<rect width="${width}" height="${height}" fill="${scene.props.background}"/>${content}`}

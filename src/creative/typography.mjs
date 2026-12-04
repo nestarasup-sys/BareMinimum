@@ -42,8 +42,8 @@ export function layoutTypography(text,style,size,width,height) {
   const result=fit(fontSize);
   return {...result,fontSize,maxWidth,maxHeight,style:s,estimated:true};
 }
-export function renderTypography(layer,width,height,fill) {
-  const {lines,fontSize,maxWidth,style:s}=layoutTypography(layer.text,layer.typography,layer.size,width,height);
+export function renderTypography(layer,width,height,fill,preparedLayout) {
+  const {lines,fontSize,maxWidth,style:s}=preparedLayout??layoutTypography(layer.text,layer.typography,layer.size,width,height);
   const x=s.align==='left'?-maxWidth/2:s.align==='right'?maxWidth/2:0;
   const anchor=s.align==='left'?'start':s.align==='right'?'end':'middle';
   const spans=lines.map((line,i)=>`<tspan x="${r(x)}" y="${r((i-(lines.length-1)/2)*fontSize*s.lineHeight)}">${esc(line)}</tspan>`).join('');

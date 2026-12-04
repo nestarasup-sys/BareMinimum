@@ -30,3 +30,6 @@ BM-007: autoria procedural, transições CPU/WebGL, rollback de sidecars, smoke 
 
 ## Tipografia BM-008
 Campo opcional typography em layer text: estilo fechado, wrap de palavras, linhas explícitas, largura/altura e quantidade de linhas limitadas, ajuste estimado, famílias genéricas. src/creative/typography.mjs; legado inalterado. Sem métricas reais, fontes locais cadastradas ou imagem externa ainda. Testes isolados aprovados e integração pendente. Framework pessoal; Studio local opcional, sem infraestrutura comercial.
+
+### Recuperação BM-008
+Separar validação estrutural síncrona de prepareVisualResources assíncrono antes de iniciar backend/encode. Contexto de runtime por WeakMap, lookup scene/layer; composição síncrona usa layout preparado e imagens PNG internas. Mesmo plano entregue ao WebGL, cujo fallback já chama renderFrameSvg; preview/preflight usam a preparação comum. Não aceitar dados base64/path arbitrário no manifesto, somente path relativo sob assetRoot explícito. A02 deve trocar layout estimado por medido na etapa de preparação, preservando API/legado. Limites locais e combined budget; sem garantia de segurança contra troca maliciosa de arquivos durante leitura, nem cancelamento instantâneo de operação Sharp nativa. Integração ainda não validada no clone.

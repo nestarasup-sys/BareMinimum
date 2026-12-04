@@ -4,9 +4,20 @@ import sharp from "sharp";
 import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
 import {captionAtFrame,captionSvg} from "../audio/captions.mjs";
 import {sampleFrames} from "./qa.mjs";
+import {prepareVisualResources} from "./visual-resources.mjs";
+import {validateRenderBudget} from "./budget.mjs";
 
-const manifestPath = resolve(process.argv[2] ?? "examples/showcase.json");
-const plan = prepareVideo(JSON.parse(await readFile(manifestPath, "utf8")));
+const positional=[],options={};
+for(const arg of process.argv.slice(2)){
+  if(!arg.startsWith("--"))positional.push(arg);
+  else if(arg.startsWith("--asset-root=")&&arg.length>13&&!Object.hasOwn(options,"assetRoot"))options.assetRoot=arg.slice(13);
+  else throw new TypeError("Unknown or duplicate preview option: "+arg);
+}
+if(positional.length>2)throw new TypeError("Usage: preview [manifest.json] [output.png] [--asset-root=DIR]");
+const manifestPath = resolve(positional[0] ?? "examples/showcase.json");
+const validated=prepareVideo(JSON.parse(await readFile(manifestPath,"utf8")));
+validateRenderBudget(validated);
+const plan=await prepareVisualResources(validated,options);
 const frames = sampleFrames(plan);
 const tileWidth = 270;
 const tileHeight = Math.max(1, Math.min(480, Math.round(tileWidth * plan.height / plan.width)));
@@ -25,7 +36,7 @@ for (let index = 0; index < frames.length; index++) {
   composites.push({input: label, left: (index % columns) * tileWidth, top: Math.floor(index / columns) * (tileHeight + labelHeight) + tileHeight});
 }
 
-const output = resolve(process.argv[3] ?? "out/showcase-preview.png");
+const output = resolve(positional[1] ?? "out/showcase-preview.png");
 await mkdir(resolve(output, ".."), {recursive: true});
 await sharp({create: {width: columns * tileWidth, height: rows * (tileHeight + labelHeight), channels: 3, background: "#0f172a"}}).composite(composites).png().toFile(output);
 console.log(`CPU preview frames ${frames.join(", ")} saved to ${output}; WebGL output is not represented.`);

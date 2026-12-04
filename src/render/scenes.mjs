@@ -1,4 +1,5 @@
 import {planVideo, sceneAtFrame} from "../core/timeline.mjs";
+import {getVisualResources} from "./visual-resources.mjs";
 import {validateComposition,renderComposition} from "../creative/composition.mjs";
 import {prepareAudio} from "../audio/cues.mjs";
 import {prepareCaptions} from "../audio/captions.mjs";
@@ -91,7 +92,7 @@ function renderSceneContent(plan,scene){
   else if (scene.kind === "logo") content = logo(themedScene, width, height);
   else if (scene.kind === "infographic") content = infographic(themedScene, width, height);
   else if (scene.kind === "three-d") content = renderThreeD(scene, width, height, plan.theme);
-  else if (scene.kind === "composition") content = renderComposition(scene,width,height,`scene-${scene.id}`);
+  else if (scene.kind === "composition") content = renderComposition(scene,width,height,`scene-${scene.id}`,getVisualResources(plan));
   else if (Object.hasOwn(EXTRA_PROPS, scene.kind)) content = renderExtraScene(scene, width, height, {theme: plan.theme});
   else throw new Error(`Scene kind has no renderer: ${scene.kind}`);
   return content;

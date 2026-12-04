@@ -4,6 +4,7 @@ import {tmpdir} from "node:os";
 import {extname, isAbsolute, join, relative, resolve, sep} from "node:path";
 import sharp from "sharp";
 import {prepareVideo} from "../render/scenes.mjs";
+import {prepareVisualResources,getVisualResources} from "../render/visual-resources.mjs";
 import {validateRenderBudget} from "../render/budget.mjs";
 import {sampleFrames, validateVideoMetadata} from "../render/qa.mjs";
 import {findChromeExecutable} from "../render/3d/webgl.mjs";
@@ -47,8 +48,15 @@ export async function diagnoseProject(manifest, {backend="cpu",assetRoot,ffmpegP
       }catch(error){assets.push({index,path:track?.path,ok:false,error:error.message});}
     }
   }
-  checks.assets={required:manifest.audio?.tracks?.length??0,checked:assets.length,ok:assets.every(item=>item.ok),items:assets};
-  return {status:"manifest-valid",renderApproved:false,environment:checks,budget:{width:plan.width,height:plan.height,fps:plan.fps,frames:plan.durationInFrames,durationSeconds:budget.seconds,estimatedWorkingBytes:budget.estimatedWorkingBytes},limits:{manifestPropsValidated:true,localAssetsChecked:assets.length===0?false:assets.every(item=>item.ok),rendered:false,visualInspectionAutomated:false}};
+  let visual;
+  try {
+    const prepared=await prepareVisualResources(plan,{assetRoot,signal:AbortSignal.timeout(timeoutMs)});
+    visual={ok:true,...getVisualResources(prepared).stats};
+    if(budget.estimatedWorkingBytes+visual.embeddedBytes*(budget.concurrency+2)+visual.decodedPixels*4>512*1024*1024)throw new RangeError("Combined frame and visual resource budget exceeded");
+  }catch(error){visual={ok:false,error:error.message};}
+  checks.visual=visual;
+  checks.assets={required:manifest.audio?.tracks?.length??0,checked:assets.length,ok:assets.every(item=>item.ok)&&visual.ok,items:assets};
+  return {status:"manifest-valid",renderApproved:false,environment:checks,budget:{width:plan.width,height:plan.height,fps:plan.fps,frames:plan.durationInFrames,durationSeconds:budget.seconds,estimatedWorkingBytes:budget.estimatedWorkingBytes},limits:{manifestPropsValidated:true,localAssetsChecked:visual.ok&&assets.every(item=>item.ok)&&(assets.length>0||visual.imageLayers>0),rendered:false,visualInspectionAutomated:false}};
 }
 export async function qaRenderedProject(manifest, videoPath, outputDir, {ffprobePath="ffprobe",ffmpegPath="ffmpeg",timeoutMs=30000}={}) {
   const plan=prepareVideo(manifest);

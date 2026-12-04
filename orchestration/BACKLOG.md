@@ -49,3 +49,5 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-034 | P0 | Parcial | Tipografia estilizada, layout estimado e demo isolada; métrica real, fontes autorizadas e integração BM-008 |
 | B-035 | P0 | Aberto | Imagens locais autorizadas e composição segura (sem URL/SVG arbitrário), BM-008 |
 | B-036 | P1 | Aberto | Rótulos pequenos, tipografia Unicode/medição, estilos e direção artística; validar em telas reduzidas |
+
+| B-037 | P0 | Parcial | Bloqueio BM-008: etapa assíncrona e image layer implementadas pelo orquestrador; integração, métricas/fontes, segurança e evidências completas ainda pendentes |

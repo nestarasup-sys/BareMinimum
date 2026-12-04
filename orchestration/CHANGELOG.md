@@ -78,3 +78,8 @@
 ## 2026-12-03 — BM-008 / intervenção do orquestrador
 - BM-007 aceita após CI 47242217327 success. Visão pessoal e três níveis formalizados.
 - Tipografia estilizada opcional, layout estimado, multiline, alinhamento, famílias genéricas, peso/tracking/lineHeight, teste e fixture editorial. 3 testes Node isolados verdes; render isolado 180 frames/6 s, 2 estilos, revisão visual de texto de apoio. Integração pendente.
+
+## 2026-12-03 — BM-008 / recuperação
+- Codex reportou BLOCKED no SHA 6002e3f, 82/82 testes e render tipográfico integrado, sem push; relatório local ainda não acessível ao orquestrador.
+- Implementados prepareVisualResources, cache de layout e camada image local, integração experimental CPU/WebGL/preview/preflight e 3 testes isolados verdes; teste integrado novo pendente.
+- Mesma BM-008 permanece READY para retomada controlada, com handoff de docs locais e gates originais preservados.

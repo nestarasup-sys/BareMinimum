@@ -45,3 +45,6 @@ Frames base CPU e WebGL não carregam transições. A pipeline congela o PNG bas
 
 ## ADR-012 — Uso pessoal e tipografia incremental (aceita)
 Titular confirmou uso exclusivamente pessoal nesta fase. Não planejar monetização, clientes, billing, SaaS ou infraestrutura comercial. Níveis cumulativos Skill, Framework, Studio pessoal opcional. Repositório segue público até decisão expressa; direitos de fontes/assets e proteção de arquivos privados continuam. Tipografia opcional v1 com propriedades fechadas e layout estimado inicialmente, sem CSS/font URLs arbitrárias; BM-008 deve validar métricas/fontes autorizadas e integrar imagem local segura. Prioridade é resultado visual, não quantidade de props.
+
+## ADR-013 — Preparação assíncrona, frames síncronos
+Resolver bloqueio reportado na BM-008 sem reescrever renderer. prepareVisualResources recebe plano validado e opções confiáveis; cache runtime isolado por plano, sem alterar JSON. Prepara layout uma vez e imagens normalizadas, antes de backend. CPU/WebGL fallback/preview compartilham lookup; preflight prepara e valida recursos. Métricas reais e fontes autorizadas seguem A02, usando este ponto de extensão. Manter rejeição explícita se imagem não preparada; budget e contenção. Sem dependências novas.
