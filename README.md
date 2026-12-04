@@ -161,12 +161,16 @@ O compiler transforma brief JSON v1 em `sourceBrief.json`, manifesto, storyboard
 
 ## Autoria programática (BM-007 experimental)
 
-O SDK agora exporta `sampleMotion(durationInFrames, callback, {tolerances?,maxKeys?})`. Código confiável de projeto calcula x/y/scale/rotation/opacity em cada frame; a função retorna tracks lineares v1 e estatísticas de erro máximo, em vez de adicionar uma linguagem ao JSON. Não carrega JS pelo manifesto. Callback é chamado uma vez por frame e deve ser puro/determinístico; não é sandbox. Limite de 3600 frames e 64 keys por propriedade, com erro explícito se a tolerância não couber. A tolerância vale nos frames inteiros para cada propriedade antes de arredondamentos/transformações de rasterização; não garante distância de pixel, velocidade ou erro subframe. Limites agregados do compositor permanecem.
+O SDK exporta `sampleMotion(durationInFrames, callback, {tolerances?,maxKeys?})`, `motion.orbit(...)` e `text.staggerReveal(text, {mode:"word"|"grapheme",locale,...})`. Código confiável de projeto calcula x/y/scale/rotation/opacity por frame; a amostragem retorna tracks lineares v1 e erro máximo, sem adicionar linguagem ao JSON. O helper tipográfico mantém grapheme clusters Unicode e gera camadas com entrada escalonada. Não carrega JS pelo manifesto. Callback é chamado uma vez por frame e deve ser puro/determinístico; não é sandbox. Limite de 3600 frames e 64 keys por propriedade, com erro explícito se a tolerância não couber. A tolerância vale nos frames inteiros para cada propriedade antes de arredondamentos/transformações de rasterização; não garante distância de pixel, velocidade ou erro subframe. Limites agregados do compositor permanecem.
 
 ```sh
 npm run build:programmatic -- out/programmatic-orbit.json
 node src/render/preview.mjs out/programmatic-orbit.json out/programmatic-orbit-preview.png
 node src/render/render.mjs out/programmatic-orbit.json out/programmatic-orbit.mp4
+npm run build:programmatic-brand -- out/bm007-wordmark/manifest.json
+npm run build:programmatic-product -- out/bm007-product/manifest.json
+npm run smoke:programmatic
+npm run smoke:transitions-webgl
 ```
 
-O exemplo original (examples/programmatic-orbit.mjs) gera órbitas e rastros matemáticos, 720×1280/30 fps/180 frames/6 s, 23 layers e 650 keys. Módulo e demo testados localmente de forma isolada; integração e nova suíte dependem do CI/Codex. Sem novas dependências. Ver [arquitetura atual](orchestration/ARCHITECTURE.md) e [direção do produto](orchestration/ROADMAP.md).
+O exemplo orbital (`examples/programmatic-orbit.mjs`) gera 720×1280/30 fps/180 frames/6 s, 23 layers e 650 keys, erro <=0,0015 por eixo; a tolerância vale nos frames inteiros e foi comparada ao interpolador do compositor. Os desafios reproduzíveis (`examples/programmatic-wordmark.mjs` e `examples/programmatic-product.mjs`) cobrem branding vertical e produto 3D horizontal. A transição comum CPU/WebGL congela somente o frame final anterior, compõe crossfade/wipe em raster e aplica caption uma vez depois; o orçamento reserva memória adicional. `preview.mjs` declara que renderiza CPU. CI mantém os smokes existentes e acrescenta autoria procedural curta sem browser. Sem dependências novas. Ver [arquitetura atual](orchestration/ARCHITECTURE.md) e [direção do produto](orchestration/ROADMAP.md).

@@ -1,7 +1,7 @@
 # Missão atual
 
 ID: BM-007
-Status: READY
+Status: IN_PROGRESS
 Executor: Codex
 Arquivo: [BM-007.md](BM-007.md)
 Relatório esperado: ../reports/BM-007.md

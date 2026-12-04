@@ -32,8 +32,7 @@ export async function diagnoseProject(manifest, {backend="cpu",assetRoot,ffmpegP
   try{const encoders=await runDiagnosticCommand(ffmpegPath,["-hide_banner","-encoders"],{timeoutMs,maxBytes:2*1024*1024});const list=encoders.stdout.toString("utf8")+encoders.stderr;checks.ffmpeg.h264Encoder={available:encoders.code===0&&/\blibx264\b/.test(list),ok:encoders.code===0&&/\blibx264\b/.test(list)};}
   catch(error){checks.ffmpeg.h264Encoder={available:false,ok:false,error:error.message};}
   try{checks.chrome={available:true,path:await findChromeExecutable(),optional:true,ok:true};}catch(error){checks.chrome={available:false,error:error.message,optional:true,ok:true};}
-  const transitions=plan.timeline.some(scene=>scene.transitionIn);
-  checks.backend={selected:backend,compatible:backend==="cpu"||(backend==="webgl"&&!transitions&&checks.chrome.available),ok:backend==="cpu"||(backend==="webgl"&&!transitions&&checks.chrome.available)};
+  checks.backend={selected:backend,compatible:backend==="cpu"||(backend==="webgl"&&checks.chrome.available),ok:backend==="cpu"||(backend==="webgl"&&checks.chrome.available)};
   if(!["cpu","webgl"].includes(backend))throw new TypeError("backend must be cpu or webgl");
   const assets=[];
   if(manifest.audio?.tracks?.length){

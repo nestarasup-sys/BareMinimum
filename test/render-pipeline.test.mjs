@@ -5,8 +5,21 @@ import {join} from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 import {preflightTool, renderVideo} from "../src/render/pipeline.mjs";
+import {validateRenderBudget} from "../src/render/budget.mjs";
+import {prepareVideo} from "../src/render/scenes.mjs";
 
 const short = JSON.parse(await readFile(new URL("../examples/short.json", import.meta.url), "utf8"));
+
+test("transition plans reserve compositor memory without changing legacy budgets",()=>{
+ const plain=validateRenderBudget(prepareVideo(short));
+ const manifest={version:1,width:160,height:160,fps:24,scenes:[
+  {id:"old",kind:"composition",durationInFrames:12,props:{background:"#10121b",layers:[{id:"old-layer",type:"rect",fill:"#ffffff",width:.2,height:.2,radius:0}]}},
+  {id:"new",kind:"composition",durationInFrames:12,transitionIn:{type:"crossfade",durationInFrames:4},props:{background:"#10121b",layers:[{id:"new-layer",type:"rect",fill:"#ffffff",width:.3,height:.3,radius:0}]}}
+ ]};
+ const transitioned=validateRenderBudget(prepareVideo(manifest));
+ assert.equal(plain.transitionOverheadBytes,0);assert.equal(transitioned.transitionOverheadBytes,160*160*12);
+ assert.equal(transitioned.estimatedWorkingBytes,160*160*4*4+160*160*12);
+});
 
 test("abort closes the optional frame renderer and removes its partial output", async () => {
   const directory=await mkdtemp(join(tmpdir(),"bareminimum renderer-cleanup-")), output=join(directory,"preserved.mp4");

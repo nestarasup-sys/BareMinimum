@@ -63,10 +63,10 @@ export function sceneForFrame(plan, frame) {
   return sceneAtFrame(plan, frame);
 }
 
-export function renderFrameSvg(plan, frame) {
+export function renderFrameSvg(plan, frame, {transitions = true} = {}) {
   const scene = sceneForFrame(plan, frame);
   if (!scene) throw new RangeError(`Frame is outside the video: ${frame}`);
-  if(scene.transitionIn&&frame<scene.startFrame+scene.transitionIn.durationInFrames){
+  if(transitions&&scene.transitionIn&&frame<scene.startFrame+scene.transitionIn.durationInFrames){
     const previous=plan.timeline[plan.timeline.findIndex(item=>item.id===scene.id)-1];
     const outgoing={...previous,localFrame:previous.durationInFrames-1};
     const progress=Math.max(0,Math.min(1,(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames));

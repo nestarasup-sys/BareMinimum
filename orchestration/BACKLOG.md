@@ -33,14 +33,15 @@ Novos itens: ID, prioridade, evidência, impacto, próximo passo, ciclo sugerido
 | B-021 | P1 | Fechado | SRT/VTT escapam markup e flatten quebras/tabs; overlay XML-safe e teste de rollback sidecars; crash entre renames não é atômico |
 | B-022 | P1 | Fechado | Limites agregados de 96 layers, 2.048 keys e 300 partículas; preview real, smoke com efeitos/transições e benchmark em BM-005 |
 | B-023 | P2 | Aberto | TTS multiplataforma com licença clara e qualidade auditiva; BM-006+ |
-| B-024 | P1 | Aberto | Transições de cena no backend WebGL seguem rejeitadas no preflight/render; smoke confirmou o backend sem transições. Manter explícito até haver composição raster verificável; adiado para BM-007 por escopo |
+| B-024 | P1 | Fechado | Composição raster comum libera transições CPU/WebGL, mantendo timeline, captions e áudio; smoke repetido com dois sentidos e mídia verificada em BM-007 |
 
 | B-025 | P0 | Fechado | Skill local, source brief preservado, compiler/CLI, três avaliações com render e revisão independente do arquivo original; descoberta em sessão nova não verificada por limitação do host. Relatório BM-006 |
 | B-026 | P1 | Fechado | Preflight verifica runtime/ferramentas/libx264/backend/orçamento/assets autorizados; QA valida mídia/sidecars e decodifica frames; ausência, asset inválido, timeout e mídia inválida cobertos em testes BM-006 |
-| B-027 | P1 | Aberto | Acompanhar transições WebGL: suporte requer composição CPU/WebGL isolada e determinística; hoje o preflight rejeita a combinação. Reavaliar em BM-007 |
+| B-027 | P1 | Fechado | Transições crossfade/wipe compostas em PNG independente do backend, cache de um frame por plano, janela serial e reserva de orçamento; smoke WebGL e determinismo verificados em BM-007 |
 
-| B-028 | P0 | Parcial | sampleMotion e demo programática implementados/testados isoladamente; integração e autoria procedural ampliada BM-007 |
-| B-029 | P1 | Aberto | Avaliar qualidade artística separada da QA técnica; desafios reais, rubrica e revisão de quadros BM-007+ |
-| B-030 | P1 | Aberto | Preview real WebGL, transições comuns e cache limitado; medir antes de ampliar BM-007 |
+| B-028 | P0 | Fechado | sampleMotion integrado, tolerância comparada ao interpolador real, SDK com órbita e stagger Unicode, exemplos executáveis e smoke procedural no CI; BM-007 |
+| B-029 | P1 | Fechado | Dois desafios 10 s em orientações diferentes, render/QA técnica e rubrica criativa revisada visualmente; defeito de sobreposição corrigido e evidências BM-007 |
+| B-030 | P1 | Fechado | Preview declara CPU em cada execução; composição raster compartilhada tem smoke WebGL com transições, áudio e sidecars. Preview WebGL permanece fora do escopo BM-007 |
 | B-031 | P2 | Aberto | Descoberta Skill em sessão nova; teste do titular ou agente separado, sem afirmar descoberta ainda |
-| B-032 | P1 | Aberto | Revisar publicação de sidecars sob rollback falho, preflight/QA e validação de tracks; preservar backups, não alegar transação crash-atomic |
+| B-032 | P1 | Fechado | Restauração de sidecar falha injetada: AggregateError lista e preserva o backup; pipeline evita apagar backup preservado, sem alegar transação crash-atomic; regressão BM-007 |
+| B-033 | P2 | Aberto | Ajustar tamanho/hierarquia dos rótulos de apoio no fechamento tipográfico para leitura em telas pequenas; contato BM-007, sem falha de clipping |

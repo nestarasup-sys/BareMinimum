@@ -53,7 +53,11 @@
     "project:validate": "node src/production/cli.mjs validate",
     "project:preflight": "node src/production/cli.mjs preflight",
     "project:qa": "node src/production/cli.mjs qa",
-    "build:programmatic": "node scripts/generate-programmatic-demo.mjs"
+    "build:programmatic": "node scripts/generate-programmatic-demo.mjs",
+    "build:programmatic-brand": "node scripts/generate-programmatic-challenges.mjs wordmark",
+    "build:programmatic-product": "node scripts/generate-programmatic-challenges.mjs product",
+    "smoke:programmatic": "node scripts/smoke-programmatic.mjs",
+    "smoke:transitions-webgl": "node src/render/smoke-webgl.mjs examples/transitions-webgl-smoke.json"
   },
   "dependencies": {
     "puppeteer-core": "26.0.0",

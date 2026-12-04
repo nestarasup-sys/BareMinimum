@@ -15,9 +15,9 @@ test("production CLI validates, writes a new bundle, and never overwrites an exi
     assert.equal(JSON.parse(await readFile(join(target,"sourceBrief.json"),"utf8")).title,"NOVA / lançamento conceitual");
     const original=await readFile(join(target,"manifest.json"));
     assert.equal(run("validate",join(target,"manifest.json")).status,0);
-    assert.equal(run("validate",join(target,"manifest.json"),"--backend=webgl").status,1);
+    assert.equal(run("validate",join(target,"manifest.json"),"--backend=webgl").status,0);
     const webgl=run("preflight",join(target,"manifest.json"),"--backend=webgl");
-    assert.equal(webgl.status,1);assert.match(webgl.stdout,/"selected": "webgl"/);
+    const webglReport=JSON.parse(webgl.stdout);assert.match(webgl.stdout,/"selected": "webgl"/);assert.equal(webglReport.environment.backend.ok,webglReport.environment.chrome.available);assert.equal(webgl.status,webglReport.environment.chrome.available?0:1);
     assert.equal(run("compile","examples/brief-launch.json",target).status,1);
     assert.deepEqual(await readFile(join(target,"manifest.json")),original);
     const invalid=join(dir,"invalid.json");await writeFile(invalid,'{"version":1}');

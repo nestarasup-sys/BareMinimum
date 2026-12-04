@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-03 — BM-007
+- SDK confiável inclui amostragem de trajetória, órbita e texto escalonado por palavra/grapheme Unicode com locale explícito; dois exemplos executáveis verticais/horizontais usam essas APIs.
+- Crossfade/wipe usam frames base e composição raster comum CPU/WebGL; cache anterior é local/limitado, janela serial e reserva de memória entram no orçamento. Preview declara CPU.
+- Rollback de sidecars preserva e informa backup se a restauração falhar; smoke procedural curto entrou na CI e um fixture local cobre WebGL 2D→3D→2D com áudio/captions.
+- Relatório BM-007 registra desafios renderizados, QA técnica, rubrica visual separada, revisão de um defeito, benchmarks e limitações.
+
 ## 2026-12-03 — BM-005
 - Ampliada a composição declarativa com ellipse/polygon/gradient/stroke/groups, easing cubic-bezier e helpers SDK confiáveis; limites globais de layers, keyframes e partículas.
 - Adicionados reveal wipe/circle, partículas determinísticas com seed, glow limitado, crossfade/wipe entre cenas e rejeição explícita de transição no WebGL; áudio e captions mantêm offsets globais.

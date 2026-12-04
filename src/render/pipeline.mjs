@@ -10,6 +10,8 @@ import {prepareVideo, renderFrameSvg} from "./scenes.mjs";
 import {validateRenderBudget, RENDER_DEFAULTS} from "./budget.mjs";
 import {validateVideoMetadata} from "./qa.mjs";
 import {publishRenderFiles} from "./publication.mjs";
+import {composeTransitionFrame} from "./transition-compositor.mjs";
+import {sceneForFrame} from "./scenes.mjs";
 
 export async function renderVideo(spec, outputLocation, options = {}) {
   const plan = prepareVideo(spec);
@@ -54,6 +56,7 @@ export async function renderVideo(spec, outputLocation, options = {}) {
   let peakRssBytes = process.memoryUsage.rss();
   let encodedMetadata;
   let audioMetadata;
+  let preservedBackupPaths=[];
   const timings = {};
 
   try {
@@ -79,19 +82,36 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     controller.signal.addEventListener("abort", abortChild, {once: true});
 
     try {
-      for (let start = 0; start < plan.durationInFrames; start += budgets.concurrency) {
+      let transitionState=null,previousFrameCache=null;
+      for (let start = 0; start < plan.durationInFrames;) {
         throwIfAborted(controller.signal);
-        const end = Math.min(plan.durationInFrames, start + budgets.concurrency);
+        const incoming=sceneForFrame(plan,start);
+        if(incoming?.transitionIn&&start===incoming.startFrame){
+          if(previousFrameCache?.frame!==start-1)throw new Error(`Missing cached outgoing frame for transition ${incoming.id}`);
+          transitionState={sceneId:incoming.id,png:previousFrameCache.png};previousFrameCache=null;
+        }
+        const boundary=plan.timeline.flatMap(scene=>scene.transitionIn?[scene.startFrame,scene.startFrame+scene.transitionIn.durationInFrames]:[]).filter(frame=>frame>start).sort((a,b)=>a-b)[0];
+        const inTransition=Boolean(incoming?.transitionIn&&start<incoming.startFrame+incoming.transitionIn.durationInFrames);
+        const batchLimit=inTransition?1:budgets.concurrency;
+        const end = Math.min(plan.durationInFrames, start + batchLimit, boundary??plan.durationInFrames);
         const batch = await Promise.all(Array.from({length: end - start}, async (_, offset) => {
           const frame = start + offset;
-          const png = frameRenderer
+          let png = frameRenderer
             ? await frameRenderer(frame)
-            : await sharp(Buffer.from(renderFrameSvg(plan, frame))).png({compressionLevel: 1, effort: 1}).toBuffer();
+            : await sharp(Buffer.from(renderFrameSvg(plan, frame,{transitions:false}))).png({compressionLevel: 1, effort: 1}).toBuffer();
           peakRssBytes = Math.max(peakRssBytes, process.memoryUsage.rss());
+          const scene=sceneForFrame(plan,frame);
+          if(scene?.transitionIn&&frame<scene.startFrame+scene.transitionIn.durationInFrames){
+            if(transitionState?.sceneId!==scene.id)throw new Error(`Missing frozen frame for transition ${scene.id}`);
+            png=await composeTransitionFrame(transitionState.png,png,{type:scene.transitionIn.type,progress:(frame-scene.startFrame+1)/scene.transitionIn.durationInFrames,width:plan.width,height:plan.height});
+          }
+          const basePng=png;
           const caption = captionAtFrame(plan.captions, frame);
           const overlay = captionSvg(caption, plan.width, plan.height);
-          return {frame, png: overlay ? await sharp(png).composite([{input:overlay}]).png().toBuffer() : png};
+          return {frame,basePng,png: overlay ? await sharp(png).composite([{input:overlay}]).png().toBuffer() : png};
         }));
+        const upcoming=plan.timeline.find(scene=>scene.startFrame===end);
+        if(upcoming?.transitionIn)previousFrameCache={frame:end-1,png:batch.at(-1).basePng};
         for (const {png} of batch) {
           throwIfAborted(controller.signal);
           if (processState.stdinError) throw processState.stdinError;
@@ -103,6 +123,8 @@ export async function renderVideo(spec, outputLocation, options = {}) {
             if (!drained) throw new Error("FFmpeg closed before all frame data was written");
           }
         }
+        if(transitionState&&end>=plan.timeline.find(scene=>scene.id===transitionState.sceneId).startFrame+plan.timeline.find(scene=>scene.id===transitionState.sceneId).transitionIn.durationInFrames)transitionState=null;
+        start=end;
       }
       throwIfAborted(controller.signal);
       child.stdin.end();
@@ -163,15 +185,16 @@ export async function renderVideo(spec, outputLocation, options = {}) {
     return {
       plan, metadata: encodedMetadata, ...(audioMetadata ? {audio: audioMetadata} : {}), ...(captionFiles ? {captions:{srt:captionSrtPath,vtt:captionVttPath}} : {}), outputPath, temporaryBytes, backend: frameRenderer?.backend ?? "svg-sharp",
       elapsedMs: Math.round(performance.now() - startedAt), peakRssBytes, timings,
-      limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency},
+      limits: {maxPixels: budgets.maxPixels, maxFrames: budgets.maxFrames, maxDurationSeconds: budgets.maxDurationSeconds, concurrency: budgets.concurrency,transitionOverheadBytes:budgets.transitionOverheadBytes,estimatedWorkingBytes:budgets.estimatedWorkingBytes},
     };
   } catch (error) {
+    if(Array.isArray(error.preservedBackupPaths))preservedBackupPaths=error.preservedBackupPaths;
     if (timeoutHit) throw new Error(`Render timed out after ${budgets.timeoutMs} ms`, {cause: error});
     throw error;
   } finally {
     clearTimeout(timer);
     externalSignal?.removeEventListener("abort", abortFromExternal);
-    try { await Promise.all([temporaryPath,audioPath,muxedPath,captionSrtTemp,captionVttTemp,captionSrtBackup,captionVttBackup].map(path=>rm(path,{force:true}))); }
+    try { await Promise.all([temporaryPath,audioPath,muxedPath,captionSrtTemp,captionVttTemp,...[captionSrtBackup,captionVttBackup].filter(path=>!preservedBackupPaths.includes(path))].map(path=>rm(path,{force:true}))); }
     finally { try { await frameRenderer?.close?.(); } catch {} }
   }
 }

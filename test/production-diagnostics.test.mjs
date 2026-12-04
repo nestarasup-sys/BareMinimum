@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {spawnSync} from "node:child_process";
 import {diagnoseProject,qaRenderedProject,runDiagnosticCommand} from "../src/production/diagnostics.mjs";
 import {renderVideo} from "../src/render/pipeline.mjs";
-import {prepareProduction} from "../src/production/project.mjs";
+import {prepareProduction,validateProject} from "../src/production/project.mjs";
 
 const brief={version:1,title:"QA",audience:"Teste",objective:"Verificar o pipeline",direction:"Tipografia simples",format:"square",fps:24,beats:[{id:"one",kind:"typography",durationMs:500,intent:"Validar um render curto",props:{text:"QA"}}]};
 const manifest=prepareProduction(brief).manifest;
@@ -23,6 +23,16 @@ test("preflight separates manifest validity, tool availability, optional Chrome 
   const assetRoot=await mkdtemp(join(tmpdir(),"bm-preflight-assets-"));
   try{await writeFile(join(assetRoot,"payload.txt"),"data");const unsupported={...manifest,audio:{tracks:[{path:"payload.txt",role:"music",startFrame:0,gain:0.5}]}};assert.equal((await diagnoseProject(unsupported,{assetRoot})).environment.assets.ok,false);}
   finally{await rm(assetRoot,{recursive:true,force:true});}
+});
+
+test("WebGL validation permits shared CPU/WebGL transitions while preflight still requires Chrome",async()=>{
+ const transitionManifest={version:1,width:160,height:160,fps:24,scenes:[
+  {id:"two-d",kind:"composition",durationInFrames:12,props:{background:"#10121b",layers:[{id:"shape-a",type:"rect",fill:"#ffffff",width:.2,height:.2,radius:0}]}},
+  {id:"three-d",kind:"three-d",durationInFrames:12,transitionIn:{type:"crossfade",durationInFrames:4},props:{shape:"cube",material:"cyan",title:"MIX",turns:.25}},
+ ]};
+ assert.equal(validateProject(transitionManifest,{backend:"webgl"}).backend,"webgl");
+ const report=await diagnoseProject(transitionManifest,{backend:"webgl"});
+ assert.equal(report.environment.backend.compatible,report.environment.chrome.available);assert.equal(report.environment.backend.ok,report.environment.chrome.available);
 });
 
 test("media QA rejects an invalid video and never calls it a render pass",async()=>{

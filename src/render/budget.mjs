@@ -17,9 +17,10 @@ export function validateRenderBudget(plan, options = {}) {
   if (pixels > limits.maxPixels) throw new RangeError(`Render uses ${pixels} pixels/frame; budget is ${limits.maxPixels}`);
   if (plan.durationInFrames > limits.maxFrames) throw new RangeError(`Render uses ${plan.durationInFrames} frames; budget is ${limits.maxFrames}`);
   if (seconds > limits.maxDurationSeconds) throw new RangeError(`Render lasts ${seconds.toFixed(2)} s; budget is ${limits.maxDurationSeconds} s`);
-  const workingBytes = pixels * 4 * limits.concurrency;
+  const transitionOverheadBytes=plan.timeline.some(scene=>scene.transitionIn)?pixels*12:0;
+  const workingBytes = pixels * 4 * limits.concurrency + transitionOverheadBytes;
   if (workingBytes > MAX_IN_FLIGHT_BYTES) throw new RangeError(`Pixel/concurrency budget may require ${workingBytes} bytes; hard limit is ${MAX_IN_FLIGHT_BYTES}`);
-  return {...limits, pixels, seconds, estimatedWorkingBytes: workingBytes};
+  return {...limits, pixels, seconds, transitionOverheadBytes, estimatedWorkingBytes: workingBytes};
 }
 
 export function parseRenderArgs(args) {

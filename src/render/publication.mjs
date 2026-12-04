@@ -12,10 +12,12 @@ export async function publishRenderFiles({finalPath,outputPath,captionFiles,capt
   await renameFile(finalPath,outputPath);
   await Promise.all([removeFile(captionSrtBackup,{force:true}).catch(()=>{}),removeFile(captionVttBackup,{force:true}).catch(()=>{})]);
  }catch(error){
-  if(publishedSrt)await removeFile(captionSrtPath,{force:true});
-  if(publishedVtt)await removeFile(captionVttPath,{force:true});
-  if(backedUpSrt)await renameFile(captionSrtBackup,captionSrtPath).catch(()=>{});
-  if(backedUpVtt)await renameFile(captionVttBackup,captionVttPath).catch(()=>{});
+  const recoveryErrors=[];
+  if(publishedSrt)await removeFile(captionSrtPath,{force:true}).catch(failure=>recoveryErrors.push({path:captionSrtPath,error:failure}));
+  if(publishedVtt)await removeFile(captionVttPath,{force:true}).catch(failure=>recoveryErrors.push({path:captionVttPath,error:failure}));
+  if(backedUpSrt)await renameFile(captionSrtBackup,captionSrtPath).catch(failure=>recoveryErrors.push({path:captionSrtBackup,error:failure}));
+  if(backedUpVtt)await renameFile(captionVttBackup,captionVttPath).catch(failure=>recoveryErrors.push({path:captionVttBackup,error:failure}));
+  if(recoveryErrors.length){const rollbackError=new AggregateError([error,...recoveryErrors.map(item=>item.error)],`${error.message}; rollback incomplete, preserve backups: ${recoveryErrors.map(item=>item.path).join(", ")}`,{cause:error});rollbackError.preservedBackupPaths=recoveryErrors.filter(item=>item.path===captionSrtBackup||item.path===captionVttBackup).map(item=>item.path);throw rollbackError;}
   throw error;
  }
 }

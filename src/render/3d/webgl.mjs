@@ -34,7 +34,6 @@ export async function findChromeExecutable() {
 
 export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_000}) {
   if (signal?.aborted) throw signal.reason ?? new Error("Render aborted before WebGL startup");
-  if(plan.timeline.some(scene=>scene.transitionIn))throw new TypeError("WebGL backend does not support scene transitions; use the CPU frame backend for this manifest");
   const chrome = await findChromeExecutable();
   const moduleSource = await readFile(THREE_MODULE, "utf8");
   const coreSource = await readFile(THREE_CORE_MODULE, "utf8");
@@ -79,7 +78,7 @@ export async function createWebGLFrameRenderer({plan, signal, timeoutMs = 120_00
       const result = queue.then(async () => {
         if (signal?.aborted) throw signal.reason ?? new Error("Render aborted");
         const scene = sceneForFrame(plan, frame);
-        if (scene?.kind !== "three-d") return sharp(Buffer.from(renderFrameSvg(plan, frame))).png({compressionLevel: 1, effort: 1}).toBuffer();
+        if (scene?.kind !== "three-d") return sharp(Buffer.from(renderFrameSvg(plan, frame, {transitions:false}))).png({compressionLevel: 1, effort: 1}).toBuffer();
         await renderPageFrame(frame, scene);
         return page.screenshot({type: "png", captureBeyondViewport: false, timeout: timeoutMs});
       });

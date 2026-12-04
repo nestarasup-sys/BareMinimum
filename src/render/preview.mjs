@@ -28,4 +28,4 @@ for (let index = 0; index < frames.length; index++) {
 const output = resolve(process.argv[3] ?? "out/showcase-preview.png");
 await mkdir(resolve(output, ".."), {recursive: true});
 await sharp({create: {width: columns * tileWidth, height: rows * (tileHeight + labelHeight), channels: 3, background: "#0f172a"}}).composite(composites).png().toFile(output);
-console.log(`Preview frames ${frames.join(", ")} saved to ${output}`);
+console.log(`CPU preview frames ${frames.join(", ")} saved to ${output}; WebGL output is not represented.`);

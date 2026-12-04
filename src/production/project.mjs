@@ -7,7 +7,6 @@ export function validateProject(manifest, options = {}) {
   const budget = validateRenderBudget(plan, options);
   const backend = options.backend ?? "cpu";
   if (!["cpu","webgl"].includes(backend)) throw new RangeError("Unknown backend");
-  if (backend === "webgl" && plan.timeline.some(s=>s.transitionIn)) throw new Error("WebGL does not support scene transitions");
   const needsAssetRoot = (manifest.audio?.tracks?.length ?? 0) > 0;
   return {status:"manifest-valid",width:plan.width,height:plan.height,fps:plan.fps,durationInFrames:plan.durationInFrames,durationSeconds:budget.seconds,sceneCount:plan.timeline.length,backend,needsAssetRoot,hasAudio:manifest.audio!==undefined,captionCount:plan.captions.length,assetFilesChecked:false,rendered:false};
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {layers,motion,sequence,stagger,transitionIn} from "../src/creative/sdk.mjs";
+import {layers,motion,sequence,stagger,text,transitionIn} from "../src/creative/sdk.mjs";
 import {validateComposition} from "../src/creative/composition.mjs";
 
 test("trusted SDK builds closed manifest data and deterministic schedule helpers",()=>{
@@ -11,4 +11,19 @@ test("trusted SDK builds closed manifest data and deterministic schedule helpers
  assert.deepEqual(sequence([3,4]).map(x=>x.startFrame),[0,3]);
  assert.deepEqual(transitionIn("wipe",8),{type:"wipe",durationInFrames:8});
  assert.throws(()=>motion.key(-1,0));
+});
+
+test("procedural orbit is deterministic at endpoints and validates its domain",()=>{
+ const orbit=motion.orbit({centerX:.5,centerY:.5,radiusX:.2,radiusY:.1,turns:1});
+ assert.deepEqual(orbit({progress:0}),orbit({progress:1}));assert.deepEqual(orbit({progress:0}),{x:.7,y:.5});
+ assert.throws(()=>motion.orbit({turns:Infinity}),/orbit parameters/);assert.throws(()=>orbit({progress:1.1}),/progress/);
+});
+
+test("staggerReveal keeps Unicode grapheme clusters whole and returns valid composition layers",()=>{
+ const graphemes=text.staggerReveal("A👩‍🚀é",{durationInFrames:30,mode:"grapheme",size:.08});
+ assert.equal(graphemes.length,3);assert.equal(graphemes[1].text,"👩‍🚀");assert.equal(graphemes[2].text,"é");
+ const words=text.staggerReveal("Olá, mundo! amanhã.",{durationInFrames:30,mode:"word",locale:"pt-BR"});
+ assert.deepEqual(words.map(layer=>layer.text),["Olá,","mundo!","amanhã."]);assert.equal(words[1].tracks.opacity[0].frame,4);validateComposition({background:"#10121b",layers:words},30);
+ assert.throws(()=>text.staggerReveal("abc",{durationInFrames:0}));assert.throws(()=>text.staggerReveal("abc",{durationInFrames:10,idPrefix:"Bad"}));
+ assert.throws(()=>text.staggerReveal("many more words",{durationInFrames:3,mode:"word",stepFrames:2}),/cannot accommodate/);assert.throws(()=>text.staggerReveal("large",{durationInFrames:10,size:.3}));
 });

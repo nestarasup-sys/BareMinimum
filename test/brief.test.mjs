@@ -15,7 +15,7 @@ test("brief compiles to exact contiguous scenes and timed media",()=>{
   assert.equal(result.validation.rendered,false);
   assert.equal(result.validation.assetFilesChecked,false);
   assert.deepEqual(result,prepareProduction(brief));
-  assert.throws(()=>validateProject(result.manifest,{backend:"webgl"}),/transitions/);
+ assert.equal(validateProject(result.manifest,{backend:"webgl"}).backend,"webgl");
 });
 test("cumulative time rounding across all supported fps",()=>{
   for(const fps of [24,25,30,50,60]){

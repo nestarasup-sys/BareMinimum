@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "width": 160,
+  "height": 160,
+  "fps": 24,
+  "scenes": [
+    {"id":"two-d-start","kind":"composition","durationInFrames":24,"props":{"background":"#102038","layers":[{"id":"start","type":"ellipse","fill":"#63e5d3","radiusX":0.3,"radiusY":0.22}] }},
+    {"id":"three-d-middle","kind":"three-d","durationInFrames":24,"transitionIn":{"type":"crossfade","durationInFrames":8},"props":{"shape":"cube","material":"gold","title":"MIX","turns":0.25,"camera":"hero"}},
+    {"id":"two-d-end","kind":"composition","durationInFrames":24,"transitionIn":{"type":"wipe","durationInFrames":8},"props":{"background":"#281a35","layers":[{"id":"end","type":"rect","fill":"#e6b866","width":0.42,"height":0.42,"radius":0.08}]}}
+  ],
+  "audio":{"cues":[{"effect":"chime","startFrame":0,"durationInFrames":12,"gain":0.12},{"effect":"sweep","startFrame":40,"durationInFrames":18,"gain":0.1}]},
+  "captions":[{"startFrame":0,"endFrame":24,"text":"Vetor para volume."},{"startFrame":24,"endFrame":48,"text":"Volume para vetor."},{"startFrame":48,"endFrame":72,"text":"Transições, sem corte."}]
+}

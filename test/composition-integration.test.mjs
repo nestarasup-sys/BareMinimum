@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {prepareVideo,renderFrameSvg} from '../src/render/scenes.mjs';
-import {createWebGLFrameRenderer} from '../src/render/3d/webgl.mjs';
 const spec=JSON.parse(await readFile(new URL('../examples/creative.json',import.meta.url),'utf8'));
 test('composition kind integrates with the shared timeline and frame renderer',()=>{
   const plan=prepareVideo(spec);
@@ -35,12 +34,15 @@ test('transitions reject invalid first scene and duration',()=>{
  assert.throws(()=>prepareVideo({version:1,width:160,height:160,fps:24,scenes:[scene,{...scene,id:'b',transitionIn:{type:'wipe',durationInFrames:12}}]}),/shorter/);
 });
 
-test('WebGL explicitly rejects transitions instead of silently rendering a cut',async()=>{
+test('transition-free frame rendering lets the shared compositor mix 2D and 3D backends',async()=>{
  const manifest={version:1,width:160,height:160,fps:24,scenes:[
   {id:'a',kind:'composition',durationInFrames:12,props:{background:'#001122',layers:[{id:'a',type:'rect',fill:'#ffffff',width:.4,height:.4,radius:0}]}},
-  {id:'b',kind:'composition',durationInFrames:12,transitionIn:{type:'wipe',durationInFrames:4},props:{background:'#223344',layers:[{id:'b',type:'rect',fill:'#ffcc00',width:.3,height:.3,radius:0}]}}
+  {id:'b',kind:'three-d',durationInFrames:12,transitionIn:{type:'crossfade',durationInFrames:4},props:{shape:'cube',material:'cyan',title:'3D',turns:.25}},
+  {id:'c',kind:'composition',durationInFrames:12,transitionIn:{type:'wipe',durationInFrames:4},props:{background:'#223344',layers:[{id:'c',type:'rect',fill:'#ffcc00',width:.3,height:.3,radius:0}]}}
  ]};
- await assert.rejects(createWebGLFrameRenderer({plan:prepareVideo(manifest)}),/does not support scene transitions/);
+ const plan=prepareVideo(manifest);
+ assert.equal(plan.timeline[1].transitionIn.type,'crossfade');assert.equal(plan.timeline[2].transitionIn.type,'wipe');
+ assert.doesNotMatch(renderFrameSvg(plan,12,{transitions:false}),/transition-wipe|opacity="0\.25"/);
 });
 
 test('one-frame compositions remain finite at every supported frame rate and seeded output is order-independent',()=>{
